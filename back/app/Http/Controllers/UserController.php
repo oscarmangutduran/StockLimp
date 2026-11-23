@@ -668,9 +668,17 @@ class UserController extends Controller
 
             \Illuminate\Support\Facades\DB::commit();
 
+            if ($usersCreated === 0 && $usersExisting > 0) {
+                $msg = ($centrosCreated === 0 && $assignmentsCreated === 0)
+                    ? "Los usuarios del archivo ya existen en el sistema ($usersExisting usuarios ya registrados)."
+                    : "Los usuarios del archivo ya existen en el sistema ($usersExisting existentes). Se añadieron $centrosCreated centros nuevos y $assignmentsCreated asignaciones.";
+            } else {
+                $msg = "Importación completada: $usersCreated usuarios creados, $usersExisting ya existentes, $centrosCreated centros nuevos, $assignmentsCreated asignaciones ($skippedNoEmail omitidos sin correo).";
+            }
+
             return response()->json([
                 'success' => true,
-                'message' => "Importación completada: $usersCreated usuarios creados, $usersExisting existentes, $centrosCreated centros nuevos, $assignmentsCreated asignaciones ($skippedNoEmail omitidos sin correo).",
+                'message' => $msg,
                 'stats' => [
                     'users_created' => $usersCreated,
                     'users_existing' => $usersExisting,
