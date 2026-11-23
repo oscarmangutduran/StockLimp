@@ -14,6 +14,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import * as DocumentPicker from 'expo-document-picker';
 import ModalAlert from '@/components/common/ModalAlert';
 import { styles } from '../../css/ControlPanelView.styles';
 
@@ -51,7 +52,7 @@ interface UserWeekHours {
 
 interface ControlPanelViewProps {
   baseUrl: string;
-  currentUser: { id_user: number; rol?: string };
+  currentUser: { id_user: number; rol?: string; email?: string };
 }
 
 const mockUsers: User[] = [
@@ -126,6 +127,70 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
 
   // Custom Alert state
   const [alertConfig, setAlertConfig] = useState<{ visible: boolean; title?: string; message: string; showCancel?: boolean; onConfirm?: () => void }>({ visible: false, message: '' });
+  const [importingExcel, setImportingExcel] = useState(false);
+  const excelInputRef = React.useRef<any>(null);
+
+  const isPersonalAdarve = currentUser?.email?.toLowerCase() === 'personal@adarvelimpiezas.net';
+
+  const uploadExcelFormData = async (formData: FormData) => {
+    setImportingExcel(true);
+    try {
+      const response = await fetch(`${baseUrl}/usuarios/importar-excel`, {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await response.json();
+      if (response.ok && data.success) {
+        await fetchUsersAndMetrics();
+        showAlert(data.message || 'Archivo importado correctamente.', 'Importación completada');
+      } else {
+        showAlert(data.message || 'No se pudo importar el archivo .xls.', 'Error');
+      }
+    } catch (error) {
+      console.error('Error subiendo Excel:', error);
+      showAlert('Error de conexión al subir el archivo .xls.', 'Error');
+    } finally {
+      setImportingExcel(false);
+    }
+  };
+
+  const handleUploadExcelClick = async () => {
+    if (Platform.OS === 'web') {
+      excelInputRef.current?.click();
+      return;
+    }
+    try {
+      const res = await DocumentPicker.getDocumentAsync({
+        type: [
+          'application/vnd.ms-excel',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'text/csv',
+        ],
+        copyToCacheDirectory: true,
+      });
+      if (res.canceled || !res.assets || res.assets.length === 0) return;
+      const asset = res.assets[0];
+      const formData = new FormData();
+      formData.append('archivo', {
+        uri: asset.uri,
+        name: asset.name || 'trabajadores.xls',
+        type: asset.mimeType || 'application/vnd.ms-excel',
+      } as any);
+      await uploadExcelFormData(formData);
+    } catch (err) {
+      console.error(err);
+      showAlert('No se pudo seleccionar el archivo.', 'Error');
+    }
+  };
+
+  const handleWebExcelSelected = async (e: any) => {
+    const file = e.target?.files?.[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('archivo', file);
+    e.target.value = '';
+    await uploadExcelFormData(formData);
+  };
 
   const showAlert = (message: string, title = 'Aviso') => setAlertConfig({ visible: true, title, message, showCancel: false, onConfirm: undefined });
 
@@ -448,6 +513,37 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
           <Feather name="download" size={16} color="#475569" />
           <Text style={styles.saveChangesBtnText}>Exportar CSV</Text>
         </TouchableOpacity>
+        {isPersonalAdarve && (
+          <>
+            {Platform.OS === 'web' && (
+              <input
+                ref={excelInputRef}
+                type="file"
+                accept=".xls,.xlsx,.csv"
+                style={{ display: 'none' }}
+                onChange={handleWebExcelSelected}
+              />
+            )}
+            <TouchableOpacity
+              style={[
+                styles.saveChangesBtn,
+                { backgroundColor: '#0D9488' },
+                importingExcel && { opacity: 0.7 },
+              ]}
+              onPress={handleUploadExcelClick}
+              disabled={importingExcel}
+            >
+              {importingExcel ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Feather name="upload" size={16} color="#FFFFFF" />
+              )}
+              <Text style={[styles.saveChangesBtnText, { color: '#FFFFFF' }]}>
+                {importingExcel ? 'Importando...' : 'Importar usuarios'}
+              </Text>
+            </TouchableOpacity>
+          </>
+        )}
         <Animated.View
           style={[
             styles.searchContainer,

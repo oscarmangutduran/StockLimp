@@ -45,6 +45,7 @@ Route::post('/usuarios/enviar-restablecimiento', [UserController::class, 'enviar
 Route::post('/usuarios/cambiar-password-obligatorio', [UserController::class, 'cambiarPasswordObligatorio']);
 Route::post('/usuarios/logout', [UserController::class, 'logout']);
 Route::get('/usuarios/me', [UserController::class, 'me']);
+Route::post('/usuarios/importar-excel', [UserController::class, 'importarExcel']);
 
 // Endpoints de Control Horario
 use App\Http\Controllers\TimeTrackingController;

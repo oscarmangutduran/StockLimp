@@ -508,4 +508,183 @@ class UserController extends Controller
             ])
         ], 200);
     }
+
+    /**
+     * Importar operarios y centros de trabajo desde un archivo .xls / .xlsx
+     */
+    public function importarExcel(Request $request)
+    {
+        $request->validate([
+            'archivo' => 'required|file',
+        ]);
+
+        @set_time_limit(120);
+
+        $file = $request->file('archivo');
+        if (!$file || !$file->isValid()) {
+            return response()->json(['success' => false, 'message' => 'Archivo no válido.'], 400);
+        }
+
+        $ext = strtolower((string) $file->getClientOriginalExtension());
+        if (!in_array($ext, ['xls', 'xlsx', 'csv'], true)) {
+            return response()->json(['success' => false, 'message' => 'Formato no soportado. Sube un archivo .xls, .xlsx o .csv.'], 422);
+        }
+
+        try {
+            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getRealPath());
+            $sheet = $spreadsheet->getActiveSheet();
+            $rows = $sheet->toArray(null, true, true, true);
+
+            if (count($rows) < 2) {
+                return response()->json(['success' => false, 'message' => 'El archivo Excel no contiene filas de datos.'], 422);
+            }
+
+            // Detectar columnas por cabecera (con respaldo a las letras estándar del Excel de trabajadores)
+            $headerRow = $rows[1] ?? [];
+            $colMap = [
+                'nombre' => 'D',
+                'apellido' => 'F',
+                'email' => 'E',
+                'email_alt' => 'EG',
+                'telefono' => 'C',
+                'direccion' => 'T',
+                'ciudad' => 'X',
+                'centro' => 'AJ',
+            ];
+
+            foreach ($headerRow as $colLetter => $headerVal) {
+                $h = mb_strtoupper(trim((string) $headerVal));
+                if ($h === 'NOMBRE') $colMap['nombre'] = $colLetter;
+                elseif ($h === 'APELLIDOS' || $h === 'APELLIDO') $colMap['apellido'] = $colLetter;
+                elseif (($h === 'CORREO ELECTRONICO' || $h === 'EMAIL' || $h === 'CORREO') && !isset($foundPrimaryEmail)) {
+                    $colMap['email'] = $colLetter;
+                    $foundPrimaryEmail = true;
+                }
+                elseif ($h === 'TELEFONO MOVIL' || $h === 'TELEFONO') $colMap['telefono'] = $colLetter;
+                elseif ($h === 'DIRECCION') $colMap['direccion'] = $colLetter;
+                elseif ($h === 'LOCALIDAD' || $h === 'CIUDAD') $colMap['ciudad'] = $colLetter;
+                elseif ($h === 'CENTRO DE TRABAJO' || $h === 'CENTRO') $colMap['centro'] = $colLetter;
+            }
+
+            $passwordHash = Hash::make('12345');
+            $usersCreated = 0;
+            $usersExisting = 0;
+            $skippedNoEmail = 0;
+            $centrosCreated = 0;
+            $assignmentsCreated = 0;
+
+            $centroCache = [];
+            foreach (\App\Models\WorkCenter::all() as $c) {
+                $centroCache[mb_strtolower(trim($c->nombre))] = $c->id_centro;
+            }
+
+            \Illuminate\Support\Facades\DB::beginTransaction();
+
+            foreach ($rows as $rNum => $r) {
+                if ($rNum === 1) continue;
+
+                $nombre = trim(preg_replace('/\s+/', ' ', (string) ($r[$colMap['nombre']] ?? '')));
+                $apellido = trim(preg_replace('/\s+/', ' ', (string) ($r[$colMap['apellido']] ?? '')));
+                if ($nombre === '' && $apellido === '') continue;
+
+                $emailRaw = trim((string) ($r[$colMap['email']] ?? ''));
+                if ($emailRaw === '' && isset($r[$colMap['email_alt']])) {
+                    $emailRaw = trim((string) $r[$colMap['email_alt']]);
+                }
+                $email = mb_strtolower(preg_replace('/\s+/', '', $emailRaw));
+
+                if ($email === '') {
+                    $skippedNoEmail++;
+                    continue;
+                }
+
+                $telefono = trim(preg_replace('/\s+/', ' ', (string) ($r[$colMap['telefono']] ?? '')));
+                $direccion = trim(preg_replace('/\s+/', ' ', (string) ($r[$colMap['direccion']] ?? '')));
+                $ciudad = trim(preg_replace('/\s+/', ' ', (string) ($r[$colMap['ciudad']] ?? '')));
+                $centroRaw = trim((string) ($r[$colMap['centro']] ?? ''));
+
+                $cleanCentroRaw = preg_replace('/^CENTRO:\s*/iu', 'CENTROS: ', $centroRaw);
+                $centerNames = \Database\Seeders\StandardProductsSeeder::splitCenterName($cleanCentroRaw);
+                if (empty($centerNames) && $centroRaw !== '') {
+                    $fallback = trim(preg_replace('/\s+/', ' ', strtok($centroRaw, "\r\n")));
+                    if (mb_strlen($fallback) > 2) {
+                        $centerNames = [$fallback];
+                    }
+                }
+
+                $centerIds = [];
+                foreach ($centerNames as $cName) {
+                    $cNameClean = mb_substr(trim(preg_replace('/\s+/', ' ', $cName)), 0, 100);
+                    if ($cNameClean === '') continue;
+                    $key = mb_strtolower($cNameClean);
+                    if (!isset($centroCache[$key])) {
+                        $wc = new \App\Models\WorkCenter();
+                        $wc->nombre = $cNameClean;
+                        $wc->direccion = $cNameClean;
+                        $wc->ciudad = $ciudad !== '' ? mb_substr($ciudad, 0, 100) : 'Cáceres';
+                        $wc->fecha_registro = now();
+                        $wc->save();
+                        $centroCache[$key] = $wc->id_centro;
+                        $centrosCreated++;
+                    }
+                    $centerIds[] = $centroCache[$key];
+                }
+                $centerIds = array_values(array_unique($centerIds));
+                $firstCenterId = $centerIds[0] ?? null;
+
+                $user = User::where('email', $email)->first();
+                if (!$user) {
+                    $user = new User();
+                    $user->nombre = mb_substr($nombre, 0, 100);
+                    $user->apellido = mb_substr($apellido, 0, 255);
+                    $user->email = mb_substr($email, 0, 100);
+                    $user->telefono = $telefono !== '' ? mb_substr($telefono, 0, 255) : null;
+                    $user->direccion = $direccion !== '' ? mb_substr($direccion, 0, 255) : ($ciudad !== '' ? mb_substr($ciudad, 0, 255) : null);
+                    $user->password_hash = $passwordHash;
+                    $user->rol = 'usuario';
+                    $user->estado = 'activo';
+                    $user->id_centro = $firstCenterId;
+                    $user->solicita_restablecimiento = 0;
+                    $user->save();
+                    $usersCreated++;
+                } else {
+                    if ($firstCenterId && !$user->id_centro) {
+                        $user->id_centro = $firstCenterId;
+                        $user->save();
+                    }
+                    $usersExisting++;
+                }
+
+                foreach ($centerIds as $cid) {
+                    $inserted = \Illuminate\Support\Facades\DB::table('centro_user')->insertOrIgnore([
+                        'id_user' => $user->id_user,
+                        'id_centro' => $cid,
+                    ]);
+                    if ($inserted) {
+                        $assignmentsCreated++;
+                    }
+                }
+            }
+
+            \Illuminate\Support\Facades\DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => "Importación completada: $usersCreated usuarios creados, $usersExisting existentes, $centrosCreated centros nuevos, $assignmentsCreated asignaciones ($skippedNoEmail omitidos sin correo).",
+                'stats' => [
+                    'users_created' => $usersCreated,
+                    'users_existing' => $usersExisting,
+                    'skipped_no_email' => $skippedNoEmail,
+                    'centros_created' => $centrosCreated,
+                    'centro_user_links' => $assignmentsCreated,
+                ],
+            ], 200);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al procesar el archivo Excel: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 }
