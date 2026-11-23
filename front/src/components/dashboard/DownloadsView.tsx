@@ -346,15 +346,13 @@ export default function DownloadsView({ baseUrl, userRole = 'operario' }: Downlo
   const [showAppleModal, setShowAppleModal] = useState<boolean>(false);
   const [androidDownloadStarted, setAndroidDownloadStarted] = useState<boolean>(false);
 
-  const getManualUrl = (filename: string) => {
-    if (Platform.OS === 'web') {
-      return `/downloads/${filename}`;
-    }
-    return `${baseUrl.replace('/api', '')}/downloads/${filename}`;
+  const getManualUrl = (filename: string, asDownload = false) => {
+    const base = `${baseUrl}/documentacion/${encodeURIComponent(filename)}`;
+    return asDownload ? `${base}?download=1` : base;
   };
 
   const handleDownload = () => {
-    const url = getManualUrl(activeConfig.filename);
+    const url = getManualUrl(activeConfig.filename, true);
     if (Platform.OS === 'web') {
       const a = document.createElement('a');
       a.href = url;
@@ -369,7 +367,7 @@ export default function DownloadsView({ baseUrl, userRole = 'operario' }: Downlo
   };
 
   const handlePreview = () => {
-    const url = getManualUrl(activeConfig.filename);
+    const url = getManualUrl(activeConfig.filename, false);
     if (Platform.OS === 'web') {
       window.open(url, '_blank');
     } else {

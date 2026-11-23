@@ -67,4 +67,22 @@ Route::put('/vacaciones/{id}/cancelar', [VacacionController::class, 'pedirCancel
 // Endpoint del Agente IA (Google AI Studio / Gemini)
 use App\Http\Controllers\AiChatController;
 Route::post('/chat', [AiChatController::class, 'chat']);
+
+// Endpoint para servir los archivos de la carpeta raíz /documentación
+Route::get('/documentacion/{filename}', function (\Illuminate\Http\Request $request, string $filename) {
+    $safeName = basename($filename);
+    $rootDocPath = base_path('../documentación/' . $safeName);
+    $fallbackPath = public_path('downloads/' . $safeName);
+    $filePath = file_exists($rootDocPath) ? $rootDocPath : (file_exists($fallbackPath) ? $fallbackPath : null);
+
+    if (!$filePath) {
+        return response()->json(['success' => false, 'message' => 'Documento no encontrado'], 404);
+    }
+
+    if ($request->boolean('download')) {
+        return response()->download($filePath, $safeName);
+    }
+
+    return response()->file($filePath);
+});
 Route::post('/chat/stream', [AiChatController::class, 'chatStream']);
