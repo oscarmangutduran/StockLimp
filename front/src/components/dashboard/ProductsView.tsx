@@ -344,7 +344,7 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
             ]}
           >
             <TextInput
-              style={styles.searchInput}
+              style={[styles.searchInput, { paddingRight: 28 }]}
               placeholder="Buscar..."
               placeholderTextColor="#94A3B8"
               value={search}
@@ -352,6 +352,12 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
               onFocus={handleSearchFocus}
               onBlur={handleSearchBlur}
             />
+            <TouchableOpacity
+              onPress={() => setSearch('')}
+              style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center', opacity: search !== '' ? 1 : 0.4 }}
+            >
+              <Feather name="x" size={15} color="#64748B" />
+            </TouchableOpacity>
           </Animated.View>
         </View>
       </View>

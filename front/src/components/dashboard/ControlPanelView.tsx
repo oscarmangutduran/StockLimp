@@ -400,6 +400,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
   const filteredUsers = users.filter((u) => {
     const q = search.toLowerCase().trim();
     if (!q) return true;
+    const idStr = `#${u.id_user}`;
     const fullName = `${u.nombre || ''} ${u.apellido || ''}`.toLowerCase();
     const email = (u.email || '').toLowerCase();
     const role = (u.rol || '').toLowerCase();
@@ -411,6 +412,8 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
       .toLowerCase();
 
     return (
+      idStr.includes(q) ||
+      u.id_user.toString() === q ||
       fullName.includes(q) ||
       email.includes(q) ||
       role.includes(q) ||
@@ -457,12 +460,14 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
               borderRadius: 20,
               height: 40,
               paddingHorizontal: 16,
-              justifyContent: 'center',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
             },
           ]}
         >
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { flex: 1 }]}
             placeholder="Buscar por nombre, correo o centro asignado..."
             placeholderTextColor="#94A3B8"
             value={search}
@@ -470,6 +475,14 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
             onFocus={handleSearchFocus}
             onBlur={handleSearchBlur}
           />
+          <TouchableOpacity
+            onPress={() => setSearch('')}
+            style={{ opacity: search !== '' ? 1 : 0.4, padding: 2 }}
+            // @ts-ignore
+            title="Limpiar búsqueda"
+          >
+            <Feather name="x" size={16} color="#64748B" />
+          </TouchableOpacity>
         </Animated.View>
       </View>
 
@@ -518,11 +531,44 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
 
       {/* Search and Table */}
       <View style={styles.tableCard}>
-        {isDesktop && (
-          <View style={styles.tableHeaderBar}>
-            <Text style={styles.tableTitle}>Listado de Personal</Text>
+        <View style={[styles.tableHeaderBar, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }]}>
+          <Text style={styles.tableTitle}>Listado de Personal</Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              backgroundColor: '#F1F5F9',
+              borderWidth: 1,
+              borderColor: isSearchFocused ? '#5C8E8D' : '#CBD5E1',
+              borderRadius: 20,
+              height: 38,
+              paddingHorizontal: 14,
+              minWidth: isMobile ? '100%' : 300,
+              maxWidth: isMobile ? '100%' : 380,
+              flex: isMobile ? 1 : 0,
+              gap: 8,
+            }}
+          >
+            <Feather name="search" size={15} color="#64748B" />
+            <TextInput
+              style={[styles.searchInput, { flex: 1 }]}
+              placeholder="Buscar usuario (nombre, correo, ID, centro)..."
+              placeholderTextColor="#94A3B8"
+              value={search}
+              onChangeText={setSearch}
+              onFocus={handleSearchFocus}
+              onBlur={handleSearchBlur}
+            />
+            <TouchableOpacity
+              onPress={() => setSearch('')}
+              style={{ opacity: search !== '' ? 1 : 0.4, padding: 2 }}
+              // @ts-ignore
+              title="Limpiar búsqueda"
+            >
+              <Feather name="x" size={15} color="#64748B" />
+            </TouchableOpacity>
           </View>
-        )}
+        </View>
 
         {loading && users.length === 0 ? (
           <View style={styles.loadingContainer}>
@@ -558,7 +604,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                       const assignedCentros = (user.centros && user.centros.length > 0)
                         ? user.centros
                         : (user.centro ? [user.centro] : []);
-                      const centerNamesText = assignedCentros.map((c) => c.nombre).join(', ');
+                      const centerNamesText = assignedCentros.map((c) => c.nombre).join(' | ');
 
                       return (
                         <View

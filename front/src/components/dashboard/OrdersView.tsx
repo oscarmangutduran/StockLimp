@@ -162,8 +162,21 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
     return [];
   };
 
+  const isCurrentMonthOrder = (o: Order): boolean => {
+    if (o.estado === 'CANCELADO') return false;
+    if (!o.fecha_creacion) return true;
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    return o.fecha_creacion.startsWith(ym);
+  };
+
   const getOrderForCenter = (centerId: number, targetUserId?: number): Order | undefined => {
-    return orders.find(o => o.id_centro === centerId && (!targetUserId || o.id_user === targetUserId));
+    return orders.find(
+      (o) =>
+        o.id_centro === centerId &&
+        (!targetUserId || o.id_user === targetUserId) &&
+        isCurrentMonthOrder(o)
+    );
   };
 
   const handleStartCreateForCenter = (centerId: number) => {
@@ -458,7 +471,9 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
 
         if (userRole === 'usuario' && myCenters.length > 1 && modalType === 'create') {
           const remaining = myCenters.filter(
-            (c) => c.id_centro !== currentSavedCenterId && !orders.some((o) => o.id_centro === c.id_centro && o.id_user === userId)
+            (c) =>
+              c.id_centro !== currentSavedCenterId &&
+              !orders.some((o) => o.id_centro === c.id_centro && o.id_user === userId && isCurrentMonthOrder(o))
           );
 
           setLoading(false);
@@ -472,7 +487,7 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
           } else {
             showCustomAlert(
               '¡Todos los pedidos completados!',
-              `Has completado los pedidos para todos tus centros asignados (${myCenters.map((c) => c.nombre).join(', ')}).`,
+              `Has completado los pedidos para todos tus centros asignados (${myCenters.map((c) => c.nombre).join(' | ')}).`,
               'info'
             );
           }
@@ -798,7 +813,7 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
             ]}
           >
             <TextInput
-              style={styles.searchInput as any}
+              style={[styles.searchInput as any, { paddingRight: 28 }]}
               placeholder="Buscar..."
               placeholderTextColor="#94A3B8"
               value={search}
@@ -806,6 +821,12 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
               onFocus={handleSearchFocus}
               onBlur={handleSearchBlur}
             />
+            <TouchableOpacity
+              onPress={() => setSearch('')}
+              style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center', opacity: search !== '' ? 1 : 0.4 }}
+            >
+              <Feather name="x" size={15} color="#64748B" />
+            </TouchableOpacity>
           </Animated.View>
         </View>
       </View>

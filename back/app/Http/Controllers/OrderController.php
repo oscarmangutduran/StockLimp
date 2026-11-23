@@ -62,6 +62,22 @@ class OrderController extends Controller
     public function storeMultiple(StoreOrderRequest $request)
     {
         $validated = $request->validated();
+        $centerId = $validated['id_centro'] ?? 1;
+
+        // Evitar duplicar pedidos en el mismo mes y centro para el mismo usuario
+        $existingThisMonth = Order::where('id_user', $validated['id_user'])
+            ->where('id_centro', $centerId)
+            ->where('estado', '!=', 'CANCELADO')
+            ->whereYear('fecha_creacion', now()->year)
+            ->whereMonth('fecha_creacion', now()->month)
+            ->exists();
+
+        if ($existingThisMonth) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ya existe un pedido activo para este centro en el mes actual. Puedes editarlo desde el listado.',
+            ], 422);
+        }
 
         // Usamos una transacción para asegurarnos de que si falla un detalle, no se cree el pedido a medias
         DB::transaction(function () use ($validated) {
