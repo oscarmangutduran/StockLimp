@@ -544,42 +544,6 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
             </TouchableOpacity>
           </>
         )}
-        <Animated.View
-          style={[
-            styles.searchContainer,
-            {
-              flex: 1,
-              width: isDesktop ? searchWidth : 'auto',
-              borderColor: isSearchFocused ? '#5C8E8D' : '#E2E8F0',
-              borderWidth: isSearchFocused ? 2 : 1,
-              backgroundColor: isSearchFocused ? '#FFFFFF' : '#F1F5F9',
-              borderRadius: 20,
-              height: 40,
-              paddingHorizontal: 16,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 8,
-            },
-          ]}
-        >
-          <TextInput
-            style={[styles.searchInput, { flex: 1 }]}
-            placeholder="Buscar por nombre, correo o centro asignado..."
-            placeholderTextColor="#94A3B8"
-            value={search}
-            onChangeText={setSearch}
-            onFocus={handleSearchFocus}
-            onBlur={handleSearchBlur}
-          />
-          <TouchableOpacity
-            onPress={() => setSearch('')}
-            style={{ opacity: search !== '' ? 1 : 0.4, padding: 2 }}
-            // @ts-ignore
-            title="Limpiar búsqueda"
-          >
-            <Feather name="x" size={16} color="#64748B" />
-          </TouchableOpacity>
-        </Animated.View>
       </View>
 
       {/* Metrics Cards */}
