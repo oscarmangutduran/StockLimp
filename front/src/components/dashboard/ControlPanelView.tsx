@@ -130,7 +130,9 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
   const [importingExcel, setImportingExcel] = useState(false);
   const excelInputRef = React.useRef<any>(null);
 
-  const isPersonalAdarve = currentUser?.email?.toLowerCase() === 'personal@adarvelimpiezas.net';
+  const canImportUsers =
+    currentUser?.email?.toLowerCase() === 'personal@adarvelimpiezas.net' ||
+    currentUser?.rol === 'super_admin';
 
   const uploadExcelFormData = async (formData: FormData) => {
     setImportingExcel(true);
@@ -513,7 +515,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
           <Feather name="download" size={16} color="#475569" />
           <Text style={styles.saveChangesBtnText}>Exportar CSV</Text>
         </TouchableOpacity>
-        {isPersonalAdarve && (
+        {canImportUsers && (
           <>
             {Platform.OS === 'web' && (
               <input
