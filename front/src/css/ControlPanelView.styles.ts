@@ -125,9 +125,11 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 12,
     alignSelf: 'flex-start',
+    maxWidth: '100%',
+    overflow: 'hidden',
   },
   roleText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
   },
   statusTag: {
@@ -136,6 +138,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 12,
     alignSelf: 'flex-start',
+    maxWidth: '100%',
+    overflow: 'hidden',
   },
   statusText: {
     color: '#137333',

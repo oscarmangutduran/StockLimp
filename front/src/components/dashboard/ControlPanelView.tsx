@@ -534,13 +534,13 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
               <View style={[styles.tableContainer, { minWidth: isMobile ? 640 : 0, width: '100%' }]}>
                 {/* Table Header */}
                 <View style={[styles.tableHeader, isCompact && { paddingHorizontal: 10, paddingVertical: 10 }]}>
-                  <Text style={[styles.thText, { flex: 0.45, minWidth: 0 }, isCompact && { fontSize: 11 }]}>ID</Text>
-                  <Text style={[styles.thText, { flex: 1.2, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Nombre Completo</Text>
-                  <Text style={[styles.thText, { flex: 1.35, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Correo Electrónico</Text>
-                  <Text style={[styles.thText, { flex: 1.05, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Rol Asignado</Text>
-                  <Text style={[styles.thText, { flex: 1.4, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Centro Asignado</Text>
-                  <Text style={[styles.thText, { flex: 0.7, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Estado</Text>
-                  <Text style={[styles.thText, { flex: 0.85, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Fecha de Registro</Text>
+                  <Text style={[styles.thText, { flex: 0.4, minWidth: 0 }, isCompact && { fontSize: 11 }]}>ID</Text>
+                  <Text style={[styles.thText, { flex: 1.15, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Nombre Completo</Text>
+                  <Text style={[styles.thText, { flex: 1.3, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Correo Electrónico</Text>
+                  <Text style={[styles.thText, { flex: 1.35, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Rol Asignado</Text>
+                  <Text style={[styles.thText, { flex: 1.25, minWidth: 0, paddingLeft: 4 }, isCompact && { fontSize: 11 }]}>Centro Asignado</Text>
+                  <Text style={[styles.thText, { flex: 0.65, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Estado</Text>
+                  <Text style={[styles.thText, { flex: 0.8, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Fecha de Registro</Text>
                   <Text style={[styles.thText, { flex: 1.1, minWidth: 0, textAlign: 'center' }, isCompact && { fontSize: 11 }]}>Acciones</Text>
                 </View>
 
@@ -569,17 +569,17 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                             { backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC' },
                           ]}
                         >
-                          <Text style={[styles.tdText, { flex: 0.45, minWidth: 0, fontWeight: '600' }, isCompact && { fontSize: 12 }]}>#{user.id_user}</Text>
-                          <Text style={[styles.tdText, { flex: 1.2, minWidth: 0, fontWeight: '500', paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={2}>
+                          <Text style={[styles.tdText, { flex: 0.4, minWidth: 0, fontWeight: '600' }, isCompact && { fontSize: 12 }]}>#{user.id_user}</Text>
+                          <Text style={[styles.tdText, { flex: 1.15, minWidth: 0, fontWeight: '500', paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={2}>
                             {`${user.nombre} ${user.apellido || ''}`.trim()}
                           </Text>
-                          <Text style={[styles.tdText, { flex: 1.35, minWidth: 0, paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={1}>{user.email}</Text>
-                          <View style={{ flex: 1.05, minWidth: 0, paddingRight: 4 }}>
+                          <Text style={[styles.tdText, { flex: 1.3, minWidth: 0, paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={1}>{user.email}</Text>
+                          <View style={{ flex: 1.35, minWidth: 0, paddingRight: 8, overflow: 'hidden' }}>
                             <View style={[styles.roleTag, { backgroundColor: roleStyle.bg }]}>
-                              <Text style={[styles.roleText, { color: roleStyle.text }, isCompact && { fontSize: 9 }]} numberOfLines={1}>{roleStyle.label}</Text>
+                              <Text style={[styles.roleText, { color: roleStyle.text }, isCompact && { fontSize: 9 }]} numberOfLines={1} ellipsizeMode="tail">{roleStyle.label}</Text>
                             </View>
                           </View>
-                          <View style={{ flex: 1.4, minWidth: 0, paddingRight: 6 }}>
+                          <View style={{ flex: 1.25, minWidth: 0, paddingLeft: 4, paddingRight: 6, overflow: 'hidden' }}>
                             {hasCentros ? (
                               <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
                                 <Feather name="map-pin" size={13} color="#5C8E8D" style={{ marginTop: 2 }} />
@@ -622,12 +622,12 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                               </View>
                             )}
                           </View>
-                          <View style={{ flex: 0.7, minWidth: 0 }}>
+                          <View style={{ flex: 0.65, minWidth: 0 }}>
                             <View style={styles.statusTag}>
                               <Text style={[styles.statusText, isCompact && { fontSize: 9 }]}>{user.estado ? user.estado.toUpperCase() : 'ACTIVO'}</Text>
                             </View>
                           </View>
-                          <Text style={[styles.tdText, { flex: 0.85, minWidth: 0 }, isCompact && { fontSize: 11 }]}>
+                          <Text style={[styles.tdText, { flex: 0.8, minWidth: 0 }, isCompact && { fontSize: 11 }]}>
                             {user.fecha_creacion
                               ? user.fecha_creacion.substring(0, 10)
                               : (user.created_at ? user.created_at.substring(0, 10) : '17/06/2026')}
