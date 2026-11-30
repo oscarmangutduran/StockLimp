@@ -194,6 +194,7 @@ class UserController extends Controller
     {
         $request->validate([
             'nombre' => 'required|string|max:255',
+            'apellido' => 'nullable|string|max:255',
             'email' => 'required|email|unique:users,email',
             'rol' => 'required|in:super_admin,admin,usuario,repartidor',
             'id_centro' => 'nullable|exists:centros_trabajo,id_centro',
@@ -208,6 +209,7 @@ class UserController extends Controller
 
         $user = User::create([
             'nombre' => $request->nombre,
+            'apellido' => $request->apellido ?? '',
             'email' => $request->email,
             'password_hash' => \Illuminate\Support\Facades\Hash::make('12345'),
             'rol' => $request->rol,

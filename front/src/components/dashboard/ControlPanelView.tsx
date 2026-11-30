@@ -104,8 +104,9 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
   const [orderCount, setOrderCount] = useState(6);
   const [centerCount, setCenterCount] = useState(4);
 
-  // Modal edit user
+  // Modal create / edit user
   const [modalVisible, setModalVisible] = useState(false);
+  const [isCreatingUser, setIsCreatingUser] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   // Modal user hours by week (Super Admin)
@@ -119,6 +120,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
 
   // Form states
   const [formNombre, setFormNombre] = useState('');
+  const [formApellido, setFormApellido] = useState('');
   const [formEmail, setFormEmail] = useState('');
   const [formRol, setFormRol] = useState('');
   const [formPassword, setFormPassword] = useState('');
@@ -246,9 +248,24 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
     setCurrentPage(1);
   }, [search, itemsPerPage]);
 
+  const handleOpenCreate = () => {
+    setSelectedUser(null);
+    setIsCreatingUser(true);
+    setFormNombre('');
+    setFormApellido('');
+    setFormEmail('');
+    setFormRol('usuario');
+    setFormPassword('');
+    setFormCentroId('');
+    setFormCentroIds([]);
+    setModalVisible(true);
+  };
+
   const handleOpenEdit = (user: User) => {
     setSelectedUser(user);
+    setIsCreatingUser(false);
     setFormNombre(user.nombre);
+    setFormApellido(user.apellido || '');
     setFormEmail(user.email);
     setFormRol(user.rol);
     setFormPassword('');
@@ -265,23 +282,56 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
   };
 
   const handleSaveUser = async () => {
-    if (!formNombre || !formEmail) {
-      showAlert('Nombre y Email son campos obligatorios.');
+    if (!formNombre.trim() || !formEmail.trim() || (isCreatingUser && !formApellido.trim())) {
+      showAlert(
+        isCreatingUser
+          ? 'Nombre, Apellido y Correo Electrónico son campos obligatorios.'
+          : 'Nombre y Email son campos obligatorios.'
+      );
       return;
     }
 
-    const payload = {
-      id_user: selectedUser?.id_user,
-      nombre: formNombre,
-      email: formEmail,
-      rol: formRol,
-      password: formPassword || null,
-      id_centros: formCentroIds,
-      id_centro: formCentroIds.length > 0 ? formCentroIds[0] : null
-    };
-
     setLoading(true);
     try {
+      if (isCreatingUser) {
+        const createPayload = {
+          nombre: formNombre.trim(),
+          apellido: formApellido.trim(),
+          email: formEmail.trim(),
+          rol: formRol || 'usuario',
+          id_centros: formCentroIds,
+          id_centro: formCentroIds.length > 0 ? formCentroIds[0] : null,
+        };
+
+        const response = await fetch(`${baseUrl}/usuarios`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(createPayload),
+        });
+
+        const resData = await response.json();
+        if (response.ok && resData.success) {
+          await fetchUsersAndMetrics();
+          setModalVisible(false);
+          showAlert('Usuario creado correctamente (contraseña inicial: 12345).', 'Usuario creado');
+        } else {
+          showAlert(resData.message || 'Error al crear el usuario.');
+          setLoading(false);
+        }
+        return;
+      }
+
+      const payload = {
+        id_user: selectedUser?.id_user,
+        nombre: formNombre,
+        apellido: formApellido,
+        email: formEmail,
+        rol: formRol,
+        password: formPassword || null,
+        id_centros: formCentroIds,
+        id_centro: formCentroIds.length > 0 ? formCentroIds[0] : null
+      };
+
       const response = await fetch(`${baseUrl}/usuarios/update`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -514,6 +564,13 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
         >
           <Feather name="download" size={16} color="#475569" />
           <Text style={styles.saveChangesBtnText}>Exportar CSV</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.saveChangesBtn, { backgroundColor: '#2563EB' }]}
+          onPress={handleOpenCreate}
+        >
+          <Feather name="user-plus" size={16} color="#FFFFFF" />
+          <Text style={[styles.saveChangesBtnText, { color: '#FFFFFF' }]}>Nuevo Usuario</Text>
         </TouchableOpacity>
         {canImportUsers && (
           <>
@@ -825,7 +882,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
         )}
       </View>
 
-      {/* Edit User Modal */}
+      {/* Create / Edit User Modal */}
       <Modal
         animationType="fade"
         transparent={true}
@@ -833,21 +890,31 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
         onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+          <View style={[styles.modalContent, { maxHeight: '90%' }]}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Editar Perfil de Usuario</Text>
+              <Text style={styles.modalTitle}>
+                {isCreatingUser ? 'Nuevo Usuario' : 'Editar Perfil de Usuario'}
+              </Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
                 <Feather name="x" size={20} color="#64748B" />
               </TouchableOpacity>
             </View>
 
-            <View style={styles.modalBody}>
-              <Text style={styles.label}>Nombre Completo *</Text>
+            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.modalBody} showsVerticalScrollIndicator={true}>
+              <Text style={styles.label}>Nombre *</Text>
               <TextInput
                 style={styles.modalInput}
                 value={formNombre}
                 onChangeText={setFormNombre}
-                placeholder="Nombre completo"
+                placeholder="Nombre"
+              />
+
+              <Text style={styles.label}>Apellido {isCreatingUser ? '*' : ''}</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={formApellido}
+                onChangeText={setFormApellido}
+                placeholder="Apellidos"
               />
 
               <Text style={styles.label}>Correo Electrónico *</Text>
@@ -856,6 +923,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                 value={formEmail}
                 onChangeText={setFormEmail}
                 keyboardType="email-address"
+                autoCapitalize="none"
                 placeholder="usuario@stocklimp.com"
               />
 
@@ -866,10 +934,10 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                   value={formRol}
                   onChange={(e) => setFormRol(e.target.value)}
                 >
-                  <option value="super_admin">SUPER ADMINISTRADOR</option>
-                  <option value="admin">ADMINISTRADOR</option>
                   <option value="usuario">USUARIO</option>
                   <option value="repartidor">REPARTIDOR</option>
+                  <option value="admin">ADMINISTRADOR</option>
+                  <option value="super_admin">SUPER ADMINISTRADOR</option>
                 </select>
               </View>
 
@@ -911,15 +979,23 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                 </ScrollView>
               </View>
 
-              <Text style={styles.label}>Cambiar Contraseña (Dejar en blanco si no se cambia)</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={formPassword}
-                onChangeText={setFormPassword}
-                secureTextEntry={true}
-                placeholder="Nueva contraseña"
-              />
-            </View>
+              {isCreatingUser ? (
+                <Text style={{ fontSize: 12, color: '#64748B', fontStyle: 'italic' }}>
+                  El usuario se creará activo con la contraseña inicial por defecto: 12345.
+                </Text>
+              ) : (
+                <>
+                  <Text style={styles.label}>Cambiar Contraseña (Dejar en blanco si no se cambia)</Text>
+                  <TextInput
+                    style={styles.modalInput}
+                    value={formPassword}
+                    onChangeText={setFormPassword}
+                    secureTextEntry={true}
+                    placeholder="Nueva contraseña"
+                  />
+                </>
+              )}
+            </ScrollView>
 
             <View style={[styles.modalFooter, { paddingVertical: 16, paddingHorizontal: 20 }]}>
               <TouchableOpacity
