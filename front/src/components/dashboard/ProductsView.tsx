@@ -373,7 +373,6 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
             <View style={[styles.tableContainer, { minWidth: isMobile ? 320 : 0, width: '100%' }]}>
               {/* Table Header */}
               <View style={[styles.tableHeader, isCompact && { paddingHorizontal: 10, paddingVertical: 10 }]}>
-                <Text style={[styles.thText, { flex: 0.55, minWidth: 0 }, isCompact && { fontSize: 11 }]}>ID Producto</Text>
                 <Text style={[styles.thText, { flex: 0.6, minWidth: 0, textAlign: 'center' }, isCompact && { fontSize: 11 }]}>Imagen</Text>
                 <Text style={[styles.thText, { flex: 1.5, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Nombre</Text>
                 {isTabletOrDesktop && (
@@ -404,7 +403,6 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
                         { backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC' },
                       ]}
                     >
-                      <Text style={[styles.tdText, { flex: 0.55, minWidth: 0 }, isCompact && { fontSize: 12 }]}>#{product.id_producto}</Text>
                       <TouchableOpacity
                         style={[styles.tdView, { flex: 0.6, minWidth: 0, alignItems: 'center' }]}
                         onPress={() => handleOpenImage(product)}
@@ -675,10 +673,6 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
               </View>
             ) : modalType === 'info' && selectedProduct ? (
               <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={[styles.modalBody, isCompact && { padding: 14 }]} showsVerticalScrollIndicator={true}>
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>ID Producto:</Text>
-                  <Text style={styles.detailVal}>#{selectedProduct.id_producto}</Text>
-                </View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Nombre:</Text>
                   <Text style={styles.detailVal}>{selectedProduct.nombre}</Text>

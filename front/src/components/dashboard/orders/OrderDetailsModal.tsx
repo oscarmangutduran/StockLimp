@@ -35,10 +35,6 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
 
           <View style={styles.modalBody}>
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>ID Pedido:</Text>
-              <Text style={styles.detailVal}>#{order.id_pedido}</Text>
-            </View>
-            <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Operario:</Text>
               <Text style={styles.detailVal}>{order.operario}</Text>
             </View>

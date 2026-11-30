@@ -63,7 +63,7 @@ class Product extends Model
             'glup' => 'uploads/productos/ambientador.webp',
             'ambientador' => 'uploads/productos/ambientador.webp',
             'multi-asepti' => 'uploads/productos/ambientador.webp',
-            'fregasuelos' => 'uploads/productos/ropa limpia.webp',
+            'fregasuelos' => 'uploads/productos/fregasuelo.webp',
             'bayeta' => 'uploads/productos/bayetas multihogar.webp',
             'gamuza' => 'uploads/productos/bayetas.webp',
             'fregona' => 'uploads/productos/fregona.webp',

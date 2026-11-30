@@ -366,7 +366,6 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
             <View style={[styles.tableContainer, { minWidth: isMobile ? 640 : 0, width: '100%' }]}>
               {/* Table Header */}
               <View style={[styles.tableHeader, isCompact && { paddingHorizontal: 10, paddingVertical: 10 }]}>
-                <Text style={[styles.thText, { flex: 0.55, minWidth: 0 }, isCompact && { fontSize: 11 }]}>ID Centro</Text>
                 <Text style={[styles.thText, { flex: 1.25, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Nombre</Text>
                 <Text style={[styles.thText, { flex: 1.05, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Operario Asignado</Text>
                 <Text style={[styles.thText, { flex: 1.4, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Dirección</Text>
@@ -391,9 +390,6 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
                         { backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC' },
                       ]}
                     >
-                      <Text style={[styles.tdText, { flex: 0.55, minWidth: 0, fontWeight: '600' }, isCompact && { fontSize: 12 }]}>
-                        {center.id_centro}
-                      </Text>
                       <Text style={[styles.tdText, { flex: 1.25, minWidth: 0, fontWeight: '500', paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={2}>
                         {center.nombre}
                       </Text>

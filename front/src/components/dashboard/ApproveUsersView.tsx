@@ -340,7 +340,6 @@ export default function ApproveUsersView({ baseUrl, userRole }: ApproveUsersView
                 <View style={[styles.tableContainer, { minWidth: isMobile ? 600 : 0, width: '100%' }]}>
                   {/* Table Header */}
                   <View style={[styles.tableHeader, isCompact && { paddingHorizontal: 10, paddingVertical: 10 }]}>
-                    <Text style={[styles.thText, { flex: 0.5, minWidth: 0 }, isCompact && { fontSize: 11 }]}>ID</Text>
                     <Text style={[styles.thText, { flex: 1.2, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Nombre Completo</Text>
                     <Text style={[styles.thText, { flex: 1.5, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Correo Electrónico</Text>
                     <Text style={[styles.thText, { flex: 0.9, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Rol Solicitado</Text>
@@ -358,7 +357,6 @@ export default function ApproveUsersView({ baseUrl, userRole }: ApproveUsersView
                         { backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC' },
                       ]}
                     >
-                      <Text style={[styles.tdText, { flex: 0.5, minWidth: 0, fontWeight: '600' }, isCompact && { fontSize: 12 }]}>#{user.id_user}</Text>
                       <Text style={[styles.tdText, { flex: 1.2, minWidth: 0, fontWeight: '500', paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={2}>{user.nombre}</Text>
                       <Text style={[styles.tdText, { flex: 1.5, minWidth: 0, paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={1}>{user.email}</Text>
                       <Text style={[styles.tdText, { flex: 0.9, minWidth: 0, textTransform: 'uppercase' }, isCompact && { fontSize: 11 }]}>{user.rol}</Text>

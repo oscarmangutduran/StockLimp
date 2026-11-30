@@ -88,7 +88,6 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                 </TouchableOpacity>
               </View>
             )}
-            <Text style={[styles.thText, { flex: 0.65, minWidth: 0 }, isCompact && { fontSize: 11 }]}>ID Pedido</Text>
             {userRole !== 'usuario' && <Text style={[styles.thText, { flex: 0.9, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Operario</Text>}
             <Text style={[styles.thText, { flex: 1.6, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Productos Pedidos</Text>
             <Text style={[styles.thText, { flex: 0.9, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Fecha de pedido</Text>
@@ -130,15 +129,6 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                         </TouchableOpacity>
                       </View>
                     )}
-                    <TouchableOpacity
-                      style={{ flex: 0.65, minWidth: 0 }}
-                      onPress={() => handleOpenInfo(order)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={[styles.tdText, { fontWeight: '600', color: '#5C8E8D', textDecorationLine: 'underline' }, isCompact && { fontSize: 12 }]}>
-                        #{order.id_pedido}
-                      </Text>
-                    </TouchableOpacity>
                     {userRole !== 'usuario' && (
                       <Text style={[styles.tdText, { flex: 0.9, minWidth: 0, fontWeight: '500', paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={2}>
                         {order.operario}

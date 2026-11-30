@@ -642,7 +642,6 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
               <View style={[styles.tableContainer, { minWidth: isMobile ? 640 : 0, width: '100%' }]}>
                 {/* Table Header */}
                 <View style={[styles.tableHeader, isCompact && { paddingHorizontal: 10, paddingVertical: 10 }]}>
-                  <Text style={[styles.thText, { flex: 0.4, minWidth: 0 }, isCompact && { fontSize: 11 }]}>ID</Text>
                   <Text style={[styles.thText, { flex: 1.15, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Nombre Completo</Text>
                   <Text style={[styles.thText, { flex: 1.3, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Correo Electrónico</Text>
                   <Text style={[styles.thText, { flex: 1.35, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Rol Asignado</Text>
@@ -677,7 +676,6 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                             { backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC' },
                           ]}
                         >
-                          <Text style={[styles.tdText, { flex: 0.4, minWidth: 0, fontWeight: '600' }, isCompact && { fontSize: 12 }]}>#{user.id_user}</Text>
                           <Text style={[styles.tdText, { flex: 1.15, minWidth: 0, fontWeight: '500', paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={2}>
                             {`${user.nombre} ${user.apellido || ''}`.trim()}
                           </Text>
