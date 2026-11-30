@@ -40,6 +40,8 @@ class Product extends Model
 
         $nombre = mb_strtolower($this->attributes['nombre'] ?? '');
         $map = [
+            'lejia con olor' => 'uploads/productos/Lejia color.webp',
+            'lejía con olor' => 'uploads/productos/Lejia color.webp',
             'lejia color' => 'uploads/productos/Lejia color.webp',
             'lejia detergente' => 'uploads/productos/Lejia color.webp',
             'lejía color' => 'uploads/productos/Lejia color.webp',
@@ -68,20 +70,20 @@ class Product extends Model
             'fmicrofis' => 'uploads/productos/mopa.webp',
             'spray mopa' => 'uploads/productos/spray_mopa.webp',
             'mopa' => 'uploads/productos/spray_mopa.webp',
-            'madera' => 'uploads/productos/limpiador madera.jpg',
-            'moblysol' => 'uploads/productos/limpiador madera.jpg',
-            'centella' => 'uploads/productos/limpia muebles.jpg',
-            'superbrillo' => 'uploads/productos/super brillo.jpg',
+            'madera' => 'uploads/productos/limpiador madera.webp',
+            'moblysol' => 'uploads/productos/limpiador madera.webp',
+            'centella' => 'uploads/productos/limpia muebles.webp',
+            'superbrillo' => 'uploads/productos/super brillo.webp',
             'super flax' => 'uploads/productos/spraymopa.webp',
-            'papel wc' => 'uploads/productos/papel mercha.jpg',
-            'cubo' => 'uploads/productos/cubo.jpg',
+            'papel wc' => 'uploads/productos/papel mercha.webp',
+            'cubo' => 'uploads/productos/cubo.webp',
             'saco' => 'uploads/productos/sacos.webp',
             'bolsa' => 'uploads/productos/bolsas.webp',
             'cepillo' => 'uploads/productos/cepillo.webp',
             'palo' => 'uploads/productos/palo.webp',
             'recogedor' => 'uploads/productos/recogedor.webp',
             'plumero' => 'uploads/productos/plumero.webp',
-            'estropajo' => 'uploads/productos/estropajo.jpeg',
+            'estropajo' => 'uploads/productos/estropajo.webp',
         ];
 
         foreach ($map as $keyword => $path) {
