@@ -57,6 +57,8 @@ class Product extends Model
             'desgrafion' => 'uploads/productos/limpiacristales.webp',
             'cristasol' => 'uploads/productos/limpiacristales.webp',
             'limpiacristales' => 'uploads/productos/limpiacristales.webp',
+            'limpia cristales' => 'uploads/productos/limpia cristales.webp',
+            'detergente' => 'uploads/productos/ropa limpia.webp',
             'tergi inox' => 'uploads/productos/limpiacristales.webp',
             'tintas' => 'uploads/productos/limpiacristales.webp',
             'splash' => 'uploads/productos/ambientador.webp',

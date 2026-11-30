@@ -179,8 +179,8 @@ class StandardProductsSeeder extends Seeder
                 ->count();
 
             $hasLatestImgs = DB::table('productos')
-                ->where('sku', 'STD-ESTROPAJO')
-                ->whereNotNull('imagen')
+                ->where('sku', 'STD-FREGASUELOS')
+                ->where('imagen', 'uploads/productos/fregasuelo.webp')
                 ->exists();
 
             $totalStd = DB::table('productos')->where('es_estandar_pedido', 1)->count();
