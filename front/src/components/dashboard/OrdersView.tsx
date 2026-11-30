@@ -243,10 +243,10 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
     fetchData();
   }, []);
 
-  // Reset pagination on search or items per page change
+  // Reset pagination on search, route filter or items per page change
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, itemsPerPage]);
+  }, [search, itemsPerPage, selectedRoute]);
 
   const handleOpenCreate = () => {
     setSelectedOrder(null);
@@ -647,9 +647,10 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
       centerName.toLowerCase().includes(search.toLowerCase()) ||
       order.estado.toLowerCase().includes(search.toLowerCase());
 
+    const routeVal = order.numero_ruta ?? (order.centro as any)?.numero_ruta;
     const matchesRoute =
       selectedRoute === 'all' ||
-      (order.numero_ruta && order.numero_ruta.toString() === selectedRoute);
+      (routeVal !== null && routeVal !== undefined && routeVal.toString() === selectedRoute);
 
     return matchesSearch && matchesRoute;
   });
@@ -765,40 +766,171 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
             );
           })()}
 
-          {userRole === 'usuario' && (
-            <TouchableOpacity
-              style={[styles.actionBtn, styles.newBtn, isMobile && { justifyContent: 'center' }]}
-              onPress={handleOpenCreateForUser}
-            >
-              <Feather name="plus" size={16} color="#FFFFFF" />
-              <Text style={styles.btnText}>Nuevo Pedido</Text>
-            </TouchableOpacity>
-          )}
+          {userRole === 'usuario' && (() => {
+            const routeSet = new Set<number>();
+            orders.forEach((o) => {
+              const r = o.numero_ruta ?? (o.centro as any)?.numero_ruta;
+              if (r !== null && r !== undefined && !isNaN(Number(r))) {
+                routeSet.add(Number(r));
+              }
+            });
+            getUserAssignedCenters(userId).forEach((c) => {
+              if (c.numero_ruta !== null && c.numero_ruta !== undefined && !isNaN(Number(c.numero_ruta))) {
+                routeSet.add(Number(c.numero_ruta));
+              }
+            });
+            const userRoutes = Array.from(routeSet).sort((a, b) => a - b);
 
-          {(userRole === 'super_admin' || userRole === 'admin') && (
-            isTabletOrDesktop ? (
-              <>
-                <TouchableOpacity style={[styles.actionBtn, styles.excelBtn]} onPress={handleExportExcel}>
-                  <Feather name="download" size={16} color="#FFFFFF" />
-                  <Text style={styles.btnText}>Excel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.actionBtn, styles.newBtn]} onPress={handleOpenCreate}>
+            return (
+              <View style={{ flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', gap: 10, width: isMobile ? '100%' : 'auto' }}>
+                {Platform.OS === 'web' && userRoutes.length > 1 && (
+                  <View
+                    style={{
+                      position: 'relative',
+                      height: 40,
+                      width: isMobile ? '100%' : 170,
+                      borderRadius: 20,
+                      backgroundColor: selectedRoute === 'all' ? '#F1F5F9' : '#E0F2FE',
+                      borderWidth: 1,
+                      borderColor: selectedRoute === 'all' ? '#CBD5E1' : '#7DD3FC',
+                      justifyContent: 'center',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <select
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        border: 'none',
+                        backgroundColor: 'transparent',
+                        color: selectedRoute === 'all' ? '#334155' : '#0369A1',
+                        fontSize: 13,
+                        fontWeight: '600',
+                        padding: '0 28px 0 14px',
+                        outline: 'none',
+                        cursor: 'pointer',
+                        appearance: 'none',
+                        WebkitAppearance: 'none',
+                        MozAppearance: 'none',
+                      } as any}
+                      value={selectedRoute}
+                      onChange={(e) => setSelectedRoute(e.target.value)}
+                    >
+                      <option value="all" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>Todas mis rutas ({userRoutes.length})</option>
+                      {userRoutes.map((num) => (
+                        <option key={num} value={num.toString()} style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>
+                          Ruta {num}
+                        </option>
+                      ))}
+                    </select>
+                    <View
+                      style={{
+                        position: 'absolute',
+                        right: 10,
+                        top: 0,
+                        bottom: 0,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      <Feather name="chevron-down" size={15} color={selectedRoute === 'all' ? '#64748B' : '#0369A1'} />
+                    </View>
+                  </View>
+                )}
+                <TouchableOpacity
+                  style={[styles.actionBtn, styles.newBtn, isMobile && { justifyContent: 'center' }]}
+                  onPress={handleOpenCreateForUser}
+                >
                   <Feather name="plus" size={16} color="#FFFFFF" />
-                  <Text style={styles.btnText}>Nuevo</Text>
-                </TouchableOpacity>
-              </>
-            ) : (
-              <View style={{ flexDirection: 'row', gap: 12, width: '100%' }}>
-                <TouchableOpacity style={[styles.actionBtn, styles.excelBtn, { flex: 1, justifyContent: 'center' }]} onPress={handleExportExcel}>
-                  <Feather name="download" size={16} color="#FFFFFF" />
-                  <Text style={styles.btnText}>Excel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.actionBtn, styles.newBtn, { flex: 1, justifyContent: 'center' }]} onPress={handleOpenCreate}>
-                  <Feather name="plus" size={16} color="#FFFFFF" />
-                  <Text style={styles.btnText}>Nuevo</Text>
+                  <Text style={styles.btnText}>Nuevo Pedido</Text>
                 </TouchableOpacity>
               </View>
-            )
+            );
+          })()}
+
+          {(userRole === 'super_admin' || userRole === 'admin') && (
+            <>
+              {Platform.OS === 'web' && (
+                <View
+                  style={{
+                    position: 'relative',
+                    height: 40,
+                    width: isMobile ? '100%' : 165,
+                    borderRadius: 20,
+                    backgroundColor: selectedRoute === 'all' ? '#F1F5F9' : '#E0F2FE',
+                    borderWidth: 1,
+                    borderColor: selectedRoute === 'all' ? '#CBD5E1' : '#7DD3FC',
+                    justifyContent: 'center',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <select
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: selectedRoute === 'all' ? '#334155' : '#0369A1',
+                      fontSize: 13,
+                      fontWeight: '600',
+                      padding: '0 28px 0 14px',
+                      outline: 'none',
+                      cursor: 'pointer',
+                      appearance: 'none',
+                      WebkitAppearance: 'none',
+                      MozAppearance: 'none',
+                    } as any}
+                    value={selectedRoute}
+                    onChange={(e) => setSelectedRoute(e.target.value)}
+                  >
+                    <option value="all" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>Todas las rutas</option>
+                    {Array.from({ length: 17 }, (_, i) => i + 1).map((num) => (
+                      <option key={num} value={num.toString()} style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>
+                        Ruta {num}
+                      </option>
+                    ))}
+                  </select>
+                  <View
+                    style={{
+                      position: 'absolute',
+                      right: 10,
+                      top: 0,
+                      bottom: 0,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <Feather name="chevron-down" size={15} color={selectedRoute === 'all' ? '#64748B' : '#0369A1'} />
+                  </View>
+                </View>
+              )}
+
+              {isTabletOrDesktop ? (
+                <>
+                  <TouchableOpacity style={[styles.actionBtn, styles.excelBtn]} onPress={handleExportExcel}>
+                    <Feather name="download" size={16} color="#FFFFFF" />
+                    <Text style={styles.btnText}>Excel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[styles.actionBtn, styles.newBtn]} onPress={handleOpenCreate}>
+                    <Feather name="plus" size={16} color="#FFFFFF" />
+                    <Text style={styles.btnText}>Nuevo</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <View style={{ flexDirection: 'row', gap: 12, width: '100%' }}>
+                  <TouchableOpacity style={[styles.actionBtn, styles.excelBtn, { flex: 1, justifyContent: 'center' }]} onPress={handleExportExcel}>
+                    <Feather name="download" size={16} color="#FFFFFF" />
+                    <Text style={styles.btnText}>Excel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[styles.actionBtn, styles.newBtn, { flex: 1, justifyContent: 'center' }]} onPress={handleOpenCreate}>
+                    <Feather name="plus" size={16} color="#FFFFFF" />
+                    <Text style={styles.btnText}>Nuevo</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </>
           )}
 
           <Animated.View

@@ -153,11 +153,21 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                     <Text style={[styles.tdText, { flex: 0.9, minWidth: 0, color: '#475569' }, isCompact && { fontSize: 11 }]}>
                       {order.fecha_creacion}
                     </Text>
-                    {isDesktop && (
-                      <Text style={[styles.tdText, { flex: 1.1, minWidth: 0, fontWeight: '500', color: '#0F172A', paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={2}>
-                        {order.centro?.nombre || 'N/A'}
-                      </Text>
-                    )}
+                    {isDesktop && (() => {
+                      const routeNum = order.numero_ruta ?? (order.centro as any)?.numero_ruta;
+                      return (
+                        <View style={{ flex: 1.1, minWidth: 0, paddingRight: 6 }}>
+                          <Text style={[styles.tdText, { fontWeight: '500', color: '#0F172A' }, isCompact && { fontSize: 12 }]} numberOfLines={2}>
+                            {order.centro?.nombre || 'N/A'}
+                          </Text>
+                          {routeNum !== null && routeNum !== undefined && (
+                            <Text style={{ fontSize: 11, color: '#0369A1', fontWeight: '600', marginTop: 2 }}>
+                              Ruta {routeNum}
+                            </Text>
+                          )}
+                        </View>
+                      );
+                    })()}
                     <View style={{ flex: 1, minWidth: 0, paddingRight: 6 }}>
                       {userRole === 'repartidor' ? (() => {
                         const currentVal = orderStatuses[order.id_pedido] !== undefined ? orderStatuses[order.id_pedido] : order.estado;
