@@ -377,12 +377,12 @@ export default function DownloadsView({ baseUrl, userRole = 'operario' }: Downlo
 
   const handleDownloadAndroid = () => {
     const apkFilename = 'StockLimp.apk';
-    const url = Platform.OS === 'web' ? `/downloads/${apkFilename}` : `${baseUrl.replace('/api', '')}/downloads/${apkFilename}`;
+    const url = 'https://github.com/oscarmangutduran/StockLimp/releases/latest/download/StockLimp.apk';
     if (Platform.OS === 'web') {
       const a = document.createElement('a');
       a.href = url;
       a.download = apkFilename;
-      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
