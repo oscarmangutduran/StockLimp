@@ -546,32 +546,47 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
     currentPage * itemsPerPage
   );
 
+  const mobileActionBtnStyle = isMobile
+    ? { flexGrow: 1, flexBasis: '46%' as any, justifyContent: 'center' as const, paddingHorizontal: 10, paddingVertical: 10 }
+    : undefined;
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.viewTitle}>PANEL DE CONTROL</Text>
+    <View style={[styles.container, isMobile && { padding: 12, gap: 14 }]}>
+      <Text style={[styles.viewTitle, isMobile && { fontSize: 20 }]}>PANEL DE CONTROL</Text>
 
       {/* Actions Row */}
-      <View style={[styles.topActionsRow, { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }]}>
+      <View
+        style={[
+          styles.topActionsRow,
+          {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: isMobile ? 8 : 12,
+            marginBottom: isMobile ? 4 : 12,
+          },
+        ]}
+      >
         <TouchableOpacity
-          style={styles.saveChangesBtn}
+          style={[styles.saveChangesBtn, mobileActionBtnStyle]}
           onPress={fetchUsersAndMetrics}
         >
           <Feather name="refresh-cw" size={16} color="#475569" />
-          <Text style={styles.saveChangesBtnText}>Actualizar</Text>
+          <Text style={styles.saveChangesBtnText} numberOfLines={1}>Actualizar</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.saveChangesBtn, { backgroundColor: '#F8FAFC' }]}
+          style={[styles.saveChangesBtn, { backgroundColor: '#F8FAFC' }, mobileActionBtnStyle]}
           onPress={handleExportCSV}
         >
           <Feather name="download" size={16} color="#475569" />
-          <Text style={styles.saveChangesBtnText}>Exportar CSV</Text>
+          <Text style={styles.saveChangesBtnText} numberOfLines={1}>Exportar CSV</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.saveChangesBtn, { backgroundColor: '#2563EB' }]}
+          style={[styles.saveChangesBtn, { backgroundColor: '#2563EB' }, mobileActionBtnStyle]}
           onPress={handleOpenCreate}
         >
           <Feather name="user-plus" size={16} color="#FFFFFF" />
-          <Text style={[styles.saveChangesBtnText, { color: '#FFFFFF' }]}>Nuevo Usuario</Text>
+          <Text style={[styles.saveChangesBtnText, { color: '#FFFFFF' }]} numberOfLines={1}>Nuevo Usuario</Text>
         </TouchableOpacity>
         {canImportUsers && (
           <>
@@ -588,6 +603,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
               style={[
                 styles.saveChangesBtn,
                 { backgroundColor: '#0D9488' },
+                mobileActionBtnStyle,
                 importingExcel && { opacity: 0.7 },
               ]}
               onPress={handleUploadExcelClick}
@@ -598,7 +614,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
               ) : (
                 <Feather name="upload" size={16} color="#FFFFFF" />
               )}
-              <Text style={[styles.saveChangesBtnText, { color: '#FFFFFF' }]}>
+              <Text style={[styles.saveChangesBtnText, { color: '#FFFFFF' }]} numberOfLines={1}>
                 {importingExcel ? 'Importando...' : 'Importar usuarios'}
               </Text>
             </TouchableOpacity>
@@ -607,42 +623,42 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
       </View>
 
       {/* Metrics Cards */}
-      <View style={styles.metricsRow}>
-        <View style={styles.metricCard}>
+      <View style={[styles.metricsRow, isMobile && { gap: 10 }]}>
+        <View style={[styles.metricCard, isMobile && { minWidth: '100%', padding: 14, gap: 12 }]}>
           <View style={[styles.metricIconBox, { backgroundColor: '#E6F4EA' }]}>
             <Feather name="users" size={20} color="#5C8E8D" />
           </View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.metricNumber}>{userCount}</Text>
             <Text style={styles.metricLabel}>Usuarios Registrados</Text>
           </View>
         </View>
 
-        <View style={styles.metricCard}>
+        <View style={[styles.metricCard, isMobile && { minWidth: '100%', padding: 14, gap: 12 }]}>
           <View style={[styles.metricIconBox, { backgroundColor: '#FEF3C7' }]}>
             <Feather name="box" size={20} color="#D97706" />
           </View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.metricNumber}>{productCount}</Text>
             <Text style={styles.metricLabel}>Productos en Inventario</Text>
           </View>
         </View>
 
-        <View style={styles.metricCard}>
+        <View style={[styles.metricCard, isMobile && { minWidth: '100%', padding: 14, gap: 12 }]}>
           <View style={[styles.metricIconBox, { backgroundColor: '#E0F2FE' }]}>
             <Feather name="file-text" size={20} color="#2563EB" />
           </View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.metricNumber}>{orderCount}</Text>
             <Text style={styles.metricLabel}>Pedidos Realizados</Text>
           </View>
         </View>
 
-        <View style={styles.metricCard}>
+        <View style={[styles.metricCard, isMobile && { minWidth: '100%', padding: 14, gap: 12 }]}>
           <View style={[styles.metricIconBox, { backgroundColor: '#E6F4EA' }]}>
             <Feather name="home" size={20} color="#16A34A" />
           </View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.metricNumber}>{centerCount}</Text>
             <Text style={styles.metricLabel}>Centros de Trabajo</Text>
           </View>
@@ -651,7 +667,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
 
       {/* Search and Table */}
       <View style={styles.tableCard}>
-        <View style={[styles.tableHeaderBar, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }]}>
+        <View style={[styles.tableHeaderBar, isMobile && { padding: 14, gap: 10 }, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }]}>
           <Text style={styles.tableTitle}>Listado de Personal</Text>
           <View
             style={{
