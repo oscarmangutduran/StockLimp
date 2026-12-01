@@ -300,7 +300,7 @@ export default function ProfileView({ baseUrl, user, onUpdateUser }: ProfileView
               />
             </View>
 
-            <View style={[styles.inputGroup, { gridColumn: 'span 2' } as any]}>
+            <View style={[styles.inputGroup, Platform.OS === 'web' && ({ gridColumn: 'span 2' } as any)]}>
               <Text style={styles.label}>Dirección Física</Text>
               <TextInput
                 style={[styles.input, { height: 75, textAlignVertical: 'top', paddingTop: 10 }]}

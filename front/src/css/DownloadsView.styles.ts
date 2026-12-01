@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
   container: {
@@ -560,7 +560,7 @@ export const styles = StyleSheet.create({
     marginTop: 1,
   },
   appleModalOverlay: {
-    position: 'fixed' as any,
+    position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as any,
     top: 0,
     left: 0,
     right: 0,

@@ -10,6 +10,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import NativeSelect from '@/components/ui/NativeSelect';
 import { styles } from '../../css/OrdersView.styles';
 import { authFetch } from '../../utils/api';
 
@@ -718,8 +719,8 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
                     overflow: 'hidden',
                   }}
                 >
-                  <select
-                    style={{
+                  <NativeSelect
+                    webStyle={{
                       width: '100%',
                       height: '100%',
                       border: 'none',
@@ -734,14 +735,18 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
                       WebkitAppearance: 'none',
                       MozAppearance: 'none',
                     } as any}
+                    nativeTextStyle={{ color: bulkColors.text, fontSize: 12, fontWeight: '700' }}
+                    iconColor={bulkColors.text}
+                    hideNativeChevron
                     value={bulkStatus}
-                    onChange={(e) => setBulkStatus(e.target.value)}
-                  >
-                    <option value="PENDIENTE" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>PENDIENTE</option>
-                    <option value="EN_PREPARACION" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>EN PREPARACIÓN</option>
-                    <option value="ENTREGADO" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>ENTREGADO</option>
-                    <option value="CANCELADO" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>CANCELADO</option>
-                  </select>
+                    onValueChange={setBulkStatus}
+                    options={[
+                      { label: 'PENDIENTE', value: 'PENDIENTE' },
+                      { label: 'EN PREPARACIÓN', value: 'EN_PREPARACION' },
+                      { label: 'ENTREGADO', value: 'ENTREGADO' },
+                      { label: 'CANCELADO', value: 'CANCELADO' },
+                    ]}
+                  />
                   <View
                     pointerEvents="none"
                     style={{

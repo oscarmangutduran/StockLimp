@@ -12,6 +12,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 import ModalAlert from '@/components/common/ModalAlert';
+import NativeSelect from '@/components/ui/NativeSelect';
 import { styles } from '../../css/AnalyticsView.styles';
 
 interface Product {
@@ -546,28 +547,30 @@ export default function AnalyticsView({ baseUrl }: AnalyticsViewProps) {
           <View style={[styles.filterGroup, { flex: 1 }]}>
             <Text style={styles.filterLabel}>Año</Text>
             <View style={styles.selectWrapper}>
-              <select
-                style={styles.htmlSelect}
+              <NativeSelect
+                webStyle={styles.htmlSelect}
                 value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
-              >
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-              </select>
+                onValueChange={setSelectedYear}
+                options={[
+                  { label: '2026', value: '2026' },
+                  { label: '2025', value: '2025' },
+                ]}
+              />
             </View>
           </View>
 
           <View style={[styles.filterGroup, { flex: 1.5 }]}>
             <Text style={styles.filterLabel}>Tipo de Análisis</Text>
             <View style={styles.selectWrapper}>
-              <select
-                style={styles.htmlSelect}
+              <NativeSelect
+                webStyle={styles.htmlSelect}
                 value={analysisType}
-                onChange={(e) => setAnalysisType(e.target.value as 'anual' | 'mensual')}
-              >
-                <option value="anual">Consumo Anual Completo</option>
-                <option value="mensual">Consumo Mensual Específico</option>
-              </select>
+                onValueChange={(val) => setAnalysisType(val as 'anual' | 'mensual')}
+                options={[
+                  { label: 'Consumo Anual Completo', value: 'anual' },
+                  { label: 'Consumo Mensual Específico', value: 'mensual' },
+                ]}
+              />
             </View>
           </View>
 
@@ -575,15 +578,15 @@ export default function AnalyticsView({ baseUrl }: AnalyticsViewProps) {
             <View style={[styles.filterGroup, { flex: 1.5 }]}>
               <Text style={styles.filterLabel}>Seleccionar Mes</Text>
               <View style={styles.selectWrapper}>
-                <select
-                  style={styles.htmlSelect}
+                <NativeSelect
+                  webStyle={styles.htmlSelect}
                   value={selectedMonth}
-                  onChange={(e) => setSelectedMonth(parseInt(e.target.value, 10))}
-                >
-                  {MONTH_LABELS.map((monthName, idx) => (
-                    <option key={idx} value={idx}>{monthName}</option>
-                  ))}
-                </select>
+                  onValueChange={(val) => setSelectedMonth(parseInt(val, 10))}
+                  options={MONTH_LABELS.map((monthName, idx) => ({
+                    label: monthName,
+                    value: String(idx),
+                  }))}
+                />
               </View>
             </View>
           )}
@@ -715,21 +718,16 @@ export default function AnalyticsView({ baseUrl }: AnalyticsViewProps) {
 
               {/* Product selector specifically for the trend chart */}
               <View style={[styles.selectWrapper, { width: 220, height: 36 }]}>
-                <select
-                  style={styles.htmlSelect}
+                <NativeSelect
+                  webStyle={styles.htmlSelect}
                   value={trendProduct}
-                  onChange={(e) => setTrendProduct(e.target.value)}
-                >
-                  {products.length > 0 ? (
-                    products.map(p => (
-                      <option key={p.id_producto} value={p.nombre}>{p.nombre}</option>
-                    ))
-                  ) : (
-                    Object.keys(MOCK_MONTHLY_DATA).map(name => (
-                      <option key={name} value={name}>{name}</option>
-                    ))
-                  )}
-                </select>
+                  onValueChange={setTrendProduct}
+                  options={
+                    products.length > 0
+                      ? products.map((p) => ({ label: p.nombre, value: p.nombre }))
+                      : Object.keys(MOCK_MONTHLY_DATA).map((name) => ({ label: name, value: name }))
+                  }
+                />
               </View>
             </View>
 

@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAlert from '@/components/common/ModalAlert';
+import NativeSelect from '@/components/ui/NativeSelect';
 import { styles } from '../../css/ProductsView.styles';
 
 interface Product {
@@ -500,15 +501,16 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
             <View style={styles.paginationLeft}>
               <Text style={styles.paginationLabel}>Registros por página:</Text>
               <View style={styles.paginationSelectWrapper}>
-                <select
-                  style={styles.paginationSelect}
+                <NativeSelect
+                  webStyle={styles.paginationSelect}
                   value={itemsPerPage}
-                  onChange={(e) => setItemsPerPage(parseInt(e.target.value, 10))}
-                >
-                  <option value={3}>3</option>
-                  <option value={6}>6</option>
-                  <option value={9}>9</option>
-                </select>
+                  onValueChange={(val) => setItemsPerPage(parseInt(val, 10))}
+                  options={[
+                    { label: '3', value: '3' },
+                    { label: '6', value: '6' },
+                    { label: '9', value: '9' },
+                  ]}
+                />
               </View>
               <Text style={styles.paginationCount}>({filteredProducts.length} registros)</Text>
             </View>

@@ -139,11 +139,16 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#EF4444',
   },
-  formGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: 16,
-  } as any,
+  formGrid: (Platform.OS === 'web'
+    ? {
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr',
+        gap: 16,
+      }
+    : {
+        flexDirection: 'column',
+        gap: 14,
+      }) as any,
   inputGroup: {
     flexDirection: 'column',
     marginBottom: 4,

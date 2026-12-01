@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAlert from '@/components/common/ModalAlert';
+import NativeSelect from '@/components/ui/NativeSelect';
 import { styles } from '../../css/ApproveUsersView.styles';
 
 interface ApproveUsersViewProps {
@@ -122,16 +123,17 @@ export default function ApproveUsersView({ baseUrl }: ApproveUsersViewProps) {
 
           <Text style={styles.formLabel}>Rol *</Text>
           <View style={styles.formSelectWrapper}>
-            <select
-              style={styles.formHtmlSelect}
+            <NativeSelect
+              webStyle={styles.formHtmlSelect}
               value={formRol}
-              onChange={(e) => setFormRol(e.target.value)}
-            >
-              <option value="usuario">USUARIO (OPERARIO)</option>
-              <option value="repartidor">REPARTIDOR</option>
-              <option value="admin">ADMINISTRADOR</option>
-              <option value="super_admin">SUPER ADMINISTRADOR</option>
-            </select>
+              onValueChange={setFormRol}
+              options={[
+                { label: 'USUARIO (OPERARIO)', value: 'usuario' },
+                { label: 'REPARTIDOR', value: 'repartidor' },
+                { label: 'ADMINISTRADOR', value: 'admin' },
+                { label: 'SUPER ADMINISTRADOR', value: 'super_admin' },
+              ]}
+            />
           </View>
 
           <TouchableOpacity

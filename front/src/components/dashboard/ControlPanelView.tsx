@@ -16,6 +16,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import ModalAlert from '@/components/common/ModalAlert';
+import NativeSelect from '@/components/ui/NativeSelect';
 import { styles } from '../../css/ControlPanelView.styles';
 
 interface CenterRef {
@@ -845,15 +846,16 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
               <View style={styles.paginationLeft}>
                 <Text style={styles.paginationLabel}>Registros por página:</Text>
                 <View style={styles.paginationSelectWrapper}>
-                  <select
-                    style={styles.paginationSelect}
+                  <NativeSelect
+                    webStyle={styles.paginationSelect}
                     value={itemsPerPage}
-                    onChange={(e) => setItemsPerPage(parseInt(e.target.value, 10))}
-                  >
-                    <option value={3}>3</option>
-                    <option value={6}>6</option>
-                    <option value={9}>9</option>
-                  </select>
+                    onValueChange={(val) => setItemsPerPage(parseInt(val, 10))}
+                    options={[
+                      { label: '3', value: '3' },
+                      { label: '6', value: '6' },
+                      { label: '9', value: '9' },
+                    ]}
+                  />
                 </View>
                 <Text style={styles.paginationCount}>({filteredUsers.length} registros)</Text>
               </View>
@@ -929,16 +931,17 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
 
               <Text style={styles.label}>Rol de Usuario *</Text>
               <View style={styles.selectWrapper}>
-                <select
-                  style={styles.htmlSelect}
+                <NativeSelect
+                  webStyle={styles.htmlSelect}
                   value={formRol}
-                  onChange={(e) => setFormRol(e.target.value)}
-                >
-                  <option value="usuario">USUARIO</option>
-                  <option value="repartidor">REPARTIDOR</option>
-                  <option value="admin">ADMINISTRADOR</option>
-                  <option value="super_admin">SUPER ADMINISTRADOR</option>
-                </select>
+                  onValueChange={setFormRol}
+                  options={[
+                    { label: 'USUARIO', value: 'usuario' },
+                    { label: 'REPARTIDOR', value: 'repartidor' },
+                    { label: 'ADMINISTRADOR', value: 'admin' },
+                    { label: 'SUPER ADMINISTRADOR', value: 'super_admin' },
+                  ]}
+                />
               </View>
 
               <Text style={styles.label}>Centros Asignados ({formCentroIds.length} seleccionados)</Text>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import NativeSelect from '@/components/ui/NativeSelect';
 import { styles } from '../../../css/OrdersView.styles';
 import { Order } from './types';
 
@@ -177,8 +178,8 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                               overflow: 'hidden',
                             }}
                           >
-                            <select
-                              style={{
+                            <NativeSelect
+                              webStyle={{
                                 width: '100%',
                                 height: '100%',
                                 border: 'none',
@@ -194,19 +195,23 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                                 MozAppearance: 'none',
                                 textOverflow: 'ellipsis',
                               } as any}
+                              nativeTextStyle={{ color: activeColors.text, fontSize: isCompact ? 11 : 12, fontWeight: '700' }}
+                              iconColor={activeColors.text}
+                              hideNativeChevron
                               value={currentVal}
-                              onChange={(e) => {
+                              onValueChange={(val) => {
                                 setOrderStatuses({
                                   ...orderStatuses,
-                                  [order.id_pedido]: e.target.value
+                                  [order.id_pedido]: val
                                 });
                               }}
-                            >
-                              <option value="PENDIENTE" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>PENDIENTE</option>
-                              <option value="EN_PREPARACION" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>EN PREPARACIÓN</option>
-                              <option value="ENTREGADO" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>ENTREGADO</option>
-                              <option value="CANCELADO" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>CANCELADO</option>
-                            </select>
+                              options={[
+                                { label: 'PENDIENTE', value: 'PENDIENTE' },
+                                { label: 'EN PREPARACIÓN', value: 'EN_PREPARACION' },
+                                { label: 'ENTREGADO', value: 'ENTREGADO' },
+                                { label: 'CANCELADO', value: 'CANCELADO' },
+                              ]}
+                            />
                             <View
                               pointerEvents="none"
                               style={{
@@ -322,15 +327,16 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
         <View style={styles.paginationLeft}>
           <Text style={styles.paginationLabel}>Registros por página:</Text>
           <View style={styles.paginationSelectWrapper}>
-            <select
-              style={styles.paginationSelect}
+            <NativeSelect
+              webStyle={styles.paginationSelect}
               value={itemsPerPage}
-              onChange={(e) => setItemsPerPage(parseInt(e.target.value, 10))}
-            >
-              <option value={3}>3</option>
-              <option value={6}>6</option>
-              <option value={9}>9</option>
-            </select>
+              onValueChange={(val) => setItemsPerPage(parseInt(val, 10))}
+              options={[
+                { label: '3', value: '3' },
+                { label: '6', value: '6' },
+                { label: '9', value: '9' },
+              ]}
+            />
           </View>
           <Text style={styles.paginationCount}>({filteredOrdersCount} registros)</Text>
         </View>

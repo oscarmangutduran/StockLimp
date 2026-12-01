@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Modal, ScrollView, TextInput, TouchableOpacity, Image } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import NativeSelect from '@/components/ui/NativeSelect';
 import { styles } from '../../../css/OrdersView.styles';
 import { Center, Product, User, FormItem } from './types';
 import { STANDARD_PRODUCTS_LIST, STANDARD_PRODUCT_IMAGES } from './standardProductsList';
@@ -284,41 +285,36 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
                     <View style={{ marginBottom: 12 }}>
                       <Text style={styles.label}>Seleccionar Operario *</Text>
                       <View style={styles.selectWrapper}>
-                        <select
-                          style={styles.htmlSelect}
+                        <NativeSelect
+                          webStyle={styles.htmlSelect}
                           value={formUserId}
-                          onChange={(e) => {
-                            const nextUid = e.target.value;
+                          onValueChange={(nextUid) => {
                             setFormUserId(nextUid);
                             const assigned = getUserAssignedCenters(parseInt(nextUid, 10));
                             if (assigned.length > 0) {
                               setFormCenterId(assigned[0].id_centro.toString());
                             }
                           }}
-                        >
-                          {users.map((u) => (
-                            <option key={u.id_user} value={u.id_user}>
-                              {u.nombre} ({u.rol})
-                            </option>
-                          ))}
-                        </select>
+                          options={users.map((u) => ({
+                            label: `${u.nombre} (${u.rol})`,
+                            value: String(u.id_user),
+                          }))}
+                        />
                       </View>
                     </View>
                   )}
 
                   <Text style={styles.label}>Centro de Trabajo *</Text>
                   <View style={styles.selectWrapper}>
-                    <select
-                      style={styles.htmlSelect}
+                    <NativeSelect
+                      webStyle={styles.htmlSelect}
                       value={formCenterId}
-                      onChange={(e) => setFormCenterId(e.target.value)}
-                    >
-                      {assignedCenters.map((c) => (
-                        <option key={c.id_centro} value={c.id_centro}>
-                          {c.nombre}
-                        </option>
-                      ))}
-                    </select>
+                      onValueChange={setFormCenterId}
+                      options={assignedCenters.map((c) => ({
+                        label: c.nombre,
+                        value: String(c.id_centro),
+                      }))}
+                    />
                   </View>
 
                   <Text style={styles.label}>Productos Seleccionados</Text>

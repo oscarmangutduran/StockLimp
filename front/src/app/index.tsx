@@ -13,7 +13,7 @@ import {
   Linking,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather, FontAwesome, FontAwesome6 } from '@expo/vector-icons';
 
 // Import dashboard views
@@ -46,6 +46,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   useEffect(() => setMounted(true), []);
 
   const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const isDesktop = mounted && Platform.OS === 'web' && width >= 1024;
   const isCompactMenu = height < 760 || width < 1200;
   const isVeryShort = height < 620;
@@ -697,7 +698,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
     );
 
     return (
-      <SafeAreaView style={styles.dashboardContainer} edges={['top']}>
+      <SafeAreaView style={styles.dashboardContainer} edges={['top', 'bottom', 'left', 'right']}>
         {isDesktop ? (
           <View style={styles.desktopLayout}>
             {sidebarView}
@@ -774,7 +775,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom', 'left', 'right']}>
       {isDesktop && (
         <View style={styles.imageColumn}>
           <Image source={cleaningWorkerImg} style={styles.cleaningImage} />
@@ -860,7 +861,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
       </View>
 
       {/* Live AI Chat Widget */}
-      <View style={styles.chatWidgetContainer}>
+      <View style={[styles.chatWidgetContainer, Platform.OS !== 'web' && { bottom: Math.max(20, insets.bottom + 14) }]}>
         {chatOpen ? (
           <View style={styles.chatWindow}>
             <View style={styles.chatHeader}>
@@ -927,7 +928,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           </TouchableOpacity>
         )}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
