@@ -28,7 +28,6 @@ import TimeTrackingView from '@/components/dashboard/TimeTrackingView';
 import VacationsAdminView from '@/components/dashboard/VacationsAdminView';
 import DownloadsView from '@/components/dashboard/DownloadsView';
 import { setAuthSession, clearAuthSession, getSessionUser, getAuthToken } from '@/utils/api';
-import { useAppTheme } from '@/contexts/ThemeContext';
 import { styles } from '../css/index.styles';
 
 const cleaningWorkerImg = require('../images/equipo.jpg');
@@ -48,7 +47,6 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
 
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { isDark, toggleTheme } = useAppTheme();
   const isDesktop = mounted && Platform.OS === 'web' && width >= 1024;
   const isCompactMenu = height < 760 || width < 1200;
   const isVeryShort = height < 620;
@@ -688,36 +686,6 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           </TouchableOpacity>
         </ScrollView>
 
-        {/* Theme Toggle Button (Moon -> Dark / Sun -> Light) */}
-        <TouchableOpacity
-          style={[
-            {
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              marginHorizontal: 16,
-              marginBottom: 10,
-              height: isCompactMenu ? 38 : 42,
-              borderRadius: 10,
-              backgroundColor: isDark ? '#334155' : 'rgba(255, 255, 255, 0.12)',
-              borderWidth: 1,
-              borderColor: isDark ? '#475569' : 'rgba(255, 255, 255, 0.2)',
-            },
-          ]}
-          onPress={toggleTheme}
-          accessibilityLabel={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-        >
-          <Feather
-            name={isDark ? 'sun' : 'moon'}
-            size={menuIconSize}
-            color={isDark ? '#FBBF24' : '#E2E8F0'}
-          />
-          <Text style={{ color: '#FFFFFF', fontWeight: '600', fontSize: isCompactMenu ? 13 : 14 }}>
-            {isDark ? 'Modo Claro' : 'Modo Oscuro'}
-          </Text>
-        </TouchableOpacity>
-
         {/* Logout Button */}
         <TouchableOpacity
           style={[styles.logoutBtn, isCompactMenu && { height: 42 }]}
@@ -730,19 +698,16 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
     );
 
     return (
-      <SafeAreaView
-        style={[styles.dashboardContainer, isDark && { backgroundColor: '#0F172A' }]}
-        edges={['top', 'bottom', 'left', 'right']}
-      >
+      <SafeAreaView style={styles.dashboardContainer} edges={['top', 'bottom', 'left', 'right']}>
         {isDesktop ? (
-          <View style={[styles.desktopLayout, isDark && { backgroundColor: '#0F172A' }]}>
+          <View style={styles.desktopLayout}>
             {sidebarView}
-            <View style={[styles.mainContentPanel, isDark && { backgroundColor: '#0F172A' }]}>
+            <View style={styles.mainContentPanel}>
               <ScrollView contentContainerStyle={styles.mainScrollContent}>
                 {renderContent()}
               </ScrollView>
-              <View style={[styles.footerWeb, isDark && { backgroundColor: '#1E293B', borderTopColor: '#334155' }]}>
-                <Text style={[styles.footerWebText, isDark && { color: '#94A3B8' }]}>© 2026 StockLimp. Todos los derechos reservados.</Text>
+              <View style={styles.footerWeb}>
+                <Text style={styles.footerWebText}>© 2026 StockLimp. Todos los derechos reservados.</Text>
                 <View style={styles.socialsRow}>
                   <TouchableOpacity
                     style={styles.socialItem}
@@ -780,27 +745,14 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             </View>
           </View>
         ) : (
-          <View style={[styles.mobileLayout, isDark && { backgroundColor: '#0F172A' }]}>
+          <View style={styles.mobileLayout}>
             {/* Mobile Header Bar */}
-            <View style={[styles.mobileHeader, isDark && { backgroundColor: '#0B1120', borderBottomWidth: 1, borderBottomColor: '#1E293B' }]}>
+            <View style={styles.mobileHeader}>
               <TouchableOpacity onPress={() => setMobileMenuOpen(!mobileMenuOpen)} style={styles.hamburgerBtn}>
                 <Feather name={mobileMenuOpen ? 'x' : 'menu'} size={24} color="#FFFFFF" />
               </TouchableOpacity>
               <Text style={styles.mobileHeaderTitle}>StockLimp</Text>
-              <TouchableOpacity
-                onPress={toggleTheme}
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 18,
-                  backgroundColor: isDark ? 'rgba(251, 191, 36, 0.16)' : 'rgba(255, 255, 255, 0.15)',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-                accessibilityLabel={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-              >
-                <Feather name={isDark ? 'sun' : 'moon'} size={19} color={isDark ? '#FBBF24' : '#FFFFFF'} />
-              </TouchableOpacity>
+              <View style={{ width: 24 }} /> {/* Balance space */}
             </View>
 
             {/* Mobile Menu Drawer Overlay */}
@@ -812,8 +764,8 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
 
             <ScrollView contentContainerStyle={[styles.mainScrollContent, { padding: 12, paddingBottom: 30 }]}>
               {renderContent()}
-              <View style={[styles.footerMobile, isDark && { borderTopColor: '#334155' }]}>
-                <Text style={[styles.footerMobileText, isDark && { color: '#94A3B8' }]}>© 2026 StockLimp. Todos los derechos reservados.</Text>
+              <View style={styles.footerMobile}>
+                <Text style={styles.footerMobileText}>© 2026 StockLimp. Todos los derechos reservados.</Text>
               </View>
             </ScrollView>
           </View>
@@ -823,44 +775,22 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   }
 
   return (
-    <SafeAreaView
-      style={[styles.container, isDark && { backgroundColor: '#0F172A' }]}
-      edges={['top', 'bottom', 'left', 'right']}
-    >
+    <SafeAreaView style={styles.container} edges={['top', 'bottom', 'left', 'right']}>
       {isDesktop && (
         <View style={styles.imageColumn}>
           <Image source={cleaningWorkerImg} style={styles.cleaningImage} />
         </View>
       )}
 
-      <View style={[styles.formColumn, isDark && { backgroundColor: '#0F172A' }]}>
-        <View style={[styles.card, isDark && { backgroundColor: '#1E293B', borderColor: '#334155' }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <View style={{ width: 38 }} />
-            <Text style={[styles.title, { marginBottom: 0 }, isDark && { color: '#F1F5F9' }]}>STOCKLIMP</Text>
-            <TouchableOpacity
-              onPress={toggleTheme}
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 19,
-                backgroundColor: isDark ? '#334155' : '#F1F5F9',
-                borderWidth: 1,
-                borderColor: isDark ? '#475569' : '#CBD5E1',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              accessibilityLabel={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-            >
-              <Feather name={isDark ? 'sun' : 'moon'} size={18} color={isDark ? '#FBBF24' : '#334155'} />
-            </TouchableOpacity>
-          </View>
+      <View style={styles.formColumn}>
+        <View style={styles.card}>
+          <Text style={styles.title}>STOCKLIMP</Text>
 
           {error && <Text style={styles.errorText}>{error}</Text>}
 
           <View style={styles.inputContainer}>
             <TextInput
-              style={[styles.input, isDark && { backgroundColor: '#0F172A', borderColor: '#334155', color: '#F1F5F9' }]}
+              style={styles.input}
               placeholder="Email"
               placeholderTextColor="#94A3B8"
               value={email}
@@ -871,9 +801,9 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             />
           </View>
 
-          <View style={[styles.passwordInputWrapper, isDark && { backgroundColor: '#0F172A', borderColor: '#334155' }]}>
+          <View style={styles.passwordInputWrapper}>
             <TextInput
-              style={[styles.passwordInput, isDark && { color: '#F1F5F9' }]}
+              style={styles.passwordInput}
               placeholder="Contraseña"
               placeholderTextColor="#94A3B8"
               value={password}
@@ -902,7 +832,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             <View style={[styles.checkbox, rememberMe && styles.checkboxChecked]}>
               {rememberMe && <View style={styles.checkboxInner} />}
             </View>
-            <Text style={[styles.checkboxLabel, isDark && { color: '#CBD5E1' }]}>Recordar usuario y contraseña</Text>
+            <Text style={styles.checkboxLabel}>Recordar usuario y contraseña</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -913,7 +843,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             <View style={[styles.checkbox, solicitaRestablecimiento && styles.checkboxChecked]}>
               {solicitaRestablecimiento && <View style={styles.checkboxInner} />}
             </View>
-            <Text style={[styles.checkboxLabel, isDark && { color: '#CBD5E1' }]}>Solicitar restablecimiento de contraseña</Text>
+            <Text style={styles.checkboxLabel}>Solicitar restablecimiento de contraseña</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -933,7 +863,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
       {/* Live AI Chat Widget */}
       <View style={[styles.chatWidgetContainer, Platform.OS !== 'web' && { bottom: Math.max(20, insets.bottom + 14) }]}>
         {chatOpen ? (
-          <View style={[styles.chatWindow, isDark && { backgroundColor: '#1E293B', borderColor: '#334155' }]}>
+          <View style={styles.chatWindow}>
             <View style={styles.chatHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Feather name="cpu" size={17} color="#fff" />
@@ -973,9 +903,9 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
               )}
             </ScrollView>
 
-            <View style={[styles.chatInputContainer, isDark && { backgroundColor: '#0F172A', borderTopColor: '#334155' }]}>
+            <View style={styles.chatInputContainer}>
               <TextInput
-                style={[styles.chatTextInput, isDark && { backgroundColor: '#1E293B', color: '#F1F5F9', borderColor: '#334155' }]}
+                style={styles.chatTextInput}
                 placeholder="Pregúntame lo que necesites..."
                 placeholderTextColor="#94A3B8"
                 value={chatInput}

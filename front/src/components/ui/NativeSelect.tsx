@@ -9,7 +9,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { useAppTheme } from '@/contexts/ThemeContext';
 
 export interface SelectOption {
   label: string;
@@ -40,7 +39,6 @@ export default function NativeSelect({
   hideNativeChevron = false,
 }: NativeSelectProps) {
   const [open, setOpen] = useState(false);
-  const { isDark } = useAppTheme();
   const strValue = value !== undefined && value !== null ? String(value) : '';
 
   if (Platform.OS === 'web') {
@@ -94,11 +92,11 @@ export default function NativeSelect({
           activeOpacity={1}
           onPress={() => setOpen(false)}
         >
-          <View style={[nativeStyles.sheet, isDark && { backgroundColor: '#1E293B' }]} onStartShouldSetResponder={() => true}>
-            <View style={[nativeStyles.sheetHeader, isDark && { borderBottomColor: '#334155' }]}>
-              <Text style={[nativeStyles.sheetTitle, isDark && { color: '#F1F5F9' }]}>Seleccionar opción</Text>
+          <View style={nativeStyles.sheet} onStartShouldSetResponder={() => true}>
+            <View style={nativeStyles.sheetHeader}>
+              <Text style={nativeStyles.sheetTitle}>Seleccionar opción</Text>
               <TouchableOpacity onPress={() => setOpen(false)}>
-                <Feather name="x" size={20} color={isDark ? '#94A3B8' : '#64748B'} />
+                <Feather name="x" size={20} color="#64748B" />
               </TouchableOpacity>
             </View>
             <ScrollView style={nativeStyles.list}>
@@ -109,8 +107,7 @@ export default function NativeSelect({
                     key={opt.value}
                     style={[
                       nativeStyles.optionRow,
-                      isDark && { borderBottomColor: '#334155' },
-                      isSelected && (isDark ? { backgroundColor: '#134E4A' } : nativeStyles.optionRowSelected),
+                      isSelected && nativeStyles.optionRowSelected,
                     ]}
                     onPress={() => {
                       onValueChange(opt.value);
@@ -120,14 +117,13 @@ export default function NativeSelect({
                     <Text
                       style={[
                         nativeStyles.optionText,
-                        isDark && { color: '#E2E8F0' },
-                        isSelected && (isDark ? { color: '#5EEAD4', fontWeight: '700' } : nativeStyles.optionTextSelected),
+                        isSelected && nativeStyles.optionTextSelected,
                       ]}
                     >
                       {opt.label}
                     </Text>
                     {isSelected && (
-                      <Feather name="check" size={16} color={isDark ? '#5EEAD4' : '#0F766E'} />
+                      <Feather name="check" size={16} color="#0F766E" />
                     )}
                   </TouchableOpacity>
                 );
