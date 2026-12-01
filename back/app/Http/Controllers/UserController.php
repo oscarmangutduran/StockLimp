@@ -38,8 +38,9 @@ class UserController extends Controller
     public function login(LoginRequest $request)
     {
         $credentials = $request->validated();
+        $normalizedEmail = strtolower(trim($credentials['email']));
 
-        $user = User::where('email', $credentials['email'])->first();
+        $user = User::whereRaw('LOWER(TRIM(email)) = ?', [$normalizedEmail])->first();
 
         if (!$user) {
             return response()->json([
@@ -74,10 +75,12 @@ class UserController extends Controller
             ], 403);
         }
 
-        // Generar o refrescar token de sesión Bearer
-        $token = bin2hex(random_bytes(32));
-        $user->api_token = $token;
-        $user->save();
+        // Mantener token existente si ya existe para permitir sesiones simultáneas en APK, Web y múltiples dispositivos
+        $token = !empty($user->api_token) ? $user->api_token : bin2hex(random_bytes(32));
+        if ($user->api_token !== $token) {
+            $user->api_token = $token;
+            $user->save();
+        }
 
         $user->load(['centro', 'centros']);
         $userData = array_merge($user->toArray(), [

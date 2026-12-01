@@ -27,11 +27,15 @@ import ProfileView from '@/components/dashboard/ProfileView';
 import TimeTrackingView from '@/components/dashboard/TimeTrackingView';
 import VacationsAdminView from '@/components/dashboard/VacationsAdminView';
 import DownloadsView from '@/components/dashboard/DownloadsView';
+import { setAuthSession, clearAuthSession, getSessionUser, getAuthToken } from '@/utils/api';
 import { styles } from '../css/index.styles';
 
 const cleaningWorkerImg = require('../images/equipo.jpg');
 
-const PROD_URL = 'https://stocklimp-backend.onrender.com/api';
+const ENV_API_URL = process.env.EXPO_PUBLIC_API_URL
+  ? `${process.env.EXPO_PUBLIC_API_URL.replace(/\/+$/, '').replace(/\/api$/, '')}/api`
+  : null;
+const PROD_URL = ENV_API_URL || 'https://stocklimp-backend.onrender.com/api';
 const DEV_URL = Platform.OS === 'web' ? 'http://localhost:8000/api' : 'http://10.0.2.2:8000/api';
 const BASE_URL = __DEV__ ? DEV_URL : PROD_URL;
 
@@ -66,18 +70,25 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
-  // Simulated login for local testing or backend integration
-  const [user, setUser] = useState<any | null>(null);
+  // Active user session (initialized synchronously from shared store so APK & Web never lose session across routes)
+  const [user, setUser] = useState<any | null>(() => getSessionUser());
   
   // Active dashboard tab
-  const [activeTab, setActiveTab] = useState<TabType>(initialTab || 'centros');
+  const [activeTab, setActiveTab] = useState<TabType>(() => {
+    if (initialTab) return initialTab;
+    const existingUser = getSessionUser();
+    if (existingUser) {
+      return existingUser.rol === 'super_admin' || existingUser.rol === 'admin' ? 'centros' : 'pedidos';
+    }
+    return 'centros';
+  });
   
   // Mobile sidebar menu drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Redirect to '/centros' if logged in and on the root path '/'
+  // Redirect to '/centros' or '/pedidos' on Web when logged in on root path '/'
   useEffect(() => {
-    if (user && !initialTab) {
+    if (Platform.OS === 'web' && user && !initialTab) {
       if (user.rol === 'super_admin' || user.rol === 'admin') {
         router.replace('/centros');
       } else {
@@ -86,40 +97,35 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
     }
   }, [user, initialTab]);
 
-  // Restore session from sessionStorage on mount and remembered credentials from localStorage (Web only)
+  // Restore session on mount and remembered credentials from localStorage (Web)
   useEffect(() => {
-    if (Platform.OS === 'web') {
-      try {
-        const savedUser = sessionStorage.getItem('user');
-        if (savedUser) {
-          const parsed = JSON.parse(savedUser);
-          setUser(parsed);
-          if (!initialTab) {
-            setActiveTab(parsed.rol === 'super_admin' || parsed.rol === 'admin' ? 'centros' : 'pedidos');
-          }
-          const savedToken = sessionStorage.getItem('token') || parsed.token;
-          if (savedToken) {
-            fetch(`${BASE_URL}/usuarios/me`, {
-              headers: {
-                'Accept': 'application/json',
-                'Authorization': `Bearer ${savedToken}`,
-              },
-            })
-              .then((res) => (res.ok ? res.json() : null))
-              .then((meData) => {
-                if (meData && meData.success && meData.user) {
-                  const refreshed = { ...parsed, ...meData.user, token: savedToken };
-                  setUser(refreshed);
-                  sessionStorage.setItem('user', JSON.stringify(refreshed));
-                }
-              })
-              .catch(() => {});
-          }
-        }
-      } catch (e) {
-        console.error('Error restoring session from sessionStorage:', e);
+    const existingUser = getSessionUser();
+    if (existingUser) {
+      setUser(existingUser);
+      if (!initialTab) {
+        setActiveTab(existingUser.rol === 'super_admin' || existingUser.rol === 'admin' ? 'centros' : 'pedidos');
       }
+      const savedToken = getAuthToken() || existingUser.token;
+      if (savedToken) {
+        fetch(`${BASE_URL}/usuarios/me`, {
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${savedToken}`,
+          },
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((meData) => {
+            if (meData && meData.success && meData.user) {
+              const refreshed = { ...existingUser, ...meData.user, token: savedToken };
+              setUser(refreshed);
+              setAuthSession(refreshed, savedToken);
+            }
+          })
+          .catch(() => {});
+      }
+    }
 
+    if (Platform.OS === 'web') {
       try {
         const savedCreds = localStorage.getItem('stocklimp_remember_creds');
         if (savedCreds) {
@@ -167,19 +173,16 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
         ...userData,
         ...(preservedToken ? { token: preservedToken } : {}),
       };
+      setAuthSession(mergedUser, preservedToken);
       if (Platform.OS === 'web') {
         try {
-          sessionStorage.setItem('user', JSON.stringify(mergedUser));
-          if (preservedToken) {
-            sessionStorage.setItem('token', preservedToken);
-          }
           if (rememberMe && email && password) {
-            localStorage.setItem('stocklimp_remember_creds', JSON.stringify({ email, password }));
+            localStorage.setItem('stocklimp_remember_creds', JSON.stringify({ email: email.trim().toLowerCase(), password }));
           } else if (!rememberMe) {
             localStorage.removeItem('stocklimp_remember_creds');
           }
         } catch (e) {
-          console.error('Error saving session to sessionStorage / localStorage:', e);
+          console.error('Error saving credentials to localStorage:', e);
         }
       }
       return mergedUser;
@@ -333,7 +336,8 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   };
 
   const handleLogin = async () => {
-    if (!email || !password) {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail || !password) {
       setError('Por favor, completa todos los campos.');
       return;
     }
@@ -349,20 +353,36 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
           },
-          body: JSON.stringify({ email }),
-        });
+          body: JSON.stringify({ email: normalizedEmail }),
+        }).catch(() => {});
       }
 
-      const response = await fetch(`${BASE_URL}/usuarios/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
+      const doLoginRequest = () =>
+        fetch(`${BASE_URL}/usuarios/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ email: normalizedEmail, password }),
+        });
 
-      const data = await response.json();
+      let response = await doLoginRequest();
+
+      // Si el servidor en Render está despertando (502/503/504), reintentamos una vez automáticamente
+      if ([502, 503, 504].includes(response.status)) {
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        response = await doLoginRequest();
+      }
+
+      const rawText = await response.text();
+      let data: any = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        setError('El servidor está arrancando o devolvió una respuesta no válida. Inténtalo de nuevo en unos segundos.');
+        return;
+      }
 
       if (response.ok && data.success) {
         saveUserSession(data.user, data.token || data.access_token);
@@ -370,16 +390,15 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
         setError(data.message || 'Las credenciales no coinciden.');
       }
     } catch (err) {
-      console.log('Error authenticating, checking local mock credentials:', err);
-      // Backdoors for offline testing
-      if (email === 'oscar@stocklimp.com' && password === 'admin123') {
+      console.log('Error authenticating:', err);
+      if (__DEV__ && normalizedEmail === 'oscar@stocklimp.com' && password === 'admin123') {
         saveUserSession({
           id_user: 1,
           nombre: 'Oscar Mangut',
           email: 'oscar@stocklimp.com',
           rol: 'super_admin',
         });
-      } else if (email === 'admin@stocklimp.com' && password === 'admin123') {
+      } else if (__DEV__ && normalizedEmail === 'admin@stocklimp.com' && password === 'admin123') {
         saveUserSession({
           id_user: 2,
           nombre: 'Admin Pruebas',
@@ -387,7 +406,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           rol: 'admin',
         });
       } else {
-        setError('No se pudo conectar con el servidor. Usa oscar@stocklimp.com o admin@stocklimp.com con clave admin123.');
+        setError('No se pudo conectar con el servidor. Comprueba tu conexión a internet o inténtalo de nuevo en unos segundos.');
       }
     } finally {
       setLoading(false);
@@ -395,14 +414,13 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   };
 
   const handleLogout = () => {
+    clearAuthSession();
     setUser(null);
     setSolicitaRestablecimiento(false);
     setActiveTab('centros');
     setMobileMenuOpen(false);
     if (Platform.OS === 'web') {
       try {
-        sessionStorage.removeItem('user');
-        sessionStorage.removeItem('token');
         const savedCreds = localStorage.getItem('stocklimp_remember_creds');
         if (savedCreds) {
           const parsed = JSON.parse(savedCreds);
@@ -415,19 +433,19 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           setRememberMe(false);
         }
       } catch (e) {
-        console.error('Error clearing session from sessionStorage:', e);
+        console.error('Error clearing session:', e);
         setEmail('');
         setPassword('');
         setRememberMe(false);
       }
+      router.replace({
+        pathname: '/',
+      });
     } else {
       setEmail('');
       setPassword('');
       setRememberMe(false);
     }
-    router.replace({
-      pathname: '/',
-    });
   };
 
   // If logged in, render the admin dashboard layout

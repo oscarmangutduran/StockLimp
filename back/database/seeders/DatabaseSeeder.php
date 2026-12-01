@@ -19,14 +19,44 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        // Si ya hay usuarios y centros, no duplicar
+        $data = json_decode(file_get_contents($dataFile), true);
+
+        // Si ya hay usuarios y centros, sincronizamos los usuarios faltantes de seed_data.json por email
         if (DB::table('users')->count() > 0 && DB::table('centros_trabajo')->count() > 0) {
-            $this->command->info("Database already seeded. Skipping.");
+            if (!empty($data['users']) && Schema::hasTable('users')) {
+                $columns = array_flip(Schema::getColumnListing('users'));
+                $existingEmails = DB::table('users')
+                    ->pluck('email')
+                    ->map(fn($e) => strtolower(trim((string) $e)))
+                    ->flip()
+                    ->all();
+
+                $toInsert = [];
+                foreach ($data['users'] as $row) {
+                    $email = strtolower(trim((string) ($row['email'] ?? '')));
+                    if ($email === '' || isset($existingEmails[$email])) {
+                        continue;
+                    }
+                    $filtered = array_intersect_key($row, $columns);
+                    unset($filtered['id_user']);
+                    $toInsert[] = $filtered;
+                    $existingEmails[$email] = true;
+                }
+
+                if (!empty($toInsert)) {
+                    $this->command->info("Syncing " . count($toInsert) . " missing users from seed_data.json...");
+                    foreach (array_chunk($toInsert, 100) as $chunk) {
+                        DB::table('users')->insert($chunk);
+                    }
+                }
+            }
+
+            $this->call(StandardProductsSeeder::class);
+            $this->command->info("Database sync completed.");
             return;
         }
 
         $this->command->info("Seeding database from seed_data.json...");
-        $data = json_decode(file_get_contents($dataFile), true);
 
         // Desactivar temporalmente foreign keys según el driver
         $driver = DB::getDriverName();
