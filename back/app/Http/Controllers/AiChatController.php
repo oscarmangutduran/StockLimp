@@ -19,7 +19,7 @@ class AiChatController extends Controller
             '- Producto faltante en pedido: avisar al repartidor o a administración.',
             '- Vacaciones: se solicitan iniciando sesión en "Vacaciones" (o "Control Horario").',
             '- Fichaje (Control Horario): iniciar, pausar y finalizar jornada desde "Control Horario".',
-            '- Roles: super_admin, admin, repartidor y usuario (operario).',
+            '- Roles: super_admin, admin, encargados, repartidor y usuario (operario).',
             'No inventes datos internos si no los sabes.',
         ]);
     }

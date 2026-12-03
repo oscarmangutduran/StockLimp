@@ -511,6 +511,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
     const r = rol.toLowerCase();
     if (r === 'super_admin') return { bg: '#FFEBEF', text: '#EF4444', label: 'SUPER ADMINISTRADOR' };
     if (r === 'admin') return { bg: '#FEF3C7', text: '#D97706', label: 'ADMINISTRADOR' };
+    if (r === 'encargados') return { bg: '#DCFCE7', text: '#047857', label: 'ENCARGADOS' };
     if (r === 'repartidor') return { bg: '#F3E8FF', text: '#8B5CF6', label: 'REPARTIDOR' };
     return { bg: '#EFF6FF', text: '#3B82F6', label: 'USUARIO' };
   };
@@ -954,6 +955,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                   options={[
                     { label: 'USUARIO', value: 'usuario' },
                     { label: 'REPARTIDOR', value: 'repartidor' },
+                    { label: 'ENCARGADOS', value: 'encargados' },
                     { label: 'ADMINISTRADOR', value: 'admin' },
                     { label: 'SUPER ADMINISTRADOR', value: 'super_admin' },
                   ]}

@@ -290,7 +290,7 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                             </TouchableOpacity>
                           </>
                         )}
-                        {(userRole === 'super_admin' || userRole === 'admin') && (
+                        {(userRole === 'super_admin' || userRole === 'admin' || userRole === 'encargados') && (
                           <>
                             <TouchableOpacity
                               style={[styles.actionIcon, { backgroundColor: '#3B82F6' }]}

@@ -183,7 +183,7 @@ class UserController extends Controller
     {
         $request->validate([
             'id_user' => 'required|exists:users,id_user',
-            'rol' => 'required|in:super_admin,admin,usuario,repartidor',
+            'rol' => 'required|in:super_admin,admin,encargados,usuario,repartidor',
         ]);
 
         $user = User::find($request->id_user);
@@ -199,7 +199,7 @@ class UserController extends Controller
             'nombre' => 'required|string|max:255',
             'apellido' => 'nullable|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'rol' => 'required|in:super_admin,admin,usuario,repartidor',
+            'rol' => 'required|in:super_admin,admin,encargados,usuario,repartidor',
             'id_centro' => 'nullable|exists:centros_trabajo,id_centro',
             'id_centros' => 'nullable|array',
             'id_centros.*' => 'exists:centros_trabajo,id_centro',
@@ -328,7 +328,7 @@ class UserController extends Controller
             'id_user' => 'required|exists:users,id_user',
             'nombre' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $request->id_user . ',id_user',
-            'rol' => 'required|in:super_admin,admin,usuario,repartidor',
+            'rol' => 'required|in:super_admin,admin,encargados,usuario,repartidor',
             'password' => 'nullable|string|min:4',
             'id_centro' => 'nullable|exists:centros_trabajo,id_centro',
         ]);

@@ -854,7 +854,7 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
             );
           })()}
 
-          {(userRole === 'super_admin' || userRole === 'admin') && (
+          {(userRole === 'super_admin' || userRole === 'admin' || userRole === 'encargados') && (
             <>
               {Platform.OS === 'web' && (
                 <View

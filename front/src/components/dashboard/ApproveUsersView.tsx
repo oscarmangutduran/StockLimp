@@ -130,6 +130,7 @@ export default function ApproveUsersView({ baseUrl }: ApproveUsersViewProps) {
               options={[
                 { label: 'USUARIO (OPERARIO)', value: 'usuario' },
                 { label: 'REPARTIDOR', value: 'repartidor' },
+                { label: 'ENCARGADOS', value: 'encargados' },
                 { label: 'ADMINISTRADOR', value: 'admin' },
                 { label: 'SUPER ADMINISTRADOR', value: 'super_admin' },
               ]}
