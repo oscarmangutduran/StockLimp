@@ -432,20 +432,11 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
   };
 
   const handleDayPress = (day: any) => {
+    // Máximo 1 día de asuntos propios por solicitud (1 por trimestre, 3 al año)
     const selectedDate = new Date(day.dateString + 'T00:00:00');
-    if (selectionStep === 'complete' || selectionStep === 'end') {
-      setFechaInicio(selectedDate);
-      setFechaFin(selectedDate);
-      setSelectionStep('start');
-    } else if (selectionStep === 'start') {
-      if (selectedDate < fechaInicio) {
-        setFechaInicio(selectedDate);
-        setFechaFin(selectedDate);
-      } else {
-        setFechaFin(selectedDate);
-        setSelectionStep('complete');
-      }
-    }
+    setFechaInicio(selectedDate);
+    setFechaFin(selectedDate);
+    setSelectionStep('complete');
   };
 
   const generateMarkedDates = () => {
@@ -526,7 +517,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
   const pendingDays = vacaciones
     .filter((v) => v.estado === 'pendiente')
     .reduce((acc, v) => acc + countBusinessDays(v.fecha_inicio, v.fecha_fin), 0);
-  const availableDays = diasDisponibles !== null ? diasDisponibles : Math.max(0, 22 - approvedDays - pendingDays);
+  const availableDays = diasDisponibles !== null ? diasDisponibles : Math.max(0, 3 - approvedDays - pendingDays);
 
   const todayFormatted = new Date().toLocaleDateString('es-ES', {
     weekday: 'long',
@@ -720,7 +711,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
               </View>
               <View>
                 <Text style={styles.cardTitle}>Balance de Permisos Retribuidos</Text>
-                <Text style={styles.cardSub}>Año natural {currentYear} &bull; 22 días laborables</Text>
+                <Text style={styles.cardSub}>Año natural {currentYear} &bull; 3 días de asuntos propios (máx. 1/trimestre)</Text>
               </View>
             </View>
           </View>
@@ -747,28 +738,28 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
           {/* Progress Bar */}
           <View style={{ marginTop: 16, marginBottom: 18 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-              <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '600' }}>Uso del cupo anual</Text>
+              <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '600' }}>Uso del cupo anual (máx. 1 día/trimestre)</Text>
               <Text style={{ fontSize: 12, color: '#0F766E', fontWeight: '700' }}>
-                {Math.min(22, approvedDays + pendingDays)} / 22 días
+                {Math.min(3, approvedDays + pendingDays)} / 3 días
               </Text>
             </View>
             <View style={styles.progressTrack}>
               <View
                 style={[
                   { backgroundColor: '#2563EB', height: '100%' },
-                  { width: `${Math.min(100, (enjoyedDays / 22) * 100)}%` },
+                  { width: `${Math.min(100, (enjoyedDays / 3) * 100)}%` },
                 ]}
               />
               <View
                 style={[
                   styles.progressFillApproved,
-                  { width: `${Math.min(100 - Math.min(100, (enjoyedDays / 22) * 100), (acceptedDays / 22) * 100)}%` },
+                  { width: `${Math.min(100 - Math.min(100, (enjoyedDays / 3) * 100), (acceptedDays / 3) * 100)}%` },
                 ]}
               />
               <View
                 style={[
                   styles.progressFillPending,
-                  { width: `${Math.min(100 - Math.min(100, (approvedDays / 22) * 100), (pendingDays / 22) * 100)}%` },
+                  { width: `${Math.min(100 - Math.min(100, (approvedDays / 3) * 100), (pendingDays / 3) * 100)}%` },
                 ]}
               />
             </View>
@@ -972,9 +963,9 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
 
             <ScrollView style={{ flexShrink: 1 }} showsVerticalScrollIndicator={false}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <Text style={[styles.label, { marginTop: 0, marginBottom: 0 }]}>Selecciona el rango en el calendario</Text>
+                <Text style={[styles.label, { marginTop: 0, marginBottom: 0 }]}>Selecciona 1 día en el calendario (máx. 1/trimestre)</Text>
                 <Text style={{ fontSize: 12, color: '#0F766E', fontWeight: '700' }}>
-                  {selectionStep === 'start' ? 'Pulsa fecha de fin' : `${selectedModalDays} día(s) laborables`}
+                  {`${selectedModalDays} día laborable`}
                 </Text>
               </View>
 

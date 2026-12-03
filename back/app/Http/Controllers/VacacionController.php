@@ -26,21 +26,52 @@ class VacacionController extends Controller
         return $diasLaborables;
     }
 
-    private function getDiasGastados($id_user)
+    private const MAX_DIAS_ANIO = 3;
+    private const MAX_DIAS_TRIMESTRE = 1;
+
+    private function getDiasGastados($id_user, $anio = null, $excludeId = null)
     {
-        $añoActual = Carbon::now()->year;
+        $anioObjetivo = $anio ?? Carbon::now()->year;
         
-        $vacaciones = Vacacion::where('id_user', $id_user)
+        $query = Vacacion::where('id_user', $id_user)
             ->whereIn('estado', ['pendiente', 'aprobada'])
-            ->whereYear('fecha_inicio', $añoActual)
-            ->get();
+            ->whereYear('fecha_inicio', $anioObjetivo);
+
+        if ($excludeId !== null) {
+            $query->where('id_vacacion', '!=', $excludeId);
+        }
+
+        $vacaciones = $query->get();
             
         $diasGastados = 0;
         foreach ($vacaciones as $vac) {
-            $diasGastados += $this->calcularDiasLaborables($vac->fecha_inicio, $vac->fecha_fin);
+            $diasGastados += max(1, $this->calcularDiasLaborables($vac->fecha_inicio, $vac->fecha_fin));
         }
         
         return $diasGastados;
+    }
+
+    private function getDiasGastadosTrimestre($id_user, $anio, $trimestre, $excludeId = null)
+    {
+        $mesInicio = (($trimestre - 1) * 3) + 1;
+        $inicioTrimestre = Carbon::create($anio, $mesInicio, 1)->startOfDay();
+        $finTrimestre = $inicioTrimestre->copy()->addMonths(3)->subDay()->endOfDay();
+
+        $query = Vacacion::where('id_user', $id_user)
+            ->whereIn('estado', ['pendiente', 'aprobada'])
+            ->whereBetween('fecha_inicio', [$inicioTrimestre->toDateString(), $finTrimestre->toDateString()]);
+
+        if ($excludeId !== null) {
+            $query->where('id_vacacion', '!=', $excludeId);
+        }
+
+        $vacaciones = $query->get();
+        $dias = 0;
+        foreach ($vacaciones as $vac) {
+            $dias += max(1, $this->calcularDiasLaborables($vac->fecha_inicio, $vac->fecha_fin));
+        }
+
+        return $dias;
     }
 
     public function diasDisponibles(Request $request)
@@ -49,9 +80,15 @@ class VacacionController extends Controller
         if (!$id_user) return response()->json(['success' => false, 'message' => 'Falta id_user'], 400);
 
         $diasGastados = $this->getDiasGastados($id_user);
-        $diasDisponibles = max(0, 22 - $diasGastados);
+        $diasDisponibles = max(0, self::MAX_DIAS_ANIO - $diasGastados);
 
-        return response()->json(['success' => true, 'dias_gastados' => $diasGastados, 'dias_disponibles' => $diasDisponibles]);
+        return response()->json([
+            'success' => true,
+            'dias_totales' => self::MAX_DIAS_ANIO,
+            'max_por_trimestre' => self::MAX_DIAS_TRIMESTRE,
+            'dias_gastados' => $diasGastados,
+            'dias_disponibles' => $diasDisponibles,
+        ]);
     }
 
     public function solicitar(Request $request)
@@ -63,14 +100,33 @@ class VacacionController extends Controller
             'comentarios' => 'nullable|string'
         ]);
 
-        $diasGastados = $this->getDiasGastados($request->id_user);
+        $inicio = Carbon::parse($request->fecha_inicio);
+        $fin = Carbon::parse($request->fecha_fin);
         $diasNuevos = $this->calcularDiasLaborables($request->fecha_inicio, $request->fecha_fin);
-        
-        if ($diasGastados + $diasNuevos > 22) {
-            $disponibles = max(0, 22 - $diasGastados);
+
+        if (!$inicio->isSameDay($fin) || $diasNuevos !== 1) {
             return response()->json([
-                'success' => false, 
-                'message' => "No puedes solicitar {$diasNuevos} días. Solo te quedan {$disponibles} días laborables disponibles este año."
+                'success' => false,
+                'message' => 'Solo puedes solicitar 1 día laborable de asuntos propios por solicitud (máximo 1 día por trimestre).'
+            ], 400);
+        }
+
+        $anio = $inicio->year;
+        $trimestre = $inicio->quarter;
+
+        $diasTrimestre = $this->getDiasGastadosTrimestre($request->id_user, $anio, $trimestre);
+        if ($diasTrimestre + $diasNuevos > self::MAX_DIAS_TRIMESTRE) {
+            return response()->json([
+                'success' => false,
+                'message' => "Ya has utilizado tu día de asuntos propios del trimestre T{$trimestre} de {$anio}. Solo se permite 1 día por trimestre."
+            ], 400);
+        }
+
+        $diasGastados = $this->getDiasGastados($request->id_user, $anio);
+        if ($diasGastados + $diasNuevos > self::MAX_DIAS_ANIO) {
+            return response()->json([
+                'success' => false,
+                'message' => "Ya has consumido tus " . self::MAX_DIAS_ANIO . " días de asuntos propios disponibles para el año {$anio}."
             ], 400);
         }
 
@@ -128,17 +184,33 @@ class VacacionController extends Controller
             return response()->json(['success' => false, 'message' => 'Solo se pueden editar permisos retribuidos en estado pendiente'], 400);
         }
 
-        $diasGastadosTotales = $this->getDiasGastados($request->id_user);
-        $diasViejos = $this->calcularDiasLaborables($vacacion->fecha_inicio, $vacacion->fecha_fin);
-        $diasGastadosSinEsta = $diasGastadosTotales - $diasViejos;
-        
+        $inicio = Carbon::parse($request->fecha_inicio);
+        $fin = Carbon::parse($request->fecha_fin);
         $diasNuevos = $this->calcularDiasLaborables($request->fecha_inicio, $request->fecha_fin);
-        
-        if ($diasGastadosSinEsta + $diasNuevos > 22) {
-            $disponibles = max(0, 22 - $diasGastadosSinEsta);
+
+        if (!$inicio->isSameDay($fin) || $diasNuevos !== 1) {
             return response()->json([
-                'success' => false, 
-                'message' => "No puedes solicitar {$diasNuevos} días. Solo te quedan {$disponibles} días laborables disponibles este año."
+                'success' => false,
+                'message' => 'Solo puedes solicitar 1 día laborable de asuntos propios por solicitud (máximo 1 día por trimestre).'
+            ], 400);
+        }
+
+        $anio = $inicio->year;
+        $trimestre = $inicio->quarter;
+
+        $diasTrimestre = $this->getDiasGastadosTrimestre($request->id_user, $anio, $trimestre, $vacacion->id_vacacion);
+        if ($diasTrimestre + $diasNuevos > self::MAX_DIAS_TRIMESTRE) {
+            return response()->json([
+                'success' => false,
+                'message' => "Ya has utilizado tu día de asuntos propios del trimestre T{$trimestre} de {$anio}. Solo se permite 1 día por trimestre."
+            ], 400);
+        }
+
+        $diasGastadosSinEsta = $this->getDiasGastados($request->id_user, $anio, $vacacion->id_vacacion);
+        if ($diasGastadosSinEsta + $diasNuevos > self::MAX_DIAS_ANIO) {
+            return response()->json([
+                'success' => false,
+                'message' => "Ya has consumido tus " . self::MAX_DIAS_ANIO . " días de asuntos propios disponibles para el año {$anio}."
             ], 400);
         }
 
