@@ -382,7 +382,7 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
                     <Text style={[styles.thText, { flex: 0.7, minWidth: 0 }, isCompact && { fontSize: 11 }]}>¿Tóxico?</Text>
                     <Text style={[styles.thText, { flex: 0.8, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Precio Unidad</Text>
                     <Text style={[styles.thText, { flex: 0.75, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Stock Actual</Text>
-                    <Text style={[styles.thText, { flex: 0.9, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Fecha de registro</Text>
+                    <Text style={[styles.thText, { flex: 0.9, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Fecha de modificación</Text>
                     <Text style={[styles.thText, { flex: 1, minWidth: 0, textAlign: 'center' }, isCompact && { fontSize: 11 }]}>Acciones</Text>
                   </>
                 )}
@@ -461,8 +461,9 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
                             {parseInt(product.stock_actual.toString(), 10)}
                           </Text>
                           <Text style={[styles.tdText, { flex: 0.9, minWidth: 0 }, isCompact && { fontSize: 11 }]}>
-                            {product.fecha_registro ||
-                              (product.created_at ? product.created_at.substring(0, 10) : '2026-06-17')}
+                            {(product as any).fecha_modificacion ||
+                              product.fecha_registro ||
+                              (product.created_at ? product.created_at.substring(0, 10) : '—')}
                           </Text>
                           <View style={[styles.tdActions, { flex: 1, minWidth: 0 }, isCompact && { gap: 4 }]}>
                             {product.ficha_tecnica ? (

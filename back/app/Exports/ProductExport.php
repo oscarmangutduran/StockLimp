@@ -16,7 +16,7 @@ class ProductExport implements FromCollection, WithHeadings, WithMapping
 
     public function headings(): array
     {
-        return ['ID Producto', 'Nombre', 'SKU', 'Es Tóxico', 'Precio Unidad', 'Stock Actual', 'Fecha Registro'];
+        return ['ID Producto', 'Nombre', 'SKU', 'Es Tóxico', 'Precio Unidad', 'Stock Actual', 'Fecha de modificación'];
     }
 
     public function map($product): array
@@ -28,7 +28,7 @@ class ProductExport implements FromCollection, WithHeadings, WithMapping
             $product->es_toxico ? 'SÍ' : 'NO',
             $product->precio_unidad . '€',
             $product->stock_actual,
-            $product->fecha_registro,
+            $product->fecha_modificacion ?: $product->fecha_registro,
         ];
     }
 }

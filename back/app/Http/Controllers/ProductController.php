@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use App\Models\Product;
 
 use App\Http\Requests\StoreProductRequest;
@@ -13,6 +14,15 @@ class ProductController extends Controller
     public function __construct()
     {
         \Database\Seeders\StandardProductsSeeder::ensureSeeded();
+        try {
+            if (Schema::hasTable('productos') && !Schema::hasColumn('productos', 'fecha_modificacion')) {
+                Schema::table('productos', function ($table) {
+                    $table->timestamp('fecha_modificacion')->nullable();
+                });
+            }
+        } catch (\Exception $e) {
+            // Ignorar si la base de datos no está disponible temporalmente
+        }
     }
 
     public function index(Request $request)
@@ -46,6 +56,9 @@ class ProductController extends Controller
     public function store(StoreProductRequest $request)
     {
         $validated = $request->validated();
+        $now = now()->format('Y-m-d H:i:s');
+        $validated['fecha_registro'] = $now;
+        $validated['fecha_modificacion'] = $now;
         $product = Product::create($validated);
         return response()->json(['success' => true, 'product' => $product], 201);
     }
@@ -53,11 +66,12 @@ class ProductController extends Controller
     public function update(UpdateProductRequest $request)
     {
         $validated = $request->validated();
-        
+        $validated['fecha_modificacion'] = now()->format('Y-m-d H:i:s');
+
         $product = Product::find($validated['id_producto']);
         $product->update($validated);
 
-        return response()->json(['success' => true, 'product' => $product], 200);
+        return response()->json(['success' => true, 'product' => $product->fresh()], 200);
     }
 
     public function destroy(Request $request)
