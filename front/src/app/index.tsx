@@ -639,7 +639,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             </TouchableOpacity>
           )}
 
-          {(user.rol === 'super_admin' || user.rol === 'admin') && (
+          {(user.rol === 'super_admin' || user.rol === 'admin' || user.rol === 'encargados') && (
             <TouchableOpacity
               style={[styles.menuItem, compactItemStyle, activeTab === 'vacaciones' && styles.menuItemActive]}
               onPress={() => {

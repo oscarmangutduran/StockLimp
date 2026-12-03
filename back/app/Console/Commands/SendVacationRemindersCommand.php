@@ -22,7 +22,7 @@ class SendVacationRemindersCommand extends Command
         
         // Buscamos vacaciones aprobadas
         $vacaciones = Vacacion::where('estado', 'aprobada')->with('user')->get();
-        $admins = User::whereIn('rol', ['super_admin', 'admin'])->get();
+        $admins = User::whereIn('rol', ['super_admin', 'admin', 'encargados'])->get();
 
         foreach ($vacaciones as $vac) {
             $inicio = Carbon::parse($vac->fecha_inicio);

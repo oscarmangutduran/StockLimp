@@ -84,7 +84,7 @@ class VacacionController extends Controller
 
         try {
             $userSolicitante = \App\Models\User::find($request->id_user);
-            $admins = \App\Models\User::whereIn('rol', ['super_admin', 'admin'])->get();
+            $admins = \App\Models\User::whereIn('rol', ['super_admin', 'admin', 'encargados'])->get();
             foreach ($admins as $admin) {
                 \Illuminate\Support\Facades\Mail::to($admin->email)->send(new \App\Mail\VacationRequestedMail($vacacion, $userSolicitante));
             }
@@ -182,7 +182,7 @@ class VacacionController extends Controller
         ]);
 
         $admin = \App\Models\User::find($request->id_user_admin);
-        if (!$admin || !in_array($admin->rol, ['super_admin', 'admin'])) {
+        if (!$admin || !in_array($admin->rol, ['super_admin', 'admin', 'encargados'])) {
             return response()->json(['success' => false, 'message' => 'No tienes permisos para realizar esta acción'], 403);
         }
 
