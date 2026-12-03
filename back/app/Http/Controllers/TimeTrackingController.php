@@ -222,7 +222,8 @@ class TimeTrackingController extends Controller
     }
 
     /**
-     * Exportar el historial de trabajo de un usuario en formato CSV (compatible con Excel).
+     * Exportar el historial de trabajo de un usuario en formato Excel (.xlsx)
+     * con columnas exactas: Semana, Días, Fichajes, Horas trabajadas, Jornada.
      */
     public function exportarPorUsuario(Request $request, $id_user)
     {
@@ -234,7 +235,6 @@ class TimeTrackingController extends Controller
         $nombreCompleto = $user
             ? trim(($user->nombre ?? '') . ' ' . ($user->apellido ?? ''))
             : 'Usuario_' . $id_user;
-        $email = $user->email ?? '';
 
         $query = Fichaje::where('id_user', $id_user)
             ->whereNotNull('hora_entrada')
@@ -275,6 +275,7 @@ class TimeTrackingController extends Controller
                     'fecha_fin' => $finSemana->format('d/m/Y'),
                     'segundos_trabajados' => 0,
                     'num_fichajes' => 0,
+                    'en_curso' => false,
                     '_dias' => [],
                 ];
             }
@@ -287,72 +288,78 @@ class TimeTrackingController extends Controller
                 $porSemana[$semanaKey]['segundos_trabajados'] += max(0, $entrada->diffInSeconds($salida));
             } elseif (in_array($f->estado, ['trabajando', 'en_pausa'], true)) {
                 $porSemana[$semanaKey]['segundos_trabajados'] += max(0, $entrada->diffInSeconds(Carbon::now()));
+                $porSemana[$semanaKey]['en_curso'] = true;
             }
         }
 
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Historial de Trabajo');
+
+        // Encabezados exactos en fila 1 (una columna por cada dato)
+        $jornadaLabel = 'Jornada (' . (floor($jornadaHoras) == $jornadaHoras ? (int) $jornadaHoras : $jornadaHoras) . 'h)';
+        $headers = ['Semana', 'Días', 'Fichajes', 'Horas trabajadas', $jornadaLabel];
+        $sheet->fromArray($headers, null, 'A1');
+
+        $sheet->getStyle('A1:E1')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 11],
+            'fill' => [
+                'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                'startColor' => ['rgb' => '0F766E'],
+            ],
+            'alignment' => [
+                'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+            ],
+        ]);
+        $sheet->getRowDimension(1)->setRowHeight(24);
+
+        $rowIdx = 2;
+        foreach ($porSemana as $item) {
+            $segs = (int) $item['segundos_trabajados'];
+            $diasCount = count($item['_dias']);
+            $cumple = $segs >= $jornadaSegundos;
+
+            $sheet->setCellValue('A' . $rowIdx, $item['fecha_inicio'] . ' - ' . $item['fecha_fin']);
+            $sheet->setCellValue('B' . $rowIdx, $diasCount . ' ' . ($diasCount === 1 ? 'día' : 'días'));
+            $sheet->setCellValue('C' . $rowIdx, (int) $item['num_fichajes']);
+            $sheet->setCellValue('D' . $rowIdx, $formatDuration($segs) . ($item['en_curso'] ? ' (En curso)' : ''));
+            $sheet->setCellValue('E' . $rowIdx, $cumple ? 'CUMPLIDA' : 'NO CUMPLIDA');
+
+            $sheet->getStyle("A{$rowIdx}:E{$rowIdx}")->applyFromArray([
+                'fill' => [
+                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                    'startColor' => ['rgb' => $cumple ? 'DCFCE7' : 'FEE2E2'],
+                ],
+                'font' => [
+                    'color' => ['rgb' => $cumple ? '14532D' : '7F1D1D'],
+                ],
+                'alignment' => [
+                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ]);
+            $rowIdx++;
+        }
+
+        // Ajustar ancho de las 5 columnas
+        $sheet->getColumnDimension('A')->setWidth(26);
+        $sheet->getColumnDimension('B')->setWidth(14);
+        $sheet->getColumnDimension('C')->setWidth(14);
+        $sheet->getColumnDimension('D')->setWidth(22);
+        $sheet->getColumnDimension('E')->setWidth(18);
+
         $slug = preg_replace('/[^a-zA-Z0-9_-]+/', '_', $nombreCompleto);
-        $filename = 'historial_trabajo_' . trim($slug, '_') . '.csv';
+        $filename = 'historial_trabajo_' . trim($slug, '_') . '.xlsx';
 
-        $callback = function () use ($nombreCompleto, $email, $fechaDesde, $fechaHasta, $jornadaHoras, $jornadaSegundos, $porSemana, $fichajes, $formatDuration) {
-            $out = fopen('php://output', 'w');
-            // BOM UTF-8 para que Excel muestre tildes y ñ correctamente
-            fwrite($out, "\xEF\xBB\xBF");
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        ob_start();
+        $writer->save('php://output');
+        $content = ob_get_clean();
 
-            fputcsv($out, ['HISTORIAL DE TRABAJO'], ';');
-            fputcsv($out, ['Trabajador', $nombreCompleto], ';');
-            fputcsv($out, ['Email', $email], ';');
-            fputcsv($out, ['Desde', $fechaDesde ?: 'Inicio'], ';');
-            fputcsv($out, ['Hasta', $fechaHasta ?: 'Actualidad'], ';');
-            fputcsv($out, ['Jornada semanal estipulada (h)', $jornadaHoras], ';');
-            fputcsv($out, [], ';');
-
-            fputcsv($out, ['RESUMEN SEMANAL'], ';');
-            fputcsv($out, ['Semana', 'Días trabajados', 'Fichajes', 'Horas trabajadas', 'Estado jornada'], ';');
-
-            if (empty($porSemana)) {
-                fputcsv($out, ['Sin registros en el período seleccionado'], ';');
-            } else {
-                foreach ($porSemana as $item) {
-                    $segs = (int) $item['segundos_trabajados'];
-                    fputcsv($out, [
-                        $item['fecha_inicio'] . ' - ' . $item['fecha_fin'],
-                        count($item['_dias']),
-                        $item['num_fichajes'],
-                        $formatDuration($segs),
-                        $segs >= $jornadaSegundos ? 'CUMPLIDA' : 'NO CUMPLIDA',
-                    ], ';');
-                }
-            }
-
-            fputcsv($out, [], ';');
-            fputcsv($out, ['HISTORIAL DETALLADO DE FICHAJES'], ';');
-            fputcsv($out, ['Fecha', 'Hora entrada', 'Hora salida', 'Tiempo trabajado', 'Estado'], ';');
-
-            foreach ($fichajes as $f) {
-                $entrada = Carbon::parse($f->hora_entrada);
-                $salidaStr = $f->hora_salida ? Carbon::parse($f->hora_salida)->format('H:i:s') : 'En curso';
-                if ($f->hora_salida) {
-                    $segs = max(0, $entrada->diffInSeconds(Carbon::parse($f->hora_salida)));
-                } elseif (in_array($f->estado, ['trabajando', 'en_pausa'], true)) {
-                    $segs = max(0, $entrada->diffInSeconds(Carbon::now()));
-                } else {
-                    $segs = 0;
-                }
-
-                fputcsv($out, [
-                    $entrada->format('d/m/Y'),
-                    $entrada->format('H:i:s'),
-                    $salidaStr,
-                    $formatDuration((int) $segs),
-                    strtoupper((string) ($f->estado ?? 'FINALIZADO')),
-                ], ';');
-            }
-
-            fclose($out);
-        };
-
-        return response()->streamDownload($callback, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+        return response($content, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
             'Cache-Control' => 'no-store, no-cache',
         ]);
     }

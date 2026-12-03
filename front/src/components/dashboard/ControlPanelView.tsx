@@ -1265,7 +1265,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                   if (Platform.OS === 'web') {
                     const a = document.createElement('a');
                     a.href = downloadUrl;
-                    a.download = `historial_trabajo_${hoursUser.id_user}.csv`;
+                    a.download = `historial_trabajo_${hoursUser.id_user}.xlsx`;
                     a.rel = 'noopener noreferrer';
                     document.body.appendChild(a);
                     a.click();
