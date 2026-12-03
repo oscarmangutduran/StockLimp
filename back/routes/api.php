@@ -59,6 +59,12 @@ Route::post('/fichajes/admin/crear', [TimeTrackingController::class, 'adminCrear
 Route::put('/fichajes/admin/{id}', [TimeTrackingController::class, 'adminActualizar']);
 Route::delete('/fichajes/admin/{id}', [TimeTrackingController::class, 'adminEliminar']);
 
+// Endpoints de Bajas Médicas / Calendario Anual de Bajas
+use App\Http\Controllers\BajaController;
+Route::get('/bajas/usuario/{id_user}', [BajaController::class, 'porUsuario']);
+Route::post('/bajas', [BajaController::class, 'store']);
+Route::delete('/bajas/{id}', [BajaController::class, 'destroy']);
+
 // Endpoints de Vacaciones
 use App\Http\Controllers\VacacionController;
 Route::get('/vacaciones/disponibles', [VacacionController::class, 'diasDisponibles']);

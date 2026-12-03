@@ -18,6 +18,7 @@ import { Feather } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import ModalAlert from '@/components/common/ModalAlert';
 import NativeSelect from '@/components/ui/NativeSelect';
+import AnnualBajasCalendar from './AnnualBajasCalendar';
 import { styles } from '../../css/ControlPanelView.styles';
 
 interface CenterRef {
@@ -127,7 +128,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
   const [hoursLoading, setHoursLoading] = useState(false);
   const [userHours, setUserHours] = useState<UserWeekHours[]>([]);
   const [userFichajes, setUserFichajes] = useState<UserFichajeItem[]>([]);
-  const [hoursModalTab, setHoursModalTab] = useState<'resumen' | 'fichajes'>('resumen');
+  const [hoursModalTab, setHoursModalTab] = useState<'resumen' | 'fichajes' | 'bajas'>('resumen');
   const [filterDateFrom, setFilterDateFrom] = useState('');
   const [filterDateTo, setFilterDateTo] = useState('');
   const [stipulatedHours, setStipulatedHours] = useState('40');
@@ -1282,25 +1283,25 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
               )}
             </View>
 
-            {/* Tabs: Resumen semanal / Gestionar fichajes (Admin & Super Admin) */}
-            {canManageTimeTracking && (
-              <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4 }}>
-                <TouchableOpacity
-                  style={{
-                    paddingVertical: 8,
-                    paddingHorizontal: 14,
-                    borderRadius: 8,
-                    backgroundColor: hoursModalTab === 'resumen' ? '#0F766E' : '#F1F5F9',
-                  }}
-                  onPress={() => {
-                    setHoursModalTab('resumen');
-                    setFichajeFormOpen(false);
-                  }}
-                >
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: hoursModalTab === 'resumen' ? '#FFFFFF' : '#475569' }}>
-                    Resumen semanal
-                  </Text>
-                </TouchableOpacity>
+            {/* Tabs: Resumen semanal / Gestionar fichajes / Calendario de Bajas */}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4 }}>
+              <TouchableOpacity
+                style={{
+                  paddingVertical: 8,
+                  paddingHorizontal: 14,
+                  borderRadius: 8,
+                  backgroundColor: hoursModalTab === 'resumen' ? '#0F766E' : '#F1F5F9',
+                }}
+                onPress={() => {
+                  setHoursModalTab('resumen');
+                  setFichajeFormOpen(false);
+                }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '700', color: hoursModalTab === 'resumen' ? '#FFFFFF' : '#475569' }}>
+                  Resumen semanal
+                </Text>
+              </TouchableOpacity>
+              {canManageTimeTracking && (
                 <TouchableOpacity
                   style={{
                     paddingVertical: 8,
@@ -1314,11 +1315,39 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                     Gestionar fichajes ({userFichajes.length})
                   </Text>
                 </TouchableOpacity>
-              </View>
-            )}
+              )}
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  paddingVertical: 8,
+                  paddingHorizontal: 14,
+                  borderRadius: 8,
+                  backgroundColor: hoursModalTab === 'bajas' ? '#DC2626' : '#FEE2E2',
+                }}
+                onPress={() => {
+                  setHoursModalTab('bajas');
+                  setFichajeFormOpen(false);
+                }}
+              >
+                <Feather name="calendar" size={14} color={hoursModalTab === 'bajas' ? '#FFFFFF' : '#DC2626'} />
+                <Text style={{ fontSize: 13, fontWeight: '700', color: hoursModalTab === 'bajas' ? '#FFFFFF' : '#DC2626' }}>
+                  Calendario de Bajas
+                </Text>
+              </TouchableOpacity>
+            </View>
 
-            {/* Summary / Manage Fichajes */}
-            {hoursModalTab === 'fichajes' && canManageTimeTracking ? (
+            {/* Summary / Manage Fichajes / Annual Bajas Calendar */}
+            {hoursModalTab === 'bajas' && hoursUser ? (
+              <AnnualBajasCalendar
+                baseUrl={baseUrl}
+                userId={hoursUser.id_user}
+                adminUserId={currentUser?.id_user}
+                canManage={canManageTimeTracking}
+                onAlert={(msg, title) => showAlert(msg, title)}
+              />
+            ) : hoursModalTab === 'fichajes' && canManageTimeTracking ? (
               <View style={{ paddingHorizontal: 20, paddingTop: 10, flexShrink: 1 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
                   <Text style={{ fontSize: 13, color: '#475569', fontWeight: '600' }}>
