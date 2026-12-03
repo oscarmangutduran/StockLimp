@@ -67,7 +67,7 @@ export default function VacationsAdminView({ baseUrl, userId }: VacationsAdminVi
     <View style={styles.container}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>GESTIÓN DE VACACIONES</Text>
+          <Text style={styles.title}>GESTIÓN DE PERMISOS RETRIBUIDOS</Text>
           <Text style={styles.subtitle}>Aprueba o rechaza las solicitudes de tus empleados</Text>
         </View>
         <TouchableOpacity style={styles.refreshBtn} onPress={fetchVacaciones} disabled={loading}>
@@ -79,7 +79,7 @@ export default function VacationsAdminView({ baseUrl, userId }: VacationsAdminVi
       {loading && <ActivityIndicator style={{ marginTop: 20 }} size="large" color="#5C8E8D" />}
 
       {!loading && vacaciones.length === 0 && (
-        <Text style={styles.emptyText}>No hay solicitudes de vacaciones registradas.</Text>
+        <Text style={styles.emptyText}>No hay solicitudes de permisos retribuidos registradas.</Text>
       )}
 
       {!loading && vacaciones.length > 0 && (

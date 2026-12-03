@@ -656,7 +656,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
               {activeTab === 'vacaciones' && <View style={styles.activeBar} />}
               <Feather name="sun" size={menuIconSize} color={activeTab === 'vacaciones' ? '#F97316' : '#94A3B8'} />
               <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'vacaciones' && styles.menuItemTextActive]}>
-                Vacaciones
+                Permisos Retribuidos
               </Text>
             </TouchableOpacity>
           )}

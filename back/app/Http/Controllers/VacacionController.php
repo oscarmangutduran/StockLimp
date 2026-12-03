@@ -125,7 +125,7 @@ class VacacionController extends Controller
         }
 
         if ($vacacion->estado !== 'pendiente') {
-            return response()->json(['success' => false, 'message' => 'Solo se pueden editar vacaciones en estado pendiente'], 400);
+            return response()->json(['success' => false, 'message' => 'Solo se pueden editar permisos retribuidos en estado pendiente'], 400);
         }
 
         $diasGastadosTotales = $this->getDiasGastados($request->id_user);

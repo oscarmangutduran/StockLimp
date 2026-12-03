@@ -560,7 +560,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
       {/* View Header */}
       <View style={styles.headerRow}>
         <View>
-          <Text style={styles.viewTitle}>CONTROL HORARIO Y VACACIONES</Text>
+          <Text style={styles.viewTitle}>CONTROL HORARIO Y PERMISOS RETRIBUIDOS</Text>
           <Text style={styles.viewSubtitle}>
             {todayFormatted.charAt(0).toUpperCase() + todayFormatted.slice(1)}
           </Text>
@@ -719,7 +719,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
                 <Feather name="sun" size={16} color="#D97706" />
               </View>
               <View>
-                <Text style={styles.cardTitle}>Balance de Vacaciones</Text>
+                <Text style={styles.cardTitle}>Balance de Permisos Retribuidos</Text>
                 <Text style={styles.cardSub}>Año natural {currentYear} &bull; 22 días laborables</Text>
               </View>
             </View>
@@ -787,7 +787,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
             activeOpacity={0.85}
           >
             <Feather name="calendar" size={16} color="#FFFFFF" />
-            <Text style={styles.requestVacBtnText}>Solicitar Vacaciones</Text>
+            <Text style={styles.requestVacBtnText}>Solicitar Permiso Retribuido</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -826,7 +826,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
         {vacaciones.length === 0 ? (
           <View style={styles.emptyBox}>
             <Feather name="calendar" size={28} color="#94A3B8" />
-            <Text style={styles.emptyTitle}>Sin solicitudes de vacaciones</Text>
+            <Text style={styles.emptyTitle}>Sin solicitudes de permisos retribuidos</Text>
             <Text style={styles.emptySub}>
               Cuando solicites días libres aparecerán aquí junto con su estado de aprobación.
             </Text>
@@ -958,7 +958,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
           <View style={[styles.modalContent, { maxWidth: 500, maxHeight: '92%' }]}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
-                {editingVacationId ? 'Editar Solicitud de Vacaciones' : 'Solicitar Vacaciones'}
+                {editingVacationId ? 'Editar Solicitud de Permiso Retribuido' : 'Solicitar Permiso Retribuido'}
               </Text>
               <TouchableOpacity
                 onPress={() => {
@@ -1028,7 +1028,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
                 numberOfLines={3}
                 value={vacationComments}
                 onChangeText={setVacationComments}
-                placeholder="Ej: Vacaciones de verano / asunto personal..."
+                placeholder="Ej: Permiso retribuido / asunto personal..."
                 placeholderTextColor="#94A3B8"
               />
             </ScrollView>

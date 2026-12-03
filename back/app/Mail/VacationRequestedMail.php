@@ -22,10 +22,10 @@ class VacationRequestedMail extends Mailable
 
     public function build()
     {
-        return $this->subject('Nueva Solicitud de Vacaciones - ' . $this->userSolicitante->nombre)
+        return $this->subject('Nueva Solicitud de Permiso Retribuido - ' . $this->userSolicitante->nombre)
             ->html('
-                <h2>Nueva solicitud de vacaciones</h2>
-                <p>El empleado <strong>' . $this->userSolicitante->nombre . '</strong> ha solicitado vacaciones.</p>
+                <h2>Nueva solicitud de permiso retribuido</h2>
+                <p>El empleado <strong>' . $this->userSolicitante->nombre . '</strong> ha solicitado un permiso retribuido.</p>
                 <ul>
                     <li><strong>Desde:</strong> ' . $this->vacacion->fecha_inicio . '</li>
                     <li><strong>Hasta:</strong> ' . $this->vacacion->fecha_fin . '</li>

@@ -42,10 +42,10 @@ const ROLE_MANUALS: Record<RoleType, RoleManualConfig> = {
     roleBadge: 'ROL OPERARIO',
     title: 'Manual de Usuario — Rol Operario',
     subtitle:
-      'Guía oficial adaptada a tus permisos: control horario en vivo, registro de pausas justificadas con foto/PDF, seguimiento de la meta semanal de 40 horas, realización de pedidos de limpieza (del 2 al 20) y consulta del desglose de tus vacaciones.',
+      'Guía oficial adaptada a tus permisos: control horario en vivo, registro de pausas justificadas con foto/PDF, seguimiento de la meta semanal de 40 horas, realización de pedidos de limpieza (del 2 al 20) y consulta del desglose de tus permisos retribuidos.',
     filename: 'Manual_Usuario_Operario.pdf',
     pagesCount: '4 Páginas',
-    highlights: ['Control Horario 40h', 'Pausas con Justificante', 'Pedidos Mensuales (2 al 20)', 'Vacaciones en 4 Estados', 'Foto Permanente'],
+    highlights: ['Control Horario 40h', 'Pausas con Justificante', 'Pedidos Mensuales (2 al 20)', 'Permisos Retribuidos en 4 Estados', 'Foto Permanente'],
     screens: [
       {
         id: 'fichaje',
@@ -106,7 +106,7 @@ const ROLE_MANUALS: Record<RoleType, RoleManualConfig> = {
       },
       {
         id: 'vacaciones',
-        label: '4. Saldo Vacaciones',
+        label: '4. Saldo Permisos',
         icon: 'sun',
         screenTitle: 'Consulta de Días en 4 Estados',
         screenUrl: 'https://stocklimp.adarvelimpiezas.net/fichaje#vacaciones',
@@ -150,10 +150,10 @@ const ROLE_MANUALS: Record<RoleType, RoleManualConfig> = {
     roleBadge: 'ROL ADMINISTRADOR',
     title: 'Manual de Usuario — Rol Administrador',
     subtitle:
-      'Guía oficial para administradores: alta directa de operarios (activación inmediata sin validación de super admin), validación y aprobación de vacaciones de los empleados, control y cambio de estado de pedidos, mantenimiento de centros y analítica de consumo.',
+      'Guía oficial para administradores: alta directa de operarios (activación inmediata sin validación de super admin), validación y aprobación de permisos retribuidos de los empleados, control y cambio de estado de pedidos, mantenimiento de centros y analítica de consumo.',
     filename: 'Manual_Usuario_Admin.pdf',
     pagesCount: '4 Páginas',
-    highlights: ['Alta Directa sin Super Admin', 'Aprobación de Vacaciones', 'Supervisión de Pedidos', 'Centros y Fichas', 'Analítica de Consumo'],
+    highlights: ['Alta Directa sin Super Admin', 'Aprobación de Permisos Retribuidos', 'Supervisión de Pedidos', 'Centros y Fichas', 'Analítica de Consumo'],
     screens: [
       {
         id: 'alta_directa',
@@ -176,7 +176,7 @@ const ROLE_MANUALS: Record<RoleType, RoleManualConfig> = {
       },
       {
         id: 'vacaciones_admin',
-        label: '2. Aprobación Vacaciones',
+        label: '2. Aprobación Permisos',
         icon: 'check-circle',
         screenTitle: 'Validación de Solicitudes de Personal',
         screenUrl: 'https://stocklimp.adarvelimpiezas.net/vacaciones',
