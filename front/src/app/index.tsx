@@ -74,12 +74,18 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   // Active user session (initialized synchronously from shared store so APK & Web never lose session across routes)
   const [user, setUser] = useState<any | null>(() => getSessionUser());
   
+  const getDefaultTabForRole = (rol?: string): TabType => {
+    if (rol === 'super_admin' || rol === 'admin') return 'centros';
+    if (rol === 'encargados') return 'vacaciones';
+    return 'pedidos';
+  };
+
   // Active dashboard tab
   const [activeTab, setActiveTab] = useState<TabType>(() => {
     if (initialTab) return initialTab;
     const existingUser = getSessionUser();
     if (existingUser) {
-      return existingUser.rol === 'super_admin' || existingUser.rol === 'admin' ? 'centros' : 'pedidos';
+      return getDefaultTabForRole(existingUser.rol);
     }
     return 'centros';
   });
@@ -87,14 +93,10 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   // Mobile sidebar menu drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Redirect to '/centros' or '/pedidos' on Web when logged in on root path '/'
+  // Redirect to default route on Web when logged in on root path '/'
   useEffect(() => {
     if (Platform.OS === 'web' && user && !initialTab) {
-      if (user.rol === 'super_admin' || user.rol === 'admin') {
-        router.replace('/centros');
-      } else {
-        router.replace('/pedidos');
-      }
+      router.replace(`/${getDefaultTabForRole(user.rol)}` as any);
     }
   }, [user, initialTab]);
 
@@ -104,7 +106,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
     if (existingUser) {
       setUser(existingUser);
       if (!initialTab) {
-        setActiveTab(existingUser.rol === 'super_admin' || existingUser.rol === 'admin' ? 'centros' : 'pedidos');
+        setActiveTab(getDefaultTabForRole(existingUser.rol));
       }
       const savedToken = getAuthToken() || existingUser.token;
       if (savedToken) {
@@ -189,7 +191,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
       return mergedUser;
     });
     if (!initialTab) {
-      setActiveTab(userData.rol === 'super_admin' || userData.rol === 'admin' ? 'centros' : 'pedidos');
+      setActiveTab(getDefaultTabForRole(userData.rol));
     }
   };
 
@@ -563,21 +565,23 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             </TouchableOpacity>
           )}
 
-          <TouchableOpacity
-            style={[styles.menuItem, compactItemStyle, activeTab === 'pedidos' && styles.menuItemActive]}
-            onPress={() => {
-              changeTab('pedidos');
-              setMobileMenuOpen(false);
-            }}
-          >
-            {activeTab === 'pedidos' && <View style={styles.activeBar} />}
-            <Feather name="file-text" size={menuIconSize} color={activeTab === 'pedidos' ? '#F97316' : '#94A3B8'} />
-            <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'pedidos' && styles.menuItemTextActive]}>
-              Pedidos
-            </Text>
-          </TouchableOpacity>
+          {user.rol !== 'encargados' && (
+            <TouchableOpacity
+              style={[styles.menuItem, compactItemStyle, activeTab === 'pedidos' && styles.menuItemActive]}
+              onPress={() => {
+                changeTab('pedidos');
+                setMobileMenuOpen(false);
+              }}
+            >
+              {activeTab === 'pedidos' && <View style={styles.activeBar} />}
+              <Feather name="file-text" size={menuIconSize} color={activeTab === 'pedidos' ? '#F97316' : '#94A3B8'} />
+              <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'pedidos' && styles.menuItemTextActive]}>
+                Pedidos
+              </Text>
+            </TouchableOpacity>
+          )}
 
-          {(user.rol === 'super_admin' || user.rol === 'admin' || user.rol === 'encargados') && (
+          {(user.rol === 'super_admin' || user.rol === 'admin') && (
             <TouchableOpacity
               style={[styles.menuItem, compactItemStyle, activeTab === 'centros' && styles.menuItemActive]}
               onPress={() => {
@@ -593,19 +597,21 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             </TouchableOpacity>
           )}
 
-          <TouchableOpacity
-            style={[styles.menuItem, compactItemStyle, activeTab === 'fichaje' && styles.menuItemActive]}
-            onPress={() => {
-              changeTab('fichaje');
-              setMobileMenuOpen(false);
-            }}
-          >
-            {activeTab === 'fichaje' && <View style={styles.activeBar} />}
-            <Feather name="clock" size={menuIconSize} color={activeTab === 'fichaje' ? '#F97316' : '#94A3B8'} />
-            <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'fichaje' && styles.menuItemTextActive]}>
-              Control Horario
-            </Text>
-          </TouchableOpacity>
+          {user.rol !== 'encargados' && (
+            <TouchableOpacity
+              style={[styles.menuItem, compactItemStyle, activeTab === 'fichaje' && styles.menuItemActive]}
+              onPress={() => {
+                changeTab('fichaje');
+                setMobileMenuOpen(false);
+              }}
+            >
+              {activeTab === 'fichaje' && <View style={styles.activeBar} />}
+              <Feather name="clock" size={menuIconSize} color={activeTab === 'fichaje' ? '#F97316' : '#94A3B8'} />
+              <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'fichaje' && styles.menuItemTextActive]}>
+                Control Horario
+              </Text>
+            </TouchableOpacity>
+          )}
 
           {(user.rol === 'super_admin' || user.rol === 'admin') && (
             <TouchableOpacity
