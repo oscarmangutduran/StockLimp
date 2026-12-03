@@ -220,4 +220,140 @@ class TimeTrackingController extends Controller
             'semanas' => $semanas,
         ]);
     }
+
+    /**
+     * Exportar el historial de trabajo de un usuario en formato CSV (compatible con Excel).
+     */
+    public function exportarPorUsuario(Request $request, $id_user)
+    {
+        if (!$id_user) {
+            return response()->json(['success' => false, 'message' => 'Falta id_user'], 400);
+        }
+
+        $user = \App\Models\User::find($id_user);
+        $nombreCompleto = $user
+            ? trim(($user->nombre ?? '') . ' ' . ($user->apellido ?? ''))
+            : 'Usuario_' . $id_user;
+        $email = $user->email ?? '';
+
+        $query = Fichaje::where('id_user', $id_user)
+            ->whereNotNull('hora_entrada')
+            ->orderBy('hora_entrada', 'desc');
+
+        $fechaDesde = $request->input('fecha_desde');
+        $fechaHasta = $request->input('fecha_hasta');
+
+        if (!empty($fechaDesde)) {
+            $query->whereDate('hora_entrada', '>=', $fechaDesde);
+        }
+        if (!empty($fechaHasta)) {
+            $query->whereDate('hora_entrada', '<=', $fechaHasta);
+        }
+
+        $fichajes = $query->get();
+
+        $jornadaHoras = (float) $request->input('jornada_horas', 40);
+        $jornadaSegundos = max(0, $jornadaHoras * 3600);
+
+        $formatDuration = function (int $seconds): string {
+            $h = intdiv($seconds, 3600);
+            $m = intdiv($seconds % 3600, 60);
+            return sprintf('%dh %02dm', $h, $m);
+        };
+
+        $porSemana = [];
+        foreach ($fichajes as $f) {
+            $entrada = Carbon::parse($f->hora_entrada);
+            $inicioSemana = $entrada->copy()->startOfWeek(Carbon::MONDAY);
+            $finSemana = $entrada->copy()->endOfWeek(Carbon::SUNDAY);
+            $semanaKey = $inicioSemana->format('Y-m-d');
+            $fechaDia = $entrada->format('Y-m-d');
+
+            if (!isset($porSemana[$semanaKey])) {
+                $porSemana[$semanaKey] = [
+                    'fecha_inicio' => $inicioSemana->format('d/m/Y'),
+                    'fecha_fin' => $finSemana->format('d/m/Y'),
+                    'segundos_trabajados' => 0,
+                    'num_fichajes' => 0,
+                    '_dias' => [],
+                ];
+            }
+
+            $porSemana[$semanaKey]['num_fichajes']++;
+            $porSemana[$semanaKey]['_dias'][$fechaDia] = true;
+
+            if ($f->hora_salida) {
+                $salida = Carbon::parse($f->hora_salida);
+                $porSemana[$semanaKey]['segundos_trabajados'] += max(0, $entrada->diffInSeconds($salida));
+            } elseif (in_array($f->estado, ['trabajando', 'en_pausa'], true)) {
+                $porSemana[$semanaKey]['segundos_trabajados'] += max(0, $entrada->diffInSeconds(Carbon::now()));
+            }
+        }
+
+        $slug = preg_replace('/[^a-zA-Z0-9_-]+/', '_', $nombreCompleto);
+        $filename = 'historial_trabajo_' . trim($slug, '_') . '.csv';
+
+        $callback = function () use ($nombreCompleto, $email, $fechaDesde, $fechaHasta, $jornadaHoras, $jornadaSegundos, $porSemana, $fichajes, $formatDuration) {
+            $out = fopen('php://output', 'w');
+            // BOM UTF-8 para que Excel muestre tildes y ñ correctamente
+            fwrite($out, "\xEF\xBB\xBF");
+
+            fputcsv($out, ['HISTORIAL DE TRABAJO'], ';');
+            fputcsv($out, ['Trabajador', $nombreCompleto], ';');
+            fputcsv($out, ['Email', $email], ';');
+            fputcsv($out, ['Desde', $fechaDesde ?: 'Inicio'], ';');
+            fputcsv($out, ['Hasta', $fechaHasta ?: 'Actualidad'], ';');
+            fputcsv($out, ['Jornada semanal estipulada (h)', $jornadaHoras], ';');
+            fputcsv($out, [], ';');
+
+            fputcsv($out, ['RESUMEN SEMANAL'], ';');
+            fputcsv($out, ['Semana', 'Días trabajados', 'Fichajes', 'Horas trabajadas', 'Estado jornada'], ';');
+
+            if (empty($porSemana)) {
+                fputcsv($out, ['Sin registros en el período seleccionado'], ';');
+            } else {
+                foreach ($porSemana as $item) {
+                    $segs = (int) $item['segundos_trabajados'];
+                    fputcsv($out, [
+                        $item['fecha_inicio'] . ' - ' . $item['fecha_fin'],
+                        count($item['_dias']),
+                        $item['num_fichajes'],
+                        $formatDuration($segs),
+                        $segs >= $jornadaSegundos ? 'CUMPLIDA' : 'NO CUMPLIDA',
+                    ], ';');
+                }
+            }
+
+            fputcsv($out, [], ';');
+            fputcsv($out, ['HISTORIAL DETALLADO DE FICHAJES'], ';');
+            fputcsv($out, ['Fecha', 'Hora entrada', 'Hora salida', 'Tiempo trabajado', 'Estado'], ';');
+
+            foreach ($fichajes as $f) {
+                $entrada = Carbon::parse($f->hora_entrada);
+                $salidaStr = $f->hora_salida ? Carbon::parse($f->hora_salida)->format('H:i:s') : 'En curso';
+                if ($f->hora_salida) {
+                    $segs = max(0, $entrada->diffInSeconds(Carbon::parse($f->hora_salida)));
+                } elseif (in_array($f->estado, ['trabajando', 'en_pausa'], true)) {
+                    $segs = max(0, $entrada->diffInSeconds(Carbon::now()));
+                } else {
+                    $segs = 0;
+                }
+
+                fputcsv($out, [
+                    $entrada->format('d/m/Y'),
+                    $entrada->format('H:i:s'),
+                    $salidaStr,
+                    $formatDuration((int) $segs),
+                    strtoupper((string) ($f->estado ?? 'FINALIZADO')),
+                ], ';');
+            }
+
+            fclose($out);
+        };
+
+        return response()->streamDownload($callback, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'no-store, no-cache',
+        ]);
+    }
 }

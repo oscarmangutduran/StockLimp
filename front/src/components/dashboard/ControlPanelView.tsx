@@ -11,6 +11,7 @@ import {
   Modal,
   Alert,
   Animated,
+  Linking,
   useWindowDimensions,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -1249,7 +1250,34 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
               );
             })()}
 
-            <View style={[styles.modalFooter, { paddingVertical: 16, paddingHorizontal: 20 }]}>
+            <View style={[styles.modalFooter, { paddingVertical: 16, paddingHorizontal: 20, justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }]}>
+              <TouchableOpacity
+                style={[styles.modalBtn, { backgroundColor: '#0D9488', flexDirection: 'row', alignItems: 'center', gap: 8 }]}
+                onPress={() => {
+                  if (!hoursUser) return;
+                  const params = new URLSearchParams();
+                  if (filterDateFrom) params.append('fecha_desde', filterDateFrom);
+                  if (filterDateTo) params.append('fecha_hasta', filterDateTo);
+                  const targetHoursNum = Math.max(0, parseFloat(stipulatedHours.replace(',', '.')) || 40);
+                  params.append('jornada_horas', String(targetHoursNum));
+                  const qs = params.toString();
+                  const downloadUrl = `${baseUrl}/fichajes/usuario/${hoursUser.id_user}/exportar${qs ? `?${qs}` : ''}`;
+                  if (Platform.OS === 'web') {
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = `historial_trabajo_${hoursUser.id_user}.csv`;
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                  } else {
+                    Linking.openURL(downloadUrl);
+                  }
+                }}
+              >
+                <Feather name="download" size={16} color="#FFFFFF" />
+                <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 14 }}>Descargar historial</Text>
+              </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.modalBtn, styles.cancelModalBtn]}
                 onPress={() => setHoursModalVisible(false)}
