@@ -16,6 +16,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import Svg, { Circle } from 'react-native-svg';
 import ModalAlert from '@/components/common/ModalAlert';
+import AnnualBajasCalendar from './AnnualBajasCalendar';
 
 LocaleConfig.locales['es'] = {
   monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
@@ -884,6 +885,30 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
             })}
           </View>
         )}
+      </View>
+
+      {/* Annual Sick-Leave Calendar (Read-only for worker) */}
+      <View style={[styles.card, { marginTop: 18 }]}>
+        <View style={styles.cardHeaderRow}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={[styles.cardIconBox, { backgroundColor: '#FEE2E2' }]}>
+              <Feather name="calendar" size={16} color="#DC2626" />
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Mi Calendario Anual de Bajas</Text>
+              <Text style={styles.cardSub}>
+                Consulta los días que has estado de baja médica durante el año (resaltados en rojo)
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View style={{ marginHorizontal: -20 }}>
+          <AnnualBajasCalendar
+            baseUrl={baseUrl}
+            userId={userId}
+            canManage={false}
+          />
+        </View>
       </View>
 
       {/* Modal Pausar / Finalizar Turno */}
