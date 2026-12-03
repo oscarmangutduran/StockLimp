@@ -11,32 +11,31 @@ class StandardProductsSeeder extends Seeder
     public static function getStandardProducts(): array
     {
         return [
-            ['nombre' => 'LEJIA', 'sku' => 'STD-LEJIA', 'es_toxico' => 1, 'precio_unidad' => 1.95, 'stock_actual' => 150.00, 'imagen' => 'uploads/productos/lejia.webp'],
+            ['nombre' => 'AMBIENTADOR CLASSIC', 'sku' => 'STD-AMBIENTADOR', 'es_toxico' => 0, 'precio_unidad' => 4.20, 'stock_actual' => 140.00, 'imagen' => 'uploads/productos/ambientador classic.webp'],
+            ['nombre' => 'AMBIENTADOR ROPA LIMPIA', 'sku' => 'STD-LEJIA-DET', 'es_toxico' => 0, 'precio_unidad' => 4.20, 'stock_actual' => 120.00, 'imagen' => 'uploads/productos/ambientador ropa limpia.webp'],
             ['nombre' => 'AMONIACO', 'sku' => 'STD-AMONIACO', 'es_toxico' => 1, 'precio_unidad' => 2.10, 'stock_actual' => 100.00, 'imagen' => 'uploads/productos/amoniaco.webp'],
-            ['nombre' => 'FREGASUELOS', 'sku' => 'STD-FREGASUELOS', 'es_toxico' => 0, 'precio_unidad' => 3.50, 'stock_actual' => 180.00, 'imagen' => 'uploads/productos/fregasuelo.webp'],
-            ['nombre' => 'LEJIA DETERGENTE', 'sku' => 'STD-LEJIA-DET', 'es_toxico' => 1, 'precio_unidad' => 2.45, 'stock_actual' => 120.00, 'imagen' => 'uploads/productos/Lejia color.webp'],
-            ['nombre' => 'AMBIENTADOR', 'sku' => 'STD-AMBIENTADOR', 'es_toxico' => 0, 'precio_unidad' => 4.20, 'stock_actual' => 140.00, 'imagen' => 'uploads/productos/ambientador.webp'],
-            ['nombre' => 'BAYETAS', 'sku' => 'STD-BAYETAS', 'es_toxico' => 0, 'precio_unidad' => 1.80, 'stock_actual' => 250.00, 'imagen' => 'uploads/productos/bayetas multihogar.webp'],
-            ['nombre' => 'FREGONA', 'sku' => 'STD-FREGONAS', 'es_toxico' => 0, 'precio_unidad' => 2.90, 'stock_actual' => 200.00, 'imagen' => 'uploads/productos/fregona.webp'],
-            ['nombre' => 'FMICROFIS', 'sku' => 'STD-FMICROFIBRA', 'es_toxico' => 0, 'precio_unidad' => 3.80, 'stock_actual' => 160.00, 'imagen' => 'uploads/productos/mopa.webp'],
-            ['nombre' => 'SACOS', 'sku' => 'STD-SACOS', 'es_toxico' => 0, 'precio_unidad' => 4.50, 'stock_actual' => 300.00, 'imagen' => 'uploads/productos/sacos.webp'],
-            ['nombre' => 'BOLSAS', 'sku' => 'STD-BOLSAS', 'es_toxico' => 0, 'precio_unidad' => 2.20, 'stock_actual' => 350.00, 'imagen' => 'uploads/productos/bolsas.webp'],
-            ['nombre' => 'CEPILLOS', 'sku' => 'STD-CEPILLOS', 'es_toxico' => 0, 'precio_unidad' => 4.90, 'stock_actual' => 90.00, 'imagen' => 'uploads/productos/cepillo.webp'],
-            ['nombre' => 'PALOS', 'sku' => 'STD-PALOS', 'es_toxico' => 0, 'precio_unidad' => 2.75, 'stock_actual' => 110.00, 'imagen' => 'uploads/productos/palo.webp'],
-            ['nombre' => 'RECOGEDOR', 'sku' => 'STD-RECOGEDOR', 'es_toxico' => 0, 'precio_unidad' => 5.20, 'stock_actual' => 85.00, 'imagen' => 'uploads/productos/recogedor.webp'],
-            ['nombre' => 'FLOTA', 'sku' => 'STD-FLOTA', 'es_toxico' => 0, 'precio_unidad' => 3.95, 'stock_actual' => 95.00, 'imagen' => 'uploads/productos/lavavajillas.webp'],
             ['nombre' => 'ARRIXACA', 'sku' => 'STD-ARRIXACA', 'es_toxico' => 0, 'precio_unidad' => 4.95, 'stock_actual' => 115.00, 'imagen' => 'uploads/productos/arrixaca.webp'],
-            ['nombre' => 'PAPEL WC', 'sku' => 'STD-PAPELWC', 'es_toxico' => 0, 'precio_unidad' => 6.50, 'stock_actual' => 220.00, 'imagen' => 'uploads/productos/papel mercha.webp'],
-            ['nombre' => 'CRISTASOL', 'sku' => 'STD-CRISTASOL', 'es_toxico' => 0, 'precio_unidad' => 3.20, 'stock_actual' => 130.00, 'imagen' => 'uploads/productos/limpiacristales.webp'],
-            ['nombre' => 'CENTELLA', 'sku' => 'STD-CENTELLA', 'es_toxico' => 0, 'precio_unidad' => 4.40, 'stock_actual' => 80.00, 'imagen' => 'uploads/productos/limpia muebles.webp'],
-            ['nombre' => 'SUPERBRILLO', 'sku' => 'STD-SUPERBRILLO', 'es_toxico' => 0, 'precio_unidad' => 5.80, 'stock_actual' => 75.00, 'imagen' => 'uploads/productos/super brillo.webp'],
-            ['nombre' => 'LIQUIDO MADERA', 'sku' => 'STD-LQ-MADERA', 'es_toxico' => 0, 'precio_unidad' => 4.70, 'stock_actual' => 70.00, 'imagen' => 'uploads/productos/limpiador madera.webp'],
-            ['nombre' => 'GAMUZA', 'sku' => 'STD-GAMUZA', 'es_toxico' => 0, 'precio_unidad' => 1.90, 'stock_actual' => 190.00, 'imagen' => 'uploads/productos/bayetas.webp'],
-            ['nombre' => 'PLUMERO', 'sku' => 'STD-PLUMERO', 'es_toxico' => 0, 'precio_unidad' => 3.60, 'stock_actual' => 65.00, 'imagen' => 'uploads/productos/plumero.webp'],
-            ['nombre' => 'SUPER FLAX', 'sku' => 'STD-SUPER-FLAX', 'es_toxico' => 0, 'precio_unidad' => 5.10, 'stock_actual' => 80.00, 'imagen' => 'uploads/productos/spraymopa.webp'],
+            ['nombre' => 'BAYETAS MICROFIBRAS', 'sku' => 'STD-BAYETAS', 'es_toxico' => 0, 'precio_unidad' => 1.80, 'stock_actual' => 250.00, 'imagen' => 'uploads/productos/bayetas microfibras.webp'],
+            ['nombre' => 'BAYETAS POLVO', 'sku' => 'STD-GAMUZA', 'es_toxico' => 0, 'precio_unidad' => 1.90, 'stock_actual' => 190.00, 'imagen' => 'uploads/productos/bayetas polvo.webp'],
+            ['nombre' => 'BOLSAS', 'sku' => 'STD-BOLSAS', 'es_toxico' => 0, 'precio_unidad' => 2.20, 'stock_actual' => 350.00, 'imagen' => 'uploads/productos/bolsas.webp'],
+            ['nombre' => 'CEPILLO', 'sku' => 'STD-CEPILLOS', 'es_toxico' => 0, 'precio_unidad' => 4.90, 'stock_actual' => 90.00, 'imagen' => 'uploads/productos/cepillo.webp'],
             ['nombre' => 'CUBO', 'sku' => 'STD-CUBO', 'es_toxico' => 0, 'precio_unidad' => 6.20, 'stock_actual' => 70.00, 'imagen' => 'uploads/productos/cubo.webp'],
             ['nombre' => 'ESTROPAJO', 'sku' => 'STD-ESTROPAJO', 'es_toxico' => 0, 'precio_unidad' => 1.25, 'stock_actual' => 280.00, 'imagen' => 'uploads/productos/estropajo.webp'],
-            ['nombre' => 'SPRAY MOPA', 'sku' => 'STD-SPRAY-MOPA', 'es_toxico' => 0, 'precio_unidad' => 4.85, 'stock_actual' => 85.00, 'imagen' => 'uploads/productos/spray_mopa.webp'],
+            ['nombre' => 'FREGASUELO', 'sku' => 'STD-FREGASUELOS', 'es_toxico' => 0, 'precio_unidad' => 3.50, 'stock_actual' => 180.00, 'imagen' => 'uploads/productos/fregasuelo.webp'],
+            ['nombre' => 'FREGONA ALGODON', 'sku' => 'STD-FREGONAS', 'es_toxico' => 0, 'precio_unidad' => 2.90, 'stock_actual' => 200.00, 'imagen' => 'uploads/productos/fregona algodon.webp'],
+            ['nombre' => 'FREGONA AZUL', 'sku' => 'STD-FMICROFIBRA', 'es_toxico' => 0, 'precio_unidad' => 3.80, 'stock_actual' => 160.00, 'imagen' => 'uploads/productos/fregona azul.webp'],
+            ['nombre' => 'LAVAVAJILLAS', 'sku' => 'STD-FLOTA', 'es_toxico' => 0, 'precio_unidad' => 3.95, 'stock_actual' => 95.00, 'imagen' => 'uploads/productos/lavavajillas.webp'],
+            ['nombre' => 'LEJIA', 'sku' => 'STD-LEJIA', 'es_toxico' => 1, 'precio_unidad' => 1.95, 'stock_actual' => 150.00, 'imagen' => 'uploads/productos/lejia.webp'],
+            ['nombre' => 'LIMPIA MUEBLES', 'sku' => 'STD-CENTELLA', 'es_toxico' => 0, 'precio_unidad' => 4.40, 'stock_actual' => 80.00, 'imagen' => 'uploads/productos/limpia muebles.webp'],
+            ['nombre' => 'LIMPIACRISTALES', 'sku' => 'STD-CRISTASOL', 'es_toxico' => 0, 'precio_unidad' => 3.20, 'stock_actual' => 130.00, 'imagen' => 'uploads/productos/limpiacristales.webp'],
+            ['nombre' => 'LIMPIADOR MADERA', 'sku' => 'STD-LQ-MADERA', 'es_toxico' => 0, 'precio_unidad' => 4.70, 'stock_actual' => 70.00, 'imagen' => 'uploads/productos/limpiador madera.webp'],
+            ['nombre' => 'PALO', 'sku' => 'STD-PALOS', 'es_toxico' => 0, 'precio_unidad' => 2.75, 'stock_actual' => 110.00, 'imagen' => 'uploads/productos/palo.webp'],
+            ['nombre' => 'PAPEL MERCHA', 'sku' => 'STD-PAPELWC', 'es_toxico' => 0, 'precio_unidad' => 6.50, 'stock_actual' => 220.00, 'imagen' => 'uploads/productos/papel mercha.webp'],
+            ['nombre' => 'QUITATELARAÑAS', 'sku' => 'STD-PLUMERO', 'es_toxico' => 0, 'precio_unidad' => 3.60, 'stock_actual' => 65.00, 'imagen' => 'uploads/productos/quitatelarañas.webp'],
+            ['nombre' => 'RECOGEDOR', 'sku' => 'STD-RECOGEDOR', 'es_toxico' => 0, 'precio_unidad' => 5.20, 'stock_actual' => 85.00, 'imagen' => 'uploads/productos/recogedor.webp'],
+            ['nombre' => 'SACOS', 'sku' => 'STD-SACOS', 'es_toxico' => 0, 'precio_unidad' => 4.50, 'stock_actual' => 300.00, 'imagen' => 'uploads/productos/sacos.webp'],
+            ['nombre' => 'SPRAYMOPA', 'sku' => 'STD-SPRAY-MOPA', 'es_toxico' => 0, 'precio_unidad' => 4.85, 'stock_actual' => 85.00, 'imagen' => 'uploads/productos/spraymopa.webp'],
+            ['nombre' => 'SUPER BRILLO', 'sku' => 'STD-SUPERBRILLO', 'es_toxico' => 0, 'precio_unidad' => 5.80, 'stock_actual' => 75.00, 'imagen' => 'uploads/productos/super brillo.webp'],
         ];
     }
 
@@ -175,17 +174,17 @@ class StandardProductsSeeder extends Seeder
 
             $readyCount = DB::table('productos')
                 ->where('es_estandar_pedido', 1)
-                ->whereIn('nombre', ['FREGONA', 'FMICROFIS', 'LIQUIDO MADERA'])
+                ->whereIn('nombre', ['AMBIENTADOR CLASSIC', 'BAYETAS MICROFIBRAS', 'QUITATELARAÑAS'])
                 ->count();
 
             $hasLatestImgs = DB::table('productos')
-                ->where('sku', 'STD-FREGASUELOS')
-                ->where('imagen', 'uploads/productos/fregasuelo.webp')
+                ->where('sku', 'STD-FREGONAS')
+                ->where('imagen', 'uploads/productos/fregona algodon.webp')
                 ->exists();
 
             $totalStd = DB::table('productos')->where('es_estandar_pedido', 1)->count();
 
-            if ($readyCount === 3 && $totalStd === 26 && $hasLatestImgs) {
+            if ($readyCount === 3 && $totalStd === 25 && $hasLatestImgs) {
                 return;
             }
 
