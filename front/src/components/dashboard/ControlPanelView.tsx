@@ -52,6 +52,16 @@ interface UserWeekHours {
   cumple_jornada: boolean;
 }
 
+interface UserFichajeItem {
+  id: number;
+  id_user: number;
+  hora_entrada: string;
+  hora_salida: string | null;
+  estado: 'trabajando' | 'en_pausa' | 'finalizado';
+  comentarios?: string;
+  segundos: number;
+}
+
 interface ControlPanelViewProps {
   baseUrl: string;
   currentUser: { id_user: number; rol?: string; email?: string };
@@ -111,14 +121,29 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
   const [isCreatingUser, setIsCreatingUser] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
-  // Modal user hours by week (Super Admin)
+  // Modal user hours by week & admin fichajes management
   const [hoursModalVisible, setHoursModalVisible] = useState(false);
   const [hoursUser, setHoursUser] = useState<User | null>(null);
   const [hoursLoading, setHoursLoading] = useState(false);
   const [userHours, setUserHours] = useState<UserWeekHours[]>([]);
+  const [userFichajes, setUserFichajes] = useState<UserFichajeItem[]>([]);
+  const [hoursModalTab, setHoursModalTab] = useState<'resumen' | 'fichajes'>('resumen');
   const [filterDateFrom, setFilterDateFrom] = useState('');
   const [filterDateTo, setFilterDateTo] = useState('');
   const [stipulatedHours, setStipulatedHours] = useState('40');
+
+  // Inline create/edit fichaje form (Admin / Super Admin)
+  const [fichajeFormOpen, setFichajeFormOpen] = useState(false);
+  const [editingFichajeId, setEditingFichajeId] = useState<number | null>(null);
+  const [fichajeFecha, setFichajeFecha] = useState('');
+  const [fichajeHoraEntrada, setFichajeHoraEntrada] = useState('08:00');
+  const [fichajeHoraSalida, setFichajeHoraSalida] = useState('16:00');
+  const [fichajeEstado, setFichajeEstado] = useState<'trabajando' | 'en_pausa' | 'finalizado'>('finalizado');
+  const [fichajeComentarios, setFichajeComentarios] = useState('');
+  const [fichajeSaving, setFichajeSaving] = useState(false);
+
+  const canManageTimeTracking =
+    currentUser?.rol === 'admin' || currentUser?.rol === 'super_admin';
 
   // Form states
   const [formNombre, setFormNombre] = useState('');
@@ -451,13 +476,16 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
       const data = await response.json();
       if (response.ok && data.success) {
         setUserHours(Array.isArray(data.semanas) ? data.semanas : []);
+        setUserFichajes(Array.isArray(data.fichajes) ? data.fichajes : []);
       } else {
         setUserHours([]);
+        setUserFichajes([]);
         showAlert(data.message || 'No se pudieron cargar las horas del usuario.');
       }
     } catch (error) {
       console.error('Error al cargar horas del usuario:', error);
       setUserHours([]);
+      setUserFichajes([]);
       showAlert('Error de conexión al consultar las horas.');
     } finally {
       setHoursLoading(false);
@@ -468,8 +496,114 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
     setHoursUser(user);
     setFilterDateFrom('');
     setFilterDateTo('');
+    setHoursModalTab('resumen');
+    setFichajeFormOpen(false);
+    setEditingFichajeId(null);
     setHoursModalVisible(true);
     fetchUserHours(user.id_user, '', '');
+  };
+
+  const handleOpenNewFichaje = () => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    setEditingFichajeId(null);
+    setFichajeFecha(`${yyyy}-${mm}-${dd}`);
+    setFichajeHoraEntrada('08:00');
+    setFichajeHoraSalida('16:00');
+    setFichajeEstado('finalizado');
+    setFichajeComentarios('');
+    setFichajeFormOpen(true);
+  };
+
+  const handleOpenEditFichaje = (f: UserFichajeItem) => {
+    const [datePart, timeInPart] = (f.hora_entrada || '').split(' ');
+    const timeOutPart = f.hora_salida ? f.hora_salida.split(' ')[1] : '';
+    setEditingFichajeId(f.id);
+    setFichajeFecha(datePart || '');
+    setFichajeHoraEntrada((timeInPart || '08:00').substring(0, 5));
+    setFichajeHoraSalida(timeOutPart ? timeOutPart.substring(0, 5) : '');
+    setFichajeEstado(f.estado || 'finalizado');
+    setFichajeComentarios(f.comentarios || '');
+    setFichajeFormOpen(true);
+  };
+
+  const handleSaveFichaje = async () => {
+    if (!hoursUser || !currentUser?.id_user) return;
+    if (!fichajeFecha.trim() || !fichajeHoraEntrada.trim()) {
+      showAlert('Debes indicar la fecha y la hora de entrada.', 'Campos obligatorios');
+      return;
+    }
+
+    const horaEntradaFull = `${fichajeFecha.trim()} ${fichajeHoraEntrada.trim()}:00`;
+    const horaSalidaFull = fichajeHoraSalida.trim()
+      ? `${fichajeFecha.trim()} ${fichajeHoraSalida.trim()}:00`
+      : null;
+
+    setFichajeSaving(true);
+    try {
+      const isEdit = editingFichajeId !== null;
+      const url = isEdit
+        ? `${baseUrl}/fichajes/admin/${editingFichajeId}`
+        : `${baseUrl}/fichajes/admin/crear`;
+      const response = await fetch(url, {
+        method: isEdit ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          id_user_admin: currentUser.id_user,
+          id_user: hoursUser.id_user,
+          hora_entrada: horaEntradaFull,
+          hora_salida: horaSalidaFull,
+          estado: fichajeEstado,
+          comentarios: fichajeComentarios.trim() || null,
+        }),
+      });
+      const data = await response.json();
+      if (response.ok && data.success) {
+        setFichajeFormOpen(false);
+        setEditingFichajeId(null);
+        await fetchUserHours(hoursUser.id_user, filterDateFrom, filterDateTo);
+      } else {
+        showAlert(data.message || 'No se pudo guardar el fichaje.', 'Error');
+      }
+    } catch (error) {
+      console.error('Error guardando fichaje:', error);
+      showAlert('Error de conexión al guardar el fichaje.', 'Error');
+    } finally {
+      setFichajeSaving(false);
+    }
+  };
+
+  const handleDeleteFichaje = (f: UserFichajeItem) => {
+    if (!hoursUser || !currentUser?.id_user) return;
+    setAlertConfig({
+      visible: true,
+      title: 'Eliminar fichaje',
+      message: `¿Seguro que deseas eliminar el fichaje del ${f.hora_entrada}?`,
+      showCancel: true,
+      onConfirm: async () => {
+        setAlertConfig({ visible: false, message: '' });
+        try {
+          const response = await fetch(
+            `${baseUrl}/fichajes/admin/${f.id}?id_user_admin=${currentUser.id_user}`,
+            {
+              method: 'DELETE',
+              headers: { 'Accept': 'application/json' },
+            }
+          );
+          const data = await response.json();
+          if (response.ok && data.success) {
+            await fetchUserHours(hoursUser.id_user, filterDateFrom, filterDateTo);
+          } else {
+            showAlert(data.message || 'No se pudo eliminar el fichaje.', 'Error');
+          }
+        } catch (error) {
+          console.error('Error eliminando fichaje:', error);
+          showAlert('Error de conexión al eliminar el fichaje.', 'Error');
+        }
+      },
+    });
   };
 
   const handleExportCSV = () => {
@@ -1148,8 +1282,211 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
               )}
             </View>
 
-            {/* Summary */}
-            {(() => {
+            {/* Tabs: Resumen semanal / Gestionar fichajes (Admin & Super Admin) */}
+            {canManageTimeTracking && (
+              <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4 }}>
+                <TouchableOpacity
+                  style={{
+                    paddingVertical: 8,
+                    paddingHorizontal: 14,
+                    borderRadius: 8,
+                    backgroundColor: hoursModalTab === 'resumen' ? '#0F766E' : '#F1F5F9',
+                  }}
+                  onPress={() => {
+                    setHoursModalTab('resumen');
+                    setFichajeFormOpen(false);
+                  }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: hoursModalTab === 'resumen' ? '#FFFFFF' : '#475569' }}>
+                    Resumen semanal
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{
+                    paddingVertical: 8,
+                    paddingHorizontal: 14,
+                    borderRadius: 8,
+                    backgroundColor: hoursModalTab === 'fichajes' ? '#0F766E' : '#F1F5F9',
+                  }}
+                  onPress={() => setHoursModalTab('fichajes')}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: hoursModalTab === 'fichajes' ? '#FFFFFF' : '#475569' }}>
+                    Gestionar fichajes ({userFichajes.length})
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {/* Summary / Manage Fichajes */}
+            {hoursModalTab === 'fichajes' && canManageTimeTracking ? (
+              <View style={{ paddingHorizontal: 20, paddingTop: 10, flexShrink: 1 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+                  <Text style={{ fontSize: 13, color: '#475569', fontWeight: '600' }}>
+                    Añade, modifica o elimina fichajes de este trabajador
+                  </Text>
+                  <TouchableOpacity
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#2563EB', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 }}
+                    onPress={handleOpenNewFichaje}
+                  >
+                    <Feather name="plus" size={15} color="#FFFFFF" />
+                    <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>Nuevo fichaje</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {fichajeFormOpen && (
+                  <View style={{ backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 12, marginBottom: 12 }}>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: '#0F172A', marginBottom: 8 }}>
+                      {editingFichajeId ? `Editar fichaje #${editingFichajeId}` : 'Nuevo fichaje manual'}
+                    </Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                      <View style={{ minWidth: 130, flex: 1 }}>
+                        <Text style={styles.hoursFilterLabel}>Fecha (YYYY-MM-DD)</Text>
+                        {Platform.OS === 'web' ? (
+                          <input
+                            type="date"
+                            value={fichajeFecha}
+                            onChange={(e) => setFichajeFecha(e.target.value)}
+                            style={{ height: 36, border: '1px solid #CBD5E1', borderRadius: 8, padding: '0 8px', fontSize: 13, color: '#1E293B', backgroundColor: '#FFFFFF', width: '100%' }}
+                          />
+                        ) : (
+                          <TextInput style={styles.hoursDateInput} value={fichajeFecha} onChangeText={setFichajeFecha} placeholder="YYYY-MM-DD" />
+                        )}
+                      </View>
+                      <View style={{ minWidth: 105, flex: 1 }}>
+                        <Text style={styles.hoursFilterLabel}>Entrada (HH:MM)</Text>
+                        {Platform.OS === 'web' ? (
+                          <input
+                            type="time"
+                            value={fichajeHoraEntrada}
+                            onChange={(e) => setFichajeHoraEntrada(e.target.value)}
+                            style={{ height: 36, border: '1px solid #CBD5E1', borderRadius: 8, padding: '0 8px', fontSize: 13, color: '#1E293B', backgroundColor: '#FFFFFF', width: '100%' }}
+                          />
+                        ) : (
+                          <TextInput style={styles.hoursDateInput} value={fichajeHoraEntrada} onChangeText={setFichajeHoraEntrada} placeholder="08:00" />
+                        )}
+                      </View>
+                      <View style={{ minWidth: 105, flex: 1 }}>
+                        <Text style={styles.hoursFilterLabel}>Salida (HH:MM)</Text>
+                        {Platform.OS === 'web' ? (
+                          <input
+                            type="time"
+                            value={fichajeHoraSalida}
+                            onChange={(e) => setFichajeHoraSalida(e.target.value)}
+                            style={{ height: 36, border: '1px solid #CBD5E1', borderRadius: 8, padding: '0 8px', fontSize: 13, color: '#1E293B', backgroundColor: '#FFFFFF', width: '100%' }}
+                          />
+                        ) : (
+                          <TextInput style={styles.hoursDateInput} value={fichajeHoraSalida} onChangeText={setFichajeHoraSalida} placeholder="16:00" />
+                        )}
+                      </View>
+                      <View style={{ minWidth: 135, flex: 1 }}>
+                        <Text style={styles.hoursFilterLabel}>Estado</Text>
+                        <View style={[styles.selectWrapper, { marginBottom: 0, height: 36 }]}>
+                          <NativeSelect
+                            webStyle={styles.htmlSelect}
+                            value={fichajeEstado}
+                            onValueChange={(v) => setFichajeEstado(v as any)}
+                            options={[
+                              { label: 'FINALIZADO', value: 'finalizado' },
+                              { label: 'TRABAJANDO', value: 'trabajando' },
+                              { label: 'EN PAUSA', value: 'en_pausa' },
+                            ]}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                    <View style={{ marginTop: 8 }}>
+                      <Text style={styles.hoursFilterLabel}>Comentarios / motivo (opcional)</Text>
+                      <TextInput
+                        style={[styles.hoursDateInput, { width: '100%' }]}
+                        value={fichajeComentarios}
+                        onChangeText={setFichajeComentarios}
+                        placeholder="Ej. Corrección de horario por olvido de fichaje..."
+                      />
+                    </View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
+                      <TouchableOpacity
+                        style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: '#E2E8F0' }}
+                        onPress={() => {
+                          setFichajeFormOpen(false);
+                          setEditingFichajeId(null);
+                        }}
+                      >
+                        <Text style={{ fontSize: 13, fontWeight: '600', color: '#475569' }}>Cancelar</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8, backgroundColor: '#0D9488', opacity: fichajeSaving ? 0.6 : 1 }}
+                        onPress={handleSaveFichaje}
+                        disabled={fichajeSaving}
+                      >
+                        <Text style={{ fontSize: 13, fontWeight: '700', color: '#FFFFFF' }}>
+                          {fichajeSaving ? 'Guardando...' : 'Guardar'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+
+                <View style={{ flexShrink: 1, minHeight: 140, maxHeight: 300 }}>
+                  {hoursLoading ? (
+                    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32 }}>
+                      <ActivityIndicator size="large" color="#5C8E8D" />
+                    </View>
+                  ) : (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={true} contentContainerStyle={{ flexGrow: 1 }}>
+                      <View style={{ flex: 1, minWidth: 660 }}>
+                        <View style={styles.hoursTableHeader}>
+                          <Text style={[styles.thText, { width: 110 }]}>Fecha</Text>
+                          <Text style={[styles.thText, { width: 95 }]}>Entrada</Text>
+                          <Text style={[styles.thText, { width: 95 }]}>Salida</Text>
+                          <Text style={[styles.thText, { width: 145 }]}>Duración</Text>
+                          <Text style={[styles.thText, { width: 110 }]}>Estado</Text>
+                          <Text style={[styles.thText, { width: 105 }]}>Acciones</Text>
+                        </View>
+                        <ScrollView style={{ flex: 1 }}>
+                          {userFichajes.length === 0 ? (
+                            <View style={styles.emptyRow}>
+                              <Text style={styles.emptyText}>No hay fichajes registrados. Pulsa "Nuevo fichaje" para añadir uno.</Text>
+                            </View>
+                          ) : (
+                            userFichajes.map((f) => {
+                              const [dPart, tIn] = (f.hora_entrada || '').split(' ');
+                              const tOut = f.hora_salida ? f.hora_salida.split(' ')[1] : 'En curso';
+                              const dParts = (dPart || '').split('-');
+                              const formattedDate = dParts.length === 3 ? `${dParts[2]}/${dParts[1]}/${dParts[0]}` : dPart;
+                              return (
+                                <View key={f.id} style={[styles.hoursTableRow, { backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E2E8F0' }]}>
+                                  <Text style={[styles.tdText, { width: 110, fontWeight: '600' }]}>{formattedDate}</Text>
+                                  <Text style={[styles.tdText, { width: 95 }]}>{(tIn || '').substring(0, 5)}</Text>
+                                  <Text style={[styles.tdText, { width: 95 }]}>{tOut === 'En curso' ? 'En curso' : (tOut || '').substring(0, 5)}</Text>
+                                  <Text style={[styles.tdText, { width: 145 }]}>{formatSecondsToReadable(f.segundos)}</Text>
+                                  <Text style={[styles.tdText, { width: 110, fontWeight: '600', color: f.estado === 'finalizado' ? '#047857' : '#D97706' }]}>
+                                    {(f.estado || 'finalizado').toUpperCase()}
+                                  </Text>
+                                  <View style={{ width: 105, flexDirection: 'row', gap: 6 }}>
+                                    <TouchableOpacity
+                                      style={[styles.iconBtn, { backgroundColor: '#FEF3C7' }]}
+                                      onPress={() => handleOpenEditFichaje(f)}
+                                    >
+                                      <Feather name="edit-2" size={14} color="#D97706" />
+                                    </TouchableOpacity>
+                                    <TouchableOpacity
+                                      style={[styles.iconBtn, { backgroundColor: '#FEE2E2' }]}
+                                      onPress={() => handleDeleteFichaje(f)}
+                                    >
+                                      <Feather name="trash-2" size={14} color="#EF4444" />
+                                    </TouchableOpacity>
+                                  </View>
+                                </View>
+                              );
+                            })
+                          )}
+                        </ScrollView>
+                      </View>
+                    </ScrollView>
+                  )}
+                </View>
+              </View>
+            ) : (() => {
               const targetHoursNum = Math.max(0, parseFloat(stipulatedHours.replace(',', '.')) || 40);
               const targetSeconds = targetHoursNum * 3600;
               const metCount = userHours.filter((s) => s.segundos_trabajados >= targetSeconds).length;

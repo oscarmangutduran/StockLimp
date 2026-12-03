@@ -214,11 +214,122 @@ class TimeTrackingController extends Controller
             ];
         }
 
+        $detalleFichajes = [];
+        foreach ($fichajes as $f) {
+            $entrada = Carbon::parse($f->hora_entrada);
+            if ($f->hora_salida) {
+                $segs = max(0, $entrada->diffInSeconds(Carbon::parse($f->hora_salida)));
+            } elseif (in_array($f->estado, ['trabajando', 'en_pausa'], true)) {
+                $segs = max(0, $entrada->diffInSeconds(Carbon::now()));
+            } else {
+                $segs = 0;
+            }
+            $detalleFichajes[] = [
+                'id' => $f->id,
+                'id_user' => $f->id_user,
+                'hora_entrada' => $entrada->format('Y-m-d H:i:s'),
+                'hora_salida' => $f->hora_salida ? Carbon::parse($f->hora_salida)->format('Y-m-d H:i:s') : null,
+                'estado' => $f->estado ?? 'finalizado',
+                'comentarios' => $f->comentarios ?? '',
+                'segundos' => (int) $segs,
+            ];
+        }
+
         return response()->json([
             'success' => true,
             'jornada_estipulada_horas' => $jornadaHoras,
             'semanas' => $semanas,
+            'fichajes' => $detalleFichajes,
         ]);
+    }
+
+    /**
+     * Verificar que quien manipula fichajes tiene rol admin o super_admin.
+     */
+    private function isAdminUser($idUserAdmin): bool
+    {
+        if (!$idUserAdmin) return false;
+        $admin = \App\Models\User::find($idUserAdmin);
+        return $admin && in_array($admin->rol, ['admin', 'super_admin'], true);
+    }
+
+    /**
+     * Crear manualmente un fichaje de un trabajador (solo admin / super_admin).
+     */
+    public function adminCrear(Request $request)
+    {
+        if (!$this->isAdminUser($request->input('id_user_admin'))) {
+            return response()->json(['success' => false, 'message' => 'No tienes permisos para manipular el control horario.'], 403);
+        }
+
+        $validated = $request->validate([
+            'id_user' => 'required|exists:users,id_user',
+            'hora_entrada' => 'required|date',
+            'hora_salida' => 'nullable|date|after_or_equal:hora_entrada',
+            'estado' => 'nullable|in:trabajando,en_pausa,finalizado',
+            'comentarios' => 'nullable|string|max:1000',
+        ]);
+
+        $estado = $validated['estado'] ?? (!empty($validated['hora_salida']) ? 'finalizado' : 'trabajando');
+
+        $fichaje = Fichaje::create([
+            'id_user' => $validated['id_user'],
+            'hora_entrada' => Carbon::parse($validated['hora_entrada'])->format('Y-m-d H:i:s'),
+            'hora_salida' => !empty($validated['hora_salida']) ? Carbon::parse($validated['hora_salida'])->format('Y-m-d H:i:s') : null,
+            'estado' => $estado,
+            'comentarios' => $validated['comentarios'] ?? null,
+        ]);
+
+        return response()->json(['success' => true, 'message' => 'Fichaje creado correctamente.', 'fichaje' => $fichaje], 201);
+    }
+
+    /**
+     * Editar un fichaje existente de un trabajador (solo admin / super_admin).
+     */
+    public function adminActualizar(Request $request, $id)
+    {
+        if (!$this->isAdminUser($request->input('id_user_admin'))) {
+            return response()->json(['success' => false, 'message' => 'No tienes permisos para manipular el control horario.'], 403);
+        }
+
+        $fichaje = Fichaje::find($id);
+        if (!$fichaje) {
+            return response()->json(['success' => false, 'message' => 'Fichaje no encontrado.'], 404);
+        }
+
+        $validated = $request->validate([
+            'hora_entrada' => 'required|date',
+            'hora_salida' => 'nullable|date|after_or_equal:hora_entrada',
+            'estado' => 'required|in:trabajando,en_pausa,finalizado',
+            'comentarios' => 'nullable|string|max:1000',
+        ]);
+
+        $fichaje->hora_entrada = Carbon::parse($validated['hora_entrada'])->format('Y-m-d H:i:s');
+        $fichaje->hora_salida = !empty($validated['hora_salida']) ? Carbon::parse($validated['hora_salida'])->format('Y-m-d H:i:s') : null;
+        $fichaje->estado = $validated['estado'];
+        $fichaje->comentarios = $validated['comentarios'] ?? null;
+        $fichaje->save();
+
+        return response()->json(['success' => true, 'message' => 'Fichaje actualizado correctamente.', 'fichaje' => $fichaje]);
+    }
+
+    /**
+     * Eliminar un fichaje de un trabajador (solo admin / super_admin).
+     */
+    public function adminEliminar(Request $request, $id)
+    {
+        $idUserAdmin = $request->input('id_user_admin') ?? $request->query('id_user_admin');
+        if (!$this->isAdminUser($idUserAdmin)) {
+            return response()->json(['success' => false, 'message' => 'No tienes permisos para manipular el control horario.'], 403);
+        }
+
+        $fichaje = Fichaje::find($id);
+        if (!$fichaje) {
+            return response()->json(['success' => false, 'message' => 'Fichaje no encontrado.'], 404);
+        }
+
+        $fichaje->delete();
+        return response()->json(['success' => true, 'message' => 'Fichaje eliminado correctamente.']);
     }
 
     /**

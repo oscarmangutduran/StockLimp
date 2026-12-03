@@ -55,6 +55,9 @@ Route::post('/fichajes/pausar', [TimeTrackingController::class, 'pausar']);
 Route::post('/fichajes/finalizar', [TimeTrackingController::class, 'finalizar']);
 Route::get('/fichajes/usuario/{id_user}', [TimeTrackingController::class, 'porUsuario']);
 Route::get('/fichajes/usuario/{id_user}/exportar', [TimeTrackingController::class, 'exportarPorUsuario']);
+Route::post('/fichajes/admin/crear', [TimeTrackingController::class, 'adminCrear']);
+Route::put('/fichajes/admin/{id}', [TimeTrackingController::class, 'adminActualizar']);
+Route::delete('/fichajes/admin/{id}', [TimeTrackingController::class, 'adminEliminar']);
 
 // Endpoints de Vacaciones
 use App\Http\Controllers\VacacionController;
