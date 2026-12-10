@@ -324,16 +324,32 @@ class UserController extends Controller
 
     public function update(Request $request)
     {
+        $existingUser = User::find($request->id_user);
+        $emailUnchanged = $existingUser
+            && strtolower(trim((string) $existingUser->email)) === strtolower(trim((string) $request->email));
+
+        // Si el email no cambia, no se exige formato estricto (usuarios importados con emails antiguos)
+        $emailRules = $emailUnchanged
+            ? 'required|string|max:255'
+            : 'required|email|max:255|unique:users,email,' . $request->id_user . ',id_user';
+
         $request->validate([
             'id_user' => 'required|exists:users,id_user',
             'nombre' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $request->id_user . ',id_user',
+            'apellido' => 'nullable|string|max:255',
+            'email' => $emailRules,
             'rol' => 'required|in:super_admin,admin,encargados,usuario,repartidor',
             'password' => 'nullable|string|min:4',
             'id_centro' => 'nullable|exists:centros_trabajo,id_centro',
+            'id_centros' => 'nullable|array',
+        ], [
+            'email.email' => 'El correo electrónico no tiene un formato válido.',
+            'email.unique' => 'Ese correo electrónico ya está registrado por otro usuario.',
+            'nombre.required' => 'El nombre es obligatorio.',
+            'password.min' => 'La contraseña debe tener al menos 4 caracteres.',
         ]);
 
-        $user = User::find($request->id_user);
+        $user = $existingUser;
 
         // Si se cambia el rol de super_admin a otro, validar que no sea el único activo
         if ($user->rol === 'super_admin' && $request->rol !== 'super_admin') {
@@ -346,8 +362,12 @@ class UserController extends Controller
             }
         }
 
-        $user->nombre = $request->nombre;
-        $user->email = $request->email;
+        $user->nombre = trim((string) $request->nombre);
+        if ($request->has('apellido')) {
+            $apellido = trim((string) $request->apellido);
+            $user->apellido = $apellido !== '' ? $apellido : null;
+        }
+        $user->email = trim((string) $request->email);
         $user->rol = $request->rol;
 
         if ($request->has('id_centros') && is_array($request->id_centros)) {
@@ -371,7 +391,7 @@ class UserController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Usuario actualizado correctamente.',
+            'message' => 'Datos actualizados correctamente.',
             'user' => $user
         ], 200);
     }

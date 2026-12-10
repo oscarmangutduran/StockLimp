@@ -351,32 +351,49 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
 
       const payload = {
         id_user: selectedUser?.id_user,
-        nombre: formNombre,
-        apellido: formApellido,
-        email: formEmail,
+        nombre: formNombre.trim(),
+        apellido: formApellido.trim(),
+        email: formEmail.trim(),
         rol: formRol,
-        password: formPassword || null,
+        password: formPassword.trim() || null,
         id_centros: formCentroIds,
         id_centro: formCentroIds.length > 0 ? formCentroIds[0] : null
       };
 
       const response = await fetch(`${baseUrl}/usuarios/update`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload),
       });
 
-      const resData = await response.json();
+      let resData: any = {};
+      try {
+        resData = await response.json();
+      } catch {
+        resData = {};
+      }
+
       if (response.ok && resData.success) {
-        fetchUsersAndMetrics();
+        // Reflejar los cambios al instante en la tabla
+        if (resData.user) {
+          setUsers((prev) =>
+            prev.map((u) => (u.id_user === resData.user.id_user ? { ...u, ...resData.user } : u))
+          );
+        }
         setModalVisible(false);
+        await fetchUsersAndMetrics();
+        showAlert('Datos actualizados correctamente', 'Usuario actualizado');
       } else {
-        showAlert(resData.message || 'Error al actualizar el usuario.');
+        const firstValidationError =
+          resData?.errors && typeof resData.errors === 'object'
+            ? (Object.values(resData.errors)[0] as string[] | undefined)?.[0]
+            : undefined;
+        showAlert(firstValidationError || resData.message || 'Error al actualizar el usuario.', 'Error');
         setLoading(false);
       }
     } catch (error) {
       console.error(error);
-      showAlert('Error de red al guardar.');
+      showAlert('Error de red al guardar.', 'Error');
       setLoading(false);
     }
   };
