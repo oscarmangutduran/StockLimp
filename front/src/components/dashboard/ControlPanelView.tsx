@@ -381,8 +381,8 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
           );
         }
         setModalVisible(false);
-        await fetchUsersAndMetrics();
-        showAlert('Datos actualizados correctamente', 'Usuario actualizado');
+        showAlert('Datos Actualizados correctamente', 'Usuario actualizado');
+        fetchUsersAndMetrics();
       } else {
         const firstValidationError =
           resData?.errors && typeof resData.errors === 'object'

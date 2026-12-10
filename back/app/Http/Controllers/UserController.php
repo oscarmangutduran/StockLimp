@@ -391,7 +391,7 @@ class UserController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Datos actualizados correctamente.',
+            'message' => 'Datos Actualizados correctamente',
             'user' => $user
         ], 200);
     }
