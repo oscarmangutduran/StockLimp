@@ -1558,15 +1558,15 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                       </View>
                     ) : (
                       <ScrollView horizontal showsHorizontalScrollIndicator={true} contentContainerStyle={{ flexGrow: 1 }}>
-                        <View style={{ flex: 1, minWidth: canManageTimeTracking ? 750 : 660 }}>
+                        <View style={{ flex: 1, minWidth: canManageTimeTracking ? 700 : 660 }}>
                           <View style={styles.hoursTableHeader}>
-                            <Text style={[styles.thText, { width: 200 }]}>Semana</Text>
-                            <Text style={[styles.thText, { width: 85 }]}>Días</Text>
-                            <Text style={[styles.thText, { width: 75 }]}>Fichajes</Text>
-                            <Text style={[styles.thText, { width: 170 }]}>Horas Trabajadas</Text>
-                            <Text style={[styles.thText, { width: 120 }]}>Jornada ({targetHoursNum}h)</Text>
+                            <Text style={[styles.thText, { width: 180 }]}>Semana</Text>
+                            <Text style={[styles.thText, { width: 75 }]}>Días</Text>
+                            <Text style={[styles.thText, { width: 70 }]}>Fichajes</Text>
+                            <Text style={[styles.thText, { width: 160 }]}>Horas Trabajadas</Text>
+                            <Text style={[styles.thText, { width: 115 }]}>Jornada ({targetHoursNum}h)</Text>
                             {canManageTimeTracking && (
-                              <Text style={[styles.thText, { width: 100, textAlign: 'center' }]}>Acciones</Text>
+                              <Text style={[styles.thText, { width: 95, textAlign: 'center' }]}>Acciones</Text>
                             )}
                           </View>
 
@@ -1586,20 +1586,20 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                                       cumple ? styles.hoursRowGreen : styles.hoursRowRed,
                                     ]}
                                   >
-                                    <Text style={[styles.tdText, { width: 200, fontWeight: '600', color: cumple ? '#14532D' : '#7F1D1D' }]}>
+                                    <Text style={[styles.tdText, { width: 180, fontWeight: '600', color: cumple ? '#14532D' : '#7F1D1D' }]}>
                                       {`${formatShortDate(sem.fecha_inicio)} - ${formatShortDate(sem.fecha_fin)}`}
                                     </Text>
-                                    <Text style={[styles.tdText, { width: 85, color: cumple ? '#14532D' : '#7F1D1D' }]}>
+                                    <Text style={[styles.tdText, { width: 75, color: cumple ? '#14532D' : '#7F1D1D' }]}>
                                       {sem.dias_trabajados} {sem.dias_trabajados === 1 ? 'día' : 'días'}
                                     </Text>
-                                    <Text style={[styles.tdText, { width: 75, color: cumple ? '#14532D' : '#7F1D1D' }]}>
+                                    <Text style={[styles.tdText, { width: 70, color: cumple ? '#14532D' : '#7F1D1D' }]}>
                                       {sem.num_fichajes}
                                     </Text>
-                                    <Text style={[styles.tdText, { width: 170, fontWeight: '600', color: cumple ? '#14532D' : '#7F1D1D' }]}>
+                                    <Text style={[styles.tdText, { width: 160, fontWeight: '600', color: cumple ? '#14532D' : '#7F1D1D' }]}>
                                       {formatSecondsToReadable(sem.segundos_trabajados)}
                                       {sem.en_curso ? ' (En curso)' : ''}
                                     </Text>
-                                    <View style={{ width: 120 }}>
+                                    <View style={{ width: 115 }}>
                                       <View style={cumple ? styles.hoursBadgeGreen : styles.hoursBadgeRed}>
                                         <Text style={styles.hoursBadgeText}>
                                           {cumple ? 'CUMPLIDA' : 'NO CUMPLIDA'}
@@ -1607,7 +1607,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                                       </View>
                                     </View>
                                     {canManageTimeTracking && (
-                                      <View style={{ width: 100, alignItems: 'center' }}>
+                                      <View style={{ width: 95, alignItems: 'center' }}>
                                         <TouchableOpacity
                                           style={{
                                             flexDirection: 'row',
