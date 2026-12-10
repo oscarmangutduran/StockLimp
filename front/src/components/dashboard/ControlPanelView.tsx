@@ -1558,13 +1558,16 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                       </View>
                     ) : (
                       <ScrollView horizontal showsHorizontalScrollIndicator={true} contentContainerStyle={{ flexGrow: 1 }}>
-                        <View style={{ flex: 1, minWidth: 660 }}>
+                        <View style={{ flex: 1, minWidth: canManageTimeTracking ? 750 : 660 }}>
                           <View style={styles.hoursTableHeader}>
                             <Text style={[styles.thText, { width: 200 }]}>Semana</Text>
-                            <Text style={[styles.thText, { width: 90 }]}>Días</Text>
-                            <Text style={[styles.thText, { width: 80 }]}>Fichajes</Text>
+                            <Text style={[styles.thText, { width: 85 }]}>Días</Text>
+                            <Text style={[styles.thText, { width: 75 }]}>Fichajes</Text>
                             <Text style={[styles.thText, { width: 170 }]}>Horas Trabajadas</Text>
                             <Text style={[styles.thText, { width: 120 }]}>Jornada ({targetHoursNum}h)</Text>
+                            {canManageTimeTracking && (
+                              <Text style={[styles.thText, { width: 100, textAlign: 'center' }]}>Acciones</Text>
+                            )}
                           </View>
 
                           <ScrollView style={{ flex: 1 }}>
@@ -1586,10 +1589,10 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                                     <Text style={[styles.tdText, { width: 200, fontWeight: '600', color: cumple ? '#14532D' : '#7F1D1D' }]}>
                                       {`${formatShortDate(sem.fecha_inicio)} - ${formatShortDate(sem.fecha_fin)}`}
                                     </Text>
-                                    <Text style={[styles.tdText, { width: 90, color: cumple ? '#14532D' : '#7F1D1D' }]}>
+                                    <Text style={[styles.tdText, { width: 85, color: cumple ? '#14532D' : '#7F1D1D' }]}>
                                       {sem.dias_trabajados} {sem.dias_trabajados === 1 ? 'día' : 'días'}
                                     </Text>
-                                    <Text style={[styles.tdText, { width: 80, color: cumple ? '#14532D' : '#7F1D1D' }]}>
+                                    <Text style={[styles.tdText, { width: 75, color: cumple ? '#14532D' : '#7F1D1D' }]}>
                                       {sem.num_fichajes}
                                     </Text>
                                     <Text style={[styles.tdText, { width: 170, fontWeight: '600', color: cumple ? '#14532D' : '#7F1D1D' }]}>
@@ -1603,6 +1606,45 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                                         </Text>
                                       </View>
                                     </View>
+                                    {canManageTimeTracking && (
+                                      <View style={{ width: 100, alignItems: 'center' }}>
+                                        <TouchableOpacity
+                                          style={{
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            gap: 5,
+                                            backgroundColor: '#0F766E',
+                                            paddingHorizontal: 10,
+                                            paddingVertical: 6,
+                                            borderRadius: 6,
+                                          }}
+                                          onPress={() => {
+                                            const weekFichajes = userFichajes.filter((f) => {
+                                              const day = (f.hora_entrada || '').substring(0, 10);
+                                              return day >= sem.fecha_inicio && day <= sem.fecha_fin;
+                                            });
+                                            setHoursModalTab('fichajes');
+                                            if (weekFichajes.length === 1) {
+                                              handleOpenEditFichaje(weekFichajes[0]);
+                                            } else if (weekFichajes.length === 0) {
+                                              handleOpenNewFichaje();
+                                            } else {
+                                              setFichajeFormOpen(false);
+                                              setFilterDateFrom(sem.fecha_inicio);
+                                              setFilterDateTo(sem.fecha_fin);
+                                              if (hoursUser) {
+                                                fetchUserHours(hoursUser.id_user, sem.fecha_inicio, sem.fecha_fin);
+                                              }
+                                            }
+                                          }}
+                                          // @ts-ignore
+                                          title="Editar jornada laboral de esta semana"
+                                        >
+                                          <Feather name="edit-2" size={12} color="#FFFFFF" />
+                                          <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700' }}>Editar</Text>
+                                        </TouchableOpacity>
+                                      </View>
+                                    )}
                                   </View>
                                 );
                               })
