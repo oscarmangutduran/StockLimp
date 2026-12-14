@@ -476,7 +476,11 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
         case 'fichaje':
           return <TimeTrackingView baseUrl={BASE_URL} userId={user.id_user} />;
         case 'vacaciones':
-          return <VacationsAdminView baseUrl={BASE_URL} userId={user.id_user} />;
+          return user.rol === 'encargados' ? (
+            <VacationsAdminView baseUrl={BASE_URL} userId={user.id_user} />
+          ) : (
+            <CentersView baseUrl={BASE_URL} />
+          );
         case 'descargas':
           return <DownloadsView baseUrl={BASE_URL} userRole={user.rol} />;
         default:
@@ -645,7 +649,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             </TouchableOpacity>
           )}
 
-          {(user.rol === 'super_admin' || user.rol === 'admin' || user.rol === 'encargados') && (
+          {user.rol === 'encargados' && (
             <TouchableOpacity
               style={[styles.menuItem, compactItemStyle, activeTab === 'vacaciones' && styles.menuItemActive]}
               onPress={() => {

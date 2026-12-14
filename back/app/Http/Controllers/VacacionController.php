@@ -140,9 +140,9 @@ class VacacionController extends Controller
 
         try {
             $userSolicitante = \App\Models\User::find($request->id_user);
-            $admins = \App\Models\User::whereIn('rol', ['super_admin', 'admin', 'encargados'])->get();
-            foreach ($admins as $admin) {
-                \Illuminate\Support\Facades\Mail::to($admin->email)->send(new \App\Mail\VacationRequestedMail($vacacion, $userSolicitante));
+            $encargados = \App\Models\User::where('rol', 'encargados')->get();
+            foreach ($encargados as $encargado) {
+                \Illuminate\Support\Facades\Mail::to($encargado->email)->send(new \App\Mail\VacationRequestedMail($vacacion, $userSolicitante));
             }
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error("Error enviando correo de vacaciones: " . $e->getMessage());
@@ -254,8 +254,8 @@ class VacacionController extends Controller
         ]);
 
         $admin = \App\Models\User::find($request->id_user_admin);
-        if (!$admin || !in_array($admin->rol, ['super_admin', 'admin', 'encargados'])) {
-            return response()->json(['success' => false, 'message' => 'No tienes permisos para realizar esta acción'], 403);
+        if (!$admin || $admin->rol !== 'encargados') {
+            return response()->json(['success' => false, 'message' => 'Solo el rol Encargados tiene permisos para realizar esta acción'], 403);
         }
 
         $vacacion = Vacacion::find($id);
