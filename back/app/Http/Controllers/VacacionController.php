@@ -4,25 +4,39 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Vacacion;
+use App\Services\ExtremaduraHolidayService;
 use Carbon\Carbon;
 
 class VacacionController extends Controller
 {
-    private function calcularDiasLaborables($fechaInicio, $fechaFin)
+    private function holidayService(): ExtremaduraHolidayService
+    {
+        return new ExtremaduraHolidayService();
+    }
+
+    private function calcularDiasLaborables($fechaInicio, $fechaFin, ?int $userId = null)
     {
         $inicio = Carbon::parse($fechaInicio);
         $fin = Carbon::parse($fechaFin);
-        
+        $service = $this->holidayService();
+        $holidaysByYear = [];
+
         $diasLaborables = 0;
         $current = $inicio->copy();
-        
+
         while ($current->lte($fin)) {
             if ($current->isWeekday()) {
-                $diasLaborables++;
+                $yr = $current->year;
+                if (!isset($holidaysByYear[$yr])) {
+                    $holidaysByYear[$yr] = $service->getHolidaysForYear($yr, $userId);
+                }
+                if (!isset($holidaysByYear[$yr][$current->toDateString()])) {
+                    $diasLaborables++;
+                }
             }
             $current->addDay();
         }
-        
+
         return $diasLaborables;
     }
 
@@ -45,7 +59,7 @@ class VacacionController extends Controller
             
         $diasGastados = 0;
         foreach ($vacaciones as $vac) {
-            $diasGastados += max(1, $this->calcularDiasLaborables($vac->fecha_inicio, $vac->fecha_fin));
+            $diasGastados += $this->calcularDiasLaborables($vac->fecha_inicio, $vac->fecha_fin, (int) $id_user);
         }
         
         return $diasGastados;
@@ -68,10 +82,31 @@ class VacacionController extends Controller
         $vacaciones = $query->get();
         $dias = 0;
         foreach ($vacaciones as $vac) {
-            $dias += max(1, $this->calcularDiasLaborables($vac->fecha_inicio, $vac->fecha_fin));
+            $dias += $this->calcularDiasLaborables($vac->fecha_inicio, $vac->fecha_fin, (int) $id_user);
         }
 
         return $dias;
+    }
+
+    /**
+     * Devuelve los festivos nacionales, autonómicos (Extremadura) y locales aplicables al usuario.
+     */
+    public function festivos(Request $request)
+    {
+        $idUser = $request->query('id_user') ? (int) $request->query('id_user') : null;
+        $anioBase = (int) $request->query('anio', Carbon::now()->year);
+        $service = $this->holidayService();
+
+        $festivos = array_merge(
+            $service->getHolidaysForYear($anioBase, $idUser),
+            $service->getHolidaysForYear($anioBase + 1, $idUser)
+        );
+
+        return response()->json([
+            'success' => true,
+            'comunidad' => 'Extremadura',
+            'festivos' => $festivos,
+        ]);
     }
 
     public function diasDisponibles(Request $request)
@@ -102,9 +137,31 @@ class VacacionController extends Controller
 
         $inicio = Carbon::parse($request->fecha_inicio);
         $fin = Carbon::parse($request->fecha_fin);
-        $diasNuevos = $this->calcularDiasLaborables($request->fecha_inicio, $request->fecha_fin);
 
-        if (!$inicio->isSameDay($fin) || $diasNuevos !== 1) {
+        if (!$inicio->isSameDay($fin)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Solo puedes solicitar 1 día laborable de asuntos propios por solicitud (máximo 1 día por trimestre).'
+            ], 400);
+        }
+
+        if (!$inicio->isWeekday()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No puedes solicitar un fin de semana como día de asuntos propios.'
+            ], 400);
+        }
+
+        $festivo = $this->holidayService()->getHolidayInfo($inicio, (int) $request->id_user);
+        if ($festivo) {
+            return response()->json([
+                'success' => false,
+                'message' => "El {$inicio->format('d/m/Y')} es festivo {$festivo['ambito']} ({$festivo['nombre']}), por lo que no cuenta como vacaciones ni puede solicitarse como día de asuntos propios."
+            ], 400);
+        }
+
+        $diasNuevos = $this->calcularDiasLaborables($request->fecha_inicio, $request->fecha_fin, (int) $request->id_user);
+        if ($diasNuevos !== 1) {
             return response()->json([
                 'success' => false,
                 'message' => 'Solo puedes solicitar 1 día laborable de asuntos propios por solicitud (máximo 1 día por trimestre).'
@@ -188,9 +245,31 @@ class VacacionController extends Controller
 
         $inicio = Carbon::parse($request->fecha_inicio);
         $fin = Carbon::parse($request->fecha_fin);
-        $diasNuevos = $this->calcularDiasLaborables($request->fecha_inicio, $request->fecha_fin);
 
-        if (!$inicio->isSameDay($fin) || $diasNuevos !== 1) {
+        if (!$inicio->isSameDay($fin)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Solo puedes solicitar 1 día laborable de asuntos propios por solicitud (máximo 1 día por trimestre).'
+            ], 400);
+        }
+
+        if (!$inicio->isWeekday()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No puedes solicitar un fin de semana como día de asuntos propios.'
+            ], 400);
+        }
+
+        $festivo = $this->holidayService()->getHolidayInfo($inicio, (int) $request->id_user);
+        if ($festivo) {
+            return response()->json([
+                'success' => false,
+                'message' => "El {$inicio->format('d/m/Y')} es festivo {$festivo['ambito']} ({$festivo['nombre']}), por lo que no cuenta como vacaciones ni puede solicitarse como día de asuntos propios."
+            ], 400);
+        }
+
+        $diasNuevos = $this->calcularDiasLaborables($request->fecha_inicio, $request->fecha_fin, (int) $request->id_user);
+        if ($diasNuevos !== 1) {
             return response()->json([
                 'success' => false,
                 'message' => 'Solo puedes solicitar 1 día laborable de asuntos propios por solicitud (máximo 1 día por trimestre).'

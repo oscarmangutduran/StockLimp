@@ -67,6 +67,7 @@ Route::delete('/bajas/{id}', [BajaController::class, 'destroy']);
 
 // Endpoints de Vacaciones
 use App\Http\Controllers\VacacionController;
+Route::get('/vacaciones/festivos', [VacacionController::class, 'festivos']);
 Route::get('/vacaciones/disponibles', [VacacionController::class, 'diasDisponibles']);
 Route::post('/vacaciones', [VacacionController::class, 'solicitar']);
 Route::get('/vacaciones/mis-vacaciones', [VacacionController::class, 'misVacaciones']);

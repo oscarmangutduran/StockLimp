@@ -129,6 +129,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
   const [editingVacationId, setEditingVacationId] = useState<number | null>(null);
   const [selectionStep, setSelectionStep] = useState<'start' | 'end' | 'complete'>('complete');
   const [diasDisponibles, setDiasDisponibles] = useState<number | null>(null);
+  const [festivos, setFestivos] = useState<Record<string, { fecha: string; nombre: string; ambito: string }>>({});
 
   // Custom Alert state
   const [alertConfig, setAlertConfig] = useState<{
@@ -176,6 +177,16 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
       const diasData = await diasRes.json();
       if (diasData.success) {
         setDiasDisponibles(diasData.dias_disponibles);
+      }
+
+      try {
+        const festRes = await fetch(`${baseUrl}/vacaciones/festivos?id_user=${userId}`);
+        const festData = await festRes.json();
+        if (festData.success && festData.festivos) {
+          setFestivos(festData.festivos);
+        }
+      } catch (fe) {
+        console.log('Error fetching holidays', fe);
       }
     } catch (e) {
       console.log('Error fetching data', e);
@@ -333,7 +344,26 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
     }
   };
 
+  const validateSelectableDate = (dateStr: string): string | null => {
+    const fest = festivos[dateStr];
+    if (fest) {
+      return `El ${formatDateDDMMYYYY(dateStr)} es festivo ${fest.ambito} (${fest.nombre}), por lo que no cuenta como vacaciones ni puede solicitarse como día de asuntos propios.`;
+    }
+    const d = new Date(dateStr + 'T00:00:00');
+    if (!isNaN(d.getTime()) && (d.getDay() === 0 || d.getDay() === 6)) {
+      return 'No puedes solicitar un fin de semana como día de asuntos propios.';
+    }
+    return null;
+  };
+
   const submitVacation = async () => {
+    const dateStr = formatDateYYYYMMDD(fechaInicio);
+    const invalidReason = validateSelectableDate(dateStr);
+    if (invalidReason) {
+      setVacationError(invalidReason);
+      return;
+    }
+
     setVacationError(null);
     setVacationSubmitting(true);
     try {
@@ -437,13 +467,19 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
     const cur = new Date(start);
     while (cur <= end) {
       const day = cur.getDay();
-      if (day !== 0 && day !== 6) count++;
+      const iso = formatDateYYYYMMDD(cur);
+      if (day !== 0 && day !== 6 && !festivos[iso]) count++;
       cur.setDate(cur.getDate() + 1);
     }
     return count;
   };
 
   const handleDayPress = (day: any) => {
+    const invalidReason = validateSelectableDate(day.dateString);
+    if (invalidReason) {
+      setVacationError(invalidReason);
+      return;
+    }
     // Máximo 1 día de asuntos propios por solicitud (1 por trimestre, 3 al año)
     const selectedDate = new Date(day.dateString + 'T00:00:00');
     setFechaInicio(selectedDate);
@@ -454,6 +490,17 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
 
   const generateMarkedDates = () => {
     let marked: any = {};
+
+    Object.keys(festivos).forEach((dateString) => {
+      marked[dateString] = {
+        color: '#EDE9FE',
+        textColor: '#6D28D9',
+        startingDay: true,
+        endingDay: true,
+        disabled: true,
+        disableTouchEvent: true,
+      };
+    });
 
     const markPeriod = (startStr: string, endStr: string, color: string) => {
       const start = new Date(startStr.split(' ')[0] + 'T00:00:00');
@@ -1036,6 +1083,10 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                   <View style={{ width: 10, height: 10, backgroundColor: '#0F766E', borderRadius: 3 }} />
                   <Text style={{ fontSize: 12, color: '#64748B' }}>Selección</Text>
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                  <View style={{ width: 10, height: 10, backgroundColor: '#6D28D9', borderRadius: 3 }} />
+                  <Text style={{ fontSize: 12, color: '#64748B' }}>Festivo</Text>
                 </View>
               </View>
 
