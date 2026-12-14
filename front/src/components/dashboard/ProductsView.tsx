@@ -19,6 +19,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import ModalAlert from '@/components/common/ModalAlert';
 import NativeSelect from '@/components/ui/NativeSelect';
+import PaginationControls from '@/components/ui/PaginationControls';
 import { styles } from '../../css/ProductsView.styles';
 
 interface Product {
@@ -516,25 +517,11 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
               <Text style={styles.paginationCount}>({filteredProducts.length} registros)</Text>
             </View>
             
-            {totalPages > 1 && (
-              <View style={styles.paginationRight}>
-                <TouchableOpacity
-                  style={[styles.pageBtn, currentPage === 1 && styles.pageBtnDisabled]}
-                  disabled={currentPage === 1}
-                  onPress={() => setCurrentPage(currentPage - 1)}
-                >
-                  <Feather name="chevron-left" size={16} color={currentPage === 1 ? '#94A3B8' : '#475569'} />
-                </TouchableOpacity>
-                <Text style={styles.pageIndicator}>Pág. {currentPage} de {totalPages}</Text>
-                <TouchableOpacity
-                  style={[styles.pageBtn, currentPage === totalPages && styles.pageBtnDisabled]}
-                  disabled={currentPage === totalPages}
-                  onPress={() => setCurrentPage(currentPage + 1)}
-                >
-                  <Feather name="chevron-right" size={16} color={currentPage === totalPages ? '#94A3B8' : '#475569'} />
-                </TouchableOpacity>
-              </View>
-            )}
+            <PaginationControls
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
           </View>
         </View>
       )}
