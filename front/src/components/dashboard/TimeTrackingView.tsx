@@ -493,12 +493,10 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
 
     Object.keys(festivos).forEach((dateString) => {
       marked[dateString] = {
-        color: '#EDE9FE',
-        textColor: '#6D28D9',
+        color: '#EF4444',
+        textColor: '#FFFFFF',
         startingDay: true,
         endingDay: true,
-        disabled: true,
-        disableTouchEvent: true,
       };
     });
 
@@ -1085,7 +1083,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
                   <Text style={{ fontSize: 12, color: '#64748B' }}>Selección</Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                  <View style={{ width: 10, height: 10, backgroundColor: '#6D28D9', borderRadius: 3 }} />
+                  <View style={{ width: 10, height: 10, backgroundColor: '#EF4444', borderRadius: 3 }} />
                   <Text style={{ fontSize: 12, color: '#64748B' }}>Festivo</Text>
                 </View>
               </View>
