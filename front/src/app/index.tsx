@@ -31,6 +31,7 @@ import { setAuthSession, clearAuthSession, getSessionUser, getAuthToken } from '
 import { styles } from '../css/index.styles';
 
 const cleaningWorkerImg = require('../images/equipo.jpg');
+const aiRobotImg = require('../images/ai_robot.jpg');
 
 const ENV_API_URL = process.env.EXPO_PUBLIC_API_URL
   ? `${process.env.EXPO_PUBLIC_API_URL.replace(/\/+$/, '').replace(/\/api$/, '')}/api`
@@ -876,7 +877,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           <View style={styles.chatWindow}>
             <View style={styles.chatHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Feather name="cpu" size={17} color="#fff" />
+                <Image source={aiRobotImg} style={styles.chatHeaderAvatar} resizeMode="cover" />
                 <Text style={styles.chatTitle}>Asistente IA StockLimp</Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -934,7 +935,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           </View>
         ) : (
           <TouchableOpacity style={styles.chatFab} onPress={() => setChatOpen(true)}>
-            <Feather name="message-circle" size={28} color="#fff" />
+            <Image source={aiRobotImg} style={styles.chatFabAvatar} resizeMode="cover" />
           </TouchableOpacity>
         )}
       </View>
