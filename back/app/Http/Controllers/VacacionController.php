@@ -138,15 +138,17 @@ class VacacionController extends Controller
             'estado' => 'pendiente'
         ]);
 
-        try {
-            $userSolicitante = \App\Models\User::find($request->id_user);
-            $encargados = \App\Models\User::where('rol', 'encargados')->get();
-            foreach ($encargados as $encargado) {
-                \Illuminate\Support\Facades\Mail::to($encargado->email)->send(new \App\Mail\VacationRequestedMail($vacacion, $userSolicitante));
+        $userSolicitante = \App\Models\User::find($request->id_user);
+        dispatch(function () use ($vacacion, $userSolicitante) {
+            try {
+                $encargados = \App\Models\User::where('rol', 'encargados')->get();
+                foreach ($encargados as $encargado) {
+                    \Illuminate\Support\Facades\Mail::to($encargado->email)->send(new \App\Mail\VacationRequestedMail($vacacion, $userSolicitante));
+                }
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error("Error enviando correo de vacaciones: " . $e->getMessage());
             }
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error("Error enviando correo de vacaciones: " . $e->getMessage());
-        }
+        })->afterResponse();
 
         return response()->json(['success' => true, 'vacacion' => $vacacion]);
     }

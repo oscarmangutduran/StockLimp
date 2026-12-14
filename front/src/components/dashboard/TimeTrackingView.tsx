@@ -124,6 +124,8 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
   const [fechaInicio, setFechaInicio] = useState(new Date());
   const [fechaFin, setFechaFin] = useState(new Date());
   const [vacationComments, setVacationComments] = useState('');
+  const [vacationError, setVacationError] = useState<string | null>(null);
+  const [vacationSubmitting, setVacationSubmitting] = useState(false);
   const [editingVacationId, setEditingVacationId] = useState<number | null>(null);
   const [selectionStep, setSelectionStep] = useState<'start' | 'end' | 'complete'>('complete');
   const [diasDisponibles, setDiasDisponibles] = useState<number | null>(null);
@@ -332,7 +334,8 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
   };
 
   const submitVacation = async () => {
-    setLoading(true);
+    setVacationError(null);
+    setVacationSubmitting(true);
     try {
       const url = editingVacationId
         ? `${baseUrl}/vacaciones/${editingVacationId}`
@@ -341,7 +344,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
 
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           id_user: userId,
           fecha_inicio: formatDateYYYYMMDD(fechaInicio),
@@ -350,19 +353,26 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
         }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
+        const wasEditing = !!editingVacationId;
         setVacationModalVisible(false);
         setVacationComments('');
+        setVacationError(null);
         setEditingVacationId(null);
-        fetchData();
+        await fetchData();
+        showAlert(
+          wasEditing ? 'Solicitud actualizada correctamente' : 'Solicitud enviada correctamente',
+          'Permiso retribuido'
+        );
       } else {
-        showAlert(data.message || 'Error al procesar solicitud');
+        const msg = data.message || 'Error al procesar solicitud';
+        setVacationError(msg);
       }
     } catch (e) {
       console.log('Error pidiendo/editando vacaciones', e);
-      showAlert('Error de conexión al enviar la solicitud.');
+      setVacationError('Error de conexión al enviar la solicitud.');
     } finally {
-      setLoading(false);
+      setVacationSubmitting(false);
     }
   };
 
@@ -374,6 +384,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
     setFechaFin(endD);
     setSelectionStep('complete');
     setVacationComments(vac.comentarios || '');
+    setVacationError(null);
     setVacationModalVisible(true);
   };
 
@@ -438,6 +449,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
     setFechaInicio(selectedDate);
     setFechaFin(selectedDate);
     setSelectionStep('complete');
+    setVacationError(null);
   };
 
   const generateMarkedDates = () => {
@@ -774,6 +786,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
               setFechaFin(new Date());
               setSelectionStep('complete');
               setVacationComments('');
+              setVacationError(null);
               setVacationModalVisible(true);
             }}
             activeOpacity={0.85}
@@ -807,6 +820,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
               setFechaFin(new Date());
               setSelectionStep('complete');
               setVacationComments('');
+              setVacationError(null);
               setVacationModalVisible(true);
             }}
           >
@@ -1047,25 +1061,53 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
                 placeholder="Ej: Permiso retribuido / asunto personal..."
                 placeholderTextColor="#94A3B8"
               />
+
+              {vacationError && (
+                <View
+                  style={{
+                    marginTop: 10,
+                    padding: 10,
+                    borderRadius: 8,
+                    backgroundColor: '#FEE2E2',
+                    borderWidth: 1,
+                    borderColor: '#FECACA',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <Feather name="alert-circle" size={16} color="#DC2626" />
+                  <Text style={{ flex: 1, fontSize: 13, color: '#991B1B', fontWeight: '600' }}>
+                    {vacationError}
+                  </Text>
+                </View>
+              )}
             </ScrollView>
 
             <View style={styles.modalFooter}>
               <TouchableOpacity
                 style={[styles.modalBtn, styles.cancelBtn]}
+                disabled={vacationSubmitting}
                 onPress={() => {
                   setVacationModalVisible(false);
+                  setVacationError(null);
                   setEditingVacationId(null);
                 }}
               >
                 <Text style={styles.cancelBtnText}>Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalBtn, { backgroundColor: '#0F766E' }]}
+                style={[styles.modalBtn, { backgroundColor: '#0F766E', flexDirection: 'row', alignItems: 'center', gap: 8 }, vacationSubmitting && { opacity: 0.7 }]}
                 onPress={submitVacation}
-                disabled={loading}
+                disabled={vacationSubmitting}
               >
+                {vacationSubmitting ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Feather name="send" size={14} color="#FFFFFF" />
+                )}
                 <Text style={styles.saveBtnText}>
-                  {editingVacationId ? 'Guardar Cambios' : 'Enviar Solicitud'}
+                  {vacationSubmitting ? 'Enviando...' : (editingVacationId ? 'Guardar Cambios' : 'Enviar Solicitud')}
                 </Text>
               </TouchableOpacity>
             </View>
