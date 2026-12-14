@@ -673,7 +673,7 @@ class UserController extends Controller
                     $user->save();
                     $usersCreated++;
                 } else {
-                    if ($firstCenterId && !$user->id_centro) {
+                    if ($firstCenterId && (!$user->id_centro || !\App\Models\WorkCenter::where('id_centro', $user->id_centro)->exists())) {
                         $user->id_centro = $firstCenterId;
                         $user->save();
                     }
