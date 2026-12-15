@@ -37,7 +37,7 @@ interface OrdersTableProps {
   handleOpenInfo: (order: Order) => void;
   handleOpenEdit: (order: Order) => void;
   handleDelete: (id: number) => void;
-  handleSaveOrderStatus: (id: number) => void;
+  handleSaveOrderStatus: (id: number, explicitStatus?: string) => void;
 }
 
 export const OrdersTable: React.FC<OrdersTableProps> = ({
@@ -205,6 +205,7 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                                   ...orderStatuses,
                                   [order.id_pedido]: val
                                 });
+                                handleSaveOrderStatus(order.id_pedido, val);
                               }}
                               options={[
                                 { label: 'PENDIENTE', value: 'PENDIENTE' },

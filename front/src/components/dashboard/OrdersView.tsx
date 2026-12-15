@@ -510,8 +510,22 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
     }
   };
 
-  const handleSaveOrderStatus = async (id: number) => {
-    const statusToSave = orderStatuses[id] !== undefined ? orderStatuses[id] : orders.find(o => o.id_pedido === id)?.estado || 'PENDIENTE';
+  const formatEstadoLabel = (estado: string) => {
+    switch (estado) {
+      case 'EN_PREPARACION':
+        return 'EN PREPARACIÓN';
+      default:
+        return estado;
+    }
+  };
+
+  const handleSaveOrderStatus = async (id: number, explicitStatus?: string) => {
+    const statusToSave =
+      explicitStatus !== undefined
+        ? explicitStatus
+        : orderStatuses[id] !== undefined
+        ? orderStatuses[id]
+        : orders.find(o => o.id_pedido === id)?.estado || 'PENDIENTE';
 
     setLoading(true);
     try {
@@ -524,9 +538,14 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
         const updatedStatuses = { ...orderStatuses };
         delete updatedStatuses[id];
         setOrderStatuses(updatedStatuses);
-        
-        fetchData();
-        showCustomAlert('Éxito', 'Cambios guardados correctamente.', 'info');
+        setOrders(prev => prev.map(o => (o.id_pedido === id ? { ...o, estado: statusToSave } : o)));
+
+        await fetchData();
+        showCustomAlert(
+          'Estado cambiado correctamente',
+          `El estado del pedido #${id} se ha cambiado a ${formatEstadoLabel(statusToSave)}.`,
+          'info'
+        );
       } else {
         showCustomAlert('Error', data.message || 'Error al actualizar el estado.', 'info');
         setLoading(false);
@@ -544,6 +563,7 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
       return;
     }
 
+    const count = selectedOrderIds.length;
     setLoading(true);
     try {
       const res = await authFetch(`${baseUrl}/pedidos/update-multiple`, {
@@ -553,8 +573,12 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
       const data = await res.json();
       if (res.ok && data.success) {
         setSelectedOrderIds([]);
-        fetchData();
-        showCustomAlert('Éxito', 'Se ha actualizado el estado de los pedidos seleccionados.', 'info');
+        await fetchData();
+        showCustomAlert(
+          'Estado cambiado correctamente',
+          `Se ha cambiado el estado de ${count} ${count === 1 ? 'pedido' : 'pedidos'} a ${formatEstadoLabel(bulkStatus)}.`,
+          'info'
+        );
       } else {
         showCustomAlert('Error', data.message || 'Error al actualizar los estados.', 'info');
         setLoading(false);
