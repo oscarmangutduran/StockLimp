@@ -540,13 +540,14 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
         delete updatedStatuses[id];
         setOrderStatuses(updatedStatuses);
         setOrders(prev => prev.map(o => (o.id_pedido === id ? { ...o, estado: statusToSave } : o)));
+        setLoading(false);
 
-        await fetchData();
         showCustomAlert(
           'Estado cambiado correctamente',
           `El estado del pedido #${id} se ha cambiado a ${formatEstadoLabel(statusToSave)}.`,
           'info'
         );
+        fetchData();
       } else {
         showCustomAlert('Error', data.message || 'Error al actualizar el estado.', 'info');
         setLoading(false);
@@ -582,13 +583,17 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
       });
       const data = await res.json();
       if (res.ok && data.success) {
+        const changedIds = new Set(selectedOrderIds);
+        setOrders(prev => prev.map(o => (changedIds.has(o.id_pedido) ? { ...o, estado: bulkStatus } : o)));
         setSelectedOrderIds([]);
-        await fetchData();
+        setLoading(false);
+
         showCustomAlert(
           'Estado cambiado correctamente',
           `Se ha cambiado el estado de ${count} ${count === 1 ? 'pedido' : 'pedidos'} a ${formatEstadoLabel(bulkStatus)}.`,
           'info'
         );
+        fetchData();
       } else {
         showCustomAlert('Error', data.message || 'Error al actualizar los estados.', 'info');
         setLoading(false);
