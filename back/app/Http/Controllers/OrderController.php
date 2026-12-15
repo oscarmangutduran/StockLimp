@@ -264,43 +264,50 @@ class OrderController extends Controller
         $estado = $order->estado ?: 'PENDIENTE';
         $observaciones = trim((string) ($order->observaciones ?? ''));
 
+        $normalize = static function (string $str): string {
+            $s = mb_strtoupper(trim($str));
+            return strtr($s, [
+                'Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U', 'Ü' => 'U',
+                'á' => 'A', 'é' => 'E', 'í' => 'I', 'ó' => 'O', 'ú' => 'U', 'ü' => 'U',
+            ]);
+        };
+
         // Las 26 columnas estándar en el orden y colores de la hoja de reparto
         $columns = [
-            ['label' => 'LEJIA',        'sku' => 'STD-LEJIA',       'aliases' => ['LEJIA'],                                  'bg' => '#CFFAFE'],
+            ['label' => 'LEJIA',        'sku' => 'STD-LEJIA',       'aliases' => ['LEJIA', 'LEJIA CONCENTRADA', 'LEJIA CON OLOR', 'LEJIA CASA'], 'bg' => '#CFFAFE'],
             ['label' => 'AMONIACO',     'sku' => 'STD-AMONIACO',    'aliases' => ['AMONIACO'],                               'bg' => '#E2E8F0'],
-            ['label' => 'FREGASUELOS',  'sku' => 'STD-FREGASUELOS', 'aliases' => ['FREGASUELOS'],                            'bg' => '#D1FAE5'],
-            ['label' => 'LEJIA DETERG', 'sku' => 'STD-LEJIA-DET',   'aliases' => ['LEJIA DETERGENTE', 'LEJIA DETERG', 'LEJIA COLOR'], 'bg' => '#FEF9C3'],
-            ['label' => 'AMBIENTADOR',  'sku' => 'STD-AMBIENTADOR', 'aliases' => ['AMBIENTADOR'],                            'bg' => '#FFEDD5'],
-            ['label' => 'BAYETAS',      'sku' => 'STD-BAYETAS',     'aliases' => ['BAYETAS', 'BAYETA'],                      'bg' => '#E0F2FE'],
-            ['label' => 'FREGONAS',     'sku' => 'STD-FREGONAS',    'aliases' => ['FREGONA', 'FREGONAS'],                    'bg' => '#F1F5F9'],
-            ['label' => 'FMICROFIB',    'sku' => 'STD-FMICROFIBRA', 'aliases' => ['FMICROFIS', 'FMICROFIB', 'FMICROFIBRA', 'MOPA'], 'bg' => '#FCE7F3'],
+            ['label' => 'FREGASUELOS',  'sku' => 'STD-FREGASUELOS', 'aliases' => ['FREGASUELOS', 'FREGASUELO'],              'bg' => '#D1FAE5'],
+            ['label' => 'LEJIA DETERG', 'sku' => 'STD-LEJIA-DET',   'aliases' => ['LEJIA DETERGENTE', 'LEJIA DETERG', 'LEJIA COLOR', 'AMBIENTADOR ROPA LIMPIA', 'DETERGENTE INDUSTRIAL', 'DETERGENTE TEXTIL PROFESIONAL'], 'bg' => '#FEF9C3'],
+            ['label' => 'AMBIENTADOR',  'sku' => 'STD-AMBIENTADOR', 'aliases' => ['AMBIENTADOR', 'AMBIENTADOR CLASSIC', 'AMBIENTADOR BOSQUE 1L'], 'bg' => '#FFEDD5'],
+            ['label' => 'BAYETAS',      'sku' => 'STD-BAYETAS',     'aliases' => ['BAYETAS', 'BAYETA', 'BAYETAS MICROFIBRAS'], 'bg' => '#E0F2FE'],
+            ['label' => 'FREGONAS',     'sku' => 'STD-FREGONAS',    'aliases' => ['FREGONA', 'FREGONAS', 'FREGONA ALGODON'], 'bg' => '#F1F5F9'],
+            ['label' => 'FMICROFIB',    'sku' => 'STD-FMICROFIBRA', 'aliases' => ['FMICROFIS', 'FMICROFIB', 'FMICROFIBRA', 'MOPA', 'FREGONA AZUL'], 'bg' => '#FCE7F3'],
             ['label' => 'SACOS',        'sku' => 'STD-SACOS',       'aliases' => ['SACOS', 'SACO'],                          'bg' => '#DCFCE7'],
             ['label' => 'BOLSAS',       'sku' => 'STD-BOLSAS',      'aliases' => ['BOLSAS', 'BOLSA'],                        'bg' => '#FEF3C7'],
             ['label' => 'CEPILLOS',     'sku' => 'STD-CEPILLOS',    'aliases' => ['CEPILLOS', 'CEPILLO'],                    'bg' => '#FFEDD5'],
             ['label' => 'PALOS',        'sku' => 'STD-PALOS',       'aliases' => ['PALOS', 'PALO'],                          'bg' => '#CCFBF1'],
             ['label' => 'RECOGEDOR',    'sku' => 'STD-RECOGEDOR',   'aliases' => ['RECOGEDOR'],                              'bg' => '#E0F2FE'],
-            ['label' => 'FLOTA',        'sku' => 'STD-FLOTA',       'aliases' => ['FLOTA', 'LAVAVAJILLAS'],                  'bg' => '#E2E8F0'],
+            ['label' => 'FLOTA',        'sku' => 'STD-FLOTA',       'aliases' => ['FLOTA', 'LAVAVAJILLAS', 'DESENGRASANTE FUERTE'], 'bg' => '#E2E8F0'],
             ['label' => 'ARRIXACA',     'sku' => 'STD-ARRIXACA',    'aliases' => ['ARRIXACA'],                               'bg' => '#FCE7F3'],
-            ['label' => 'PAPEL WC',     'sku' => 'STD-PAPELWC',     'aliases' => ['PAPEL WC', 'PAPEL HIGIENICO'],            'bg' => '#D1FAE5'],
-            ['label' => 'CRISTASOL',    'sku' => 'STD-CRISTASOL',   'aliases' => ['CRISTASOL', 'LIMPIACRISTALES'],           'bg' => '#FEF9C3'],
-            ['label' => 'CENTELLA',     'sku' => 'STD-CENTELLA',    'aliases' => ['CENTELLA'],                               'bg' => '#FFEDD5'],
-            ['label' => 'SUPERBRILLO',  'sku' => 'STD-SUPERBRILLO', 'aliases' => ['SUPERBRILLO'],                            'bg' => '#E0F2FE'],
-            ['label' => 'LQ MADERA',    'sku' => 'STD-LQ-MADERA',   'aliases' => ['LIQUIDO MADERA', 'LQ MADERA'],            'bg' => '#FEF3C7'],
-            ['label' => 'GAMUZA',       'sku' => 'STD-GAMUZA',      'aliases' => ['GAMUZA'],                                 'bg' => '#FCE7F3'],
-            ['label' => 'PLUMERO',      'sku' => 'STD-PLUMERO',     'aliases' => ['PLUMERO'],                                'bg' => '#DCFCE7'],
+            ['label' => 'PAPEL WC',     'sku' => 'STD-PAPELWC',     'aliases' => ['PAPEL WC', 'PAPEL HIGIENICO', 'PAPEL MERCHA'], 'bg' => '#D1FAE5'],
+            ['label' => 'CRISTASOL',    'sku' => 'STD-CRISTASOL',   'aliases' => ['CRISTASOL', 'LIMPIACRISTALES', 'LIMPIA CRISTALES CONCENTRADO'], 'bg' => '#FEF9C3'],
+            ['label' => 'CENTELLA',     'sku' => 'STD-CENTELLA',    'aliases' => ['CENTELLA', 'LIMPIA MUEBLES'],             'bg' => '#FFEDD5'],
+            ['label' => 'SUPERBRILLO',  'sku' => 'STD-SUPERBRILLO', 'aliases' => ['SUPERBRILLO', 'SUPER BRILLO'],            'bg' => '#E0F2FE'],
+            ['label' => 'LQ MADERA',    'sku' => 'STD-LQ-MADERA',   'aliases' => ['LIQUIDO MADERA', 'LQ MADERA', 'LIMPIADOR MADERA'], 'bg' => '#FEF3C7'],
+            ['label' => 'GAMUZA',       'sku' => 'STD-GAMUZA',      'aliases' => ['GAMUZA', 'BAYETAS POLVO'],                'bg' => '#FCE7F3'],
+            ['label' => 'PLUMERO',      'sku' => 'STD-PLUMERO',     'aliases' => ['PLUMERO', 'QUITATELARANAS'],              'bg' => '#DCFCE7'],
             ['label' => 'SUPER FLAX',   'sku' => 'STD-SUPER-FLAX',  'aliases' => ['SUPER FLAX'],                             'bg' => '#E2E8F0'],
             ['label' => 'CUBO',         'sku' => 'STD-CUBO',        'aliases' => ['CUBO'],                                   'bg' => '#BAE6FD'],
             ['label' => 'ESTROPAJO',    'sku' => 'STD-ESTROPAJO',   'aliases' => ['ESTROPAJO'],                              'bg' => '#FFEDD5'],
-            ['label' => 'SPRAY MOPA',   'sku' => 'STD-SPRAY-MOPA',  'aliases' => ['SPRAY MOPA'],                             'bg' => '#FEF9C3'],
+            ['label' => 'SPRAY MOPA',   'sku' => 'STD-SPRAY-MOPA',  'aliases' => ['SPRAY MOPA', 'SPRAYMOPA'],                'bg' => '#FEF9C3'],
         ];
 
         $colQty = array_fill(0, count($columns), 0.0);
-        $extraObs = [];
 
         foreach ($order->detalles as $det) {
             $prod = $det->producto;
-            $sku = $prod && $prod->sku ? mb_strtoupper(trim($prod->sku)) : '';
-            $nombre = $prod ? mb_strtoupper(trim($prod->nombre)) : ('PRODUCTO #' . $det->id_producto);
+            $sku = $prod && $prod->sku ? $normalize($prod->sku) : '';
+            $nombre = $prod ? $normalize($prod->nombre) : ('PRODUCTO #' . $det->id_producto);
             $cant = (float) ($det->cantidad_solicitada ?? 0);
 
             $matchedIdx = null;
@@ -322,16 +329,13 @@ class OrderController extends Controller
             if ($matchedIdx !== null) {
                 $colQty[$matchedIdx] += $cant;
             } else {
-                $cantFmt = floor($cant) == $cant ? (string) (int) $cant : number_format($cant, 2, ',', '.');
-                $extraObs[] = "{$nombre} (x{$cantFmt})";
+                // Si el producto no está entre los 26 estándar, añadimos su propia columna dinámica
+                $columns[] = ['label' => $nombre, 'sku' => $sku, 'aliases' => [$nombre], 'bg' => '#E0E7FF'];
+                $colQty[] = $cant;
             }
         }
 
         $obsFinal = $observaciones;
-        if (!empty($extraObs)) {
-            $extrasText = implode(', ', $extraObs);
-            $obsFinal = $obsFinal !== '' ? "{$obsFinal} | {$extrasText}" : $extrasText;
-        }
 
         $thProductsHtml = '';
         $tdProductsHtml = '';
