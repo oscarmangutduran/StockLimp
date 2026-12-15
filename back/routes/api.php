@@ -37,69 +37,88 @@ Route::get('/documentacion/{filename}', function (\Illuminate\Http\Request $requ
 
 // Endpoints protegidos con token Bearer / X-Auth-Token / api_token
 Route::middleware('auth.token:strict')->group(function () {
-    // Almacén y productos
+    // Lectura general para usuarios autenticados
     Route::get('/productos', [ProductController::class, 'index']);
-    Route::post('/productos', [ProductController::class, 'store']);
-    Route::post('/productos/update', [ProductController::class, 'update']);
-    Route::post('/productos/delete', [ProductController::class, 'destroy']);
-    Route::get('/productos/exportar', [ProductController::class, 'exportarExcel']);
+    Route::get('/centros_trabajo', [CenterController::class, 'index']);
+    Route::get('/usuarios', [UserController::class, 'index']);
 
-    // Logística y pedidos de material
+    // Perfil y sesión del usuario autenticado
+    Route::post('/usuarios/update-profile', [UserController::class, 'updateProfile']);
+    Route::post('/usuarios/cambiar-password-obligatorio', [UserController::class, 'cambiarPasswordObligatorio']);
+    Route::post('/usuarios/logout', [UserController::class, 'logout']);
+    Route::get('/usuarios/me', [UserController::class, 'me']);
+
+    // Logística y pedidos de material (operarios, repartidores y admins)
     Route::get('/pedidos', [OrderController::class, 'index']);
     Route::post('/pedidos/multiple', [OrderController::class, 'storeMultiple']);
-    Route::post('/pedidos/update', [OrderController::class, 'updateStatus']);
-    Route::post('/pedidos/update-multiple', [OrderController::class, 'updateMultipleStatus']);
     Route::post('/pedidos/update-details', [OrderController::class, 'updateDetails']);
     Route::post('/pedidos/delete', [OrderController::class, 'destroy']);
     Route::get('/pedidos/exportar', [OrderController::class, 'exportarExcel']);
     Route::get('/pedidos/{id}/albaran', [OrderController::class, 'albaran']);
 
-    // Centros de trabajo
-    Route::get('/centros_trabajo', [CenterController::class, 'index']);
-    Route::post('/centros_trabajo', [CenterController::class, 'store']);
-    Route::post('/centros_trabajo/update', [CenterController::class, 'update']);
-    Route::post('/centros_trabajo/delete', [CenterController::class, 'destroy']);
+    // Cambio de estado de pedidos (Repartidor y Admins)
+    Route::middleware('role:super_admin,admin,repartidor')->group(function () {
+        Route::post('/pedidos/update', [OrderController::class, 'updateStatus']);
+        Route::post('/pedidos/update-multiple', [OrderController::class, 'updateMultipleStatus']);
+    });
 
-    // Usuarios
-    Route::get('/usuarios', [UserController::class, 'index']);
-    Route::post('/usuarios', [UserController::class, 'store']);
-    Route::post('/usuarios/update-role', [UserController::class, 'updateRole']);
-    Route::post('/usuarios/aprobar', [UserController::class, 'aprobar']);
-    Route::post('/usuarios/rechazar', [UserController::class, 'rechazar']);
-    Route::post('/usuarios/delete', [UserController::class, 'destroy']);
-    Route::post('/usuarios/update', [UserController::class, 'update']);
-    Route::post('/usuarios/update-profile', [UserController::class, 'updateProfile']);
-    Route::post('/usuarios/enviar-restablecimiento', [UserController::class, 'enviarRestablecimiento']);
-    Route::post('/usuarios/cambiar-password-obligatorio', [UserController::class, 'cambiarPasswordObligatorio']);
-    Route::post('/usuarios/logout', [UserController::class, 'logout']);
-    Route::get('/usuarios/me', [UserController::class, 'me']);
-    Route::post('/usuarios/importar-excel', [UserController::class, 'importarExcel']);
-
-    // Control Horario
+    // Control Horario (propio usuario)
     Route::post('/fichajes/actual', [TimeTrackingController::class, 'actual']);
     Route::post('/fichajes/iniciar', [TimeTrackingController::class, 'iniciar']);
     Route::post('/fichajes/pausar', [TimeTrackingController::class, 'pausar']);
     Route::post('/fichajes/finalizar', [TimeTrackingController::class, 'finalizar']);
     Route::get('/fichajes/usuario/{id_user}', [TimeTrackingController::class, 'porUsuario']);
     Route::get('/fichajes/usuario/{id_user}/exportar', [TimeTrackingController::class, 'exportarPorUsuario']);
-    Route::post('/fichajes/admin/crear', [TimeTrackingController::class, 'adminCrear']);
-    Route::put('/fichajes/admin/{id}', [TimeTrackingController::class, 'adminActualizar']);
-    Route::delete('/fichajes/admin/{id}', [TimeTrackingController::class, 'adminEliminar']);
 
-    // Bajas Médicas / Calendario Anual de Bajas
+    // Consulta de bajas propias / usuario
     Route::get('/bajas/usuario/{id_user}', [BajaController::class, 'porUsuario']);
-    Route::post('/bajas', [BajaController::class, 'store']);
-    Route::delete('/bajas/{id}', [BajaController::class, 'destroy']);
 
-    // Vacaciones
+    // Vacaciones (propio usuario)
     Route::get('/vacaciones/festivos', [VacacionController::class, 'festivos']);
     Route::get('/vacaciones/disponibles', [VacacionController::class, 'diasDisponibles']);
     Route::post('/vacaciones', [VacacionController::class, 'solicitar']);
     Route::get('/vacaciones/mis-vacaciones', [VacacionController::class, 'misVacaciones']);
-    Route::get('/vacaciones/todas', [VacacionController::class, 'todas']);
     Route::put('/vacaciones/{id}', [VacacionController::class, 'editar']);
-    Route::put('/vacaciones/{id}/estado', [VacacionController::class, 'cambiarEstado']);
     Route::put('/vacaciones/{id}/cancelar', [VacacionController::class, 'pedirCancelacion']);
+
+    // Gestión de vacaciones (Admins y Encargados)
+    Route::middleware('role:super_admin,admin,encargados')->group(function () {
+        Route::get('/vacaciones/todas', [VacacionController::class, 'todas']);
+        Route::put('/vacaciones/{id}/estado', [VacacionController::class, 'cambiarEstado']);
+    });
+
+    // Endpoints exclusivos de Administración (Super Admin y Admin)
+    Route::middleware('role:super_admin,admin')->group(function () {
+        // Almacén y productos (escritura y exportación)
+        Route::post('/productos', [ProductController::class, 'store']);
+        Route::post('/productos/update', [ProductController::class, 'update']);
+        Route::post('/productos/delete', [ProductController::class, 'destroy']);
+        Route::get('/productos/exportar', [ProductController::class, 'exportarExcel']);
+
+        // Centros de trabajo (escritura)
+        Route::post('/centros_trabajo', [CenterController::class, 'store']);
+        Route::post('/centros_trabajo/update', [CenterController::class, 'update']);
+        Route::post('/centros_trabajo/delete', [CenterController::class, 'destroy']);
+
+        // Gestión de usuarios
+        Route::post('/usuarios', [UserController::class, 'store']);
+        Route::post('/usuarios/update-role', [UserController::class, 'updateRole']);
+        Route::post('/usuarios/aprobar', [UserController::class, 'aprobar']);
+        Route::post('/usuarios/rechazar', [UserController::class, 'rechazar']);
+        Route::post('/usuarios/delete', [UserController::class, 'destroy']);
+        Route::post('/usuarios/update', [UserController::class, 'update']);
+        Route::post('/usuarios/enviar-restablecimiento', [UserController::class, 'enviarRestablecimiento']);
+        Route::post('/usuarios/importar-excel', [UserController::class, 'importarExcel']);
+
+        // Control Horario (administración)
+        Route::post('/fichajes/admin/crear', [TimeTrackingController::class, 'adminCrear']);
+        Route::put('/fichajes/admin/{id}', [TimeTrackingController::class, 'adminActualizar']);
+        Route::delete('/fichajes/admin/{id}', [TimeTrackingController::class, 'adminEliminar']);
+
+        // Bajas Médicas (administración)
+        Route::post('/bajas', [BajaController::class, 'store']);
+        Route::delete('/bajas/{id}', [BajaController::class, 'destroy']);
+    });
 
     // Notificaciones por rol
     Route::get('/notificaciones', [NotificationController::class, 'index']);

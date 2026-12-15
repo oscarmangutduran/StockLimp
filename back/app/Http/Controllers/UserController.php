@@ -12,28 +12,9 @@ use App\Mail\UserRejected;
 use App\Mail\PasswordResetMail;
 
 use App\Http\Requests\LoginRequest;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
-    public function __construct()
-    {
-        // Auto-sanación de la tabla users para asegurar las columnas api_token y foto_perfil
-        \Database\Seeders\StandardProductsSeeder::ensureSeeded();
-        try {
-            if (Schema::hasTable('users')) {
-                if (!Schema::hasColumn('users', 'api_token')) {
-                    DB::statement("ALTER TABLE users ADD COLUMN api_token VARCHAR(80) NULL UNIQUE AFTER password_hash");
-                }
-                if (!Schema::hasColumn('users', 'foto_perfil')) {
-                    DB::statement("ALTER TABLE users ADD COLUMN foto_perfil VARCHAR(255) NULL AFTER direccion");
-                }
-            }
-        } catch (\Exception $e) {
-            // Evitamos bloquear la aplicación si la base de datos no está disponible temporalmente
-        }
-    }
 
     public function login(LoginRequest $request)
     {
@@ -59,6 +40,12 @@ class UserController extends Controller
                 'success' => false,
                 'message' => 'Las credenciales no coinciden con nuestros registros.'
             ], 401);
+        }
+
+        // Migrar automáticamente contraseñas heredadas en texto plano a bcrypt
+        if (!$isBcrypt) {
+            $user->password_hash = Hash::make($credentials['password']);
+            $user->save();
         }
 
         if ($user->estado === 'pendiente') {
