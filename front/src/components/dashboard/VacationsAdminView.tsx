@@ -45,21 +45,44 @@ export default function VacationsAdminView({ baseUrl, userId }: VacationsAdminVi
     fetchVacaciones();
   }, []);
 
+  const formatVacationStatusLabel = (estado: string) => {
+    switch (estado) {
+      case 'aprobada':
+        return 'APROBADA';
+      case 'rechazada':
+        return 'RECHAZADA';
+      case 'cancelada':
+        return 'CANCELADA';
+      case 'solicita_cancelacion':
+        return 'SOLICITA CANCELACIÓN';
+      default:
+        return 'PENDIENTE';
+    }
+  };
+
   const changeStatus = async (id: number, nuevoEstado: string) => {
     try {
       const res = await fetch(`${baseUrl}/vacaciones/${id}/estado`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ estado: nuevoEstado, id_user_admin: userId })
       });
       const data = await res.json();
-      if (data.success) {
-        fetchVacaciones(); // refresh
+      if (res.ok && data.success) {
+        setVacaciones((prev) =>
+          prev.map((v) => (v.id_vacacion === id ? { ...v, estado: nuevoEstado } : v))
+        );
+        showAlert(
+          `El estado de la solicitud se ha cambiado a ${formatVacationStatusLabel(nuevoEstado)}.`,
+          'Estado cambiado correctamente'
+        );
+        fetchVacaciones();
       } else {
-        showAlert(data.message || 'Error al cambiar estado');
+        showAlert(data.message || 'Error al cambiar estado', 'Error');
       }
     } catch (e) {
       console.log('Error changing status', e);
+      showAlert('Error de conexión al cambiar el estado.', 'Error');
     }
   };
 
