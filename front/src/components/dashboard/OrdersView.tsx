@@ -13,7 +13,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import NativeSelect from '@/components/ui/NativeSelect';
 import { styles } from '../../css/OrdersView.styles';
-import { authFetch } from '../../utils/api';
+import { authFetch, withAuthTokenUrl } from '../../utils/api';
 
 // Subcomponentes modulares
 import {
@@ -560,7 +560,7 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
   };
 
   const handleOpenOrderDocument = (order: Order) => {
-    const docUrl = `${baseUrl}/pedidos/${order.id_pedido}/albaran`;
+    const docUrl = withAuthTokenUrl(`${baseUrl}/pedidos/${order.id_pedido}/albaran`);
     if (Platform.OS === 'web') {
       window.open(docUrl, '_blank', 'noopener,noreferrer');
     } else {
@@ -663,7 +663,7 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
 
   const handleExportExcel = () => {
     if (Platform.OS === 'web') {
-      window.open(`${baseUrl}/pedidos/exportar`, '_blank');
+      window.open(withAuthTokenUrl(`${baseUrl}/pedidos/exportar`), '_blank');
     } else {
       showCustomAlert('Función No Disponible', 'La descarga de Excel está disponible en la versión Web.', 'info');
     }

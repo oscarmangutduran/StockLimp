@@ -17,6 +17,7 @@ import { Calendar, LocaleConfig } from 'react-native-calendars';
 import Svg, { Circle } from 'react-native-svg';
 import ModalAlert from '@/components/common/ModalAlert';
 import AnnualBajasCalendar from './AnnualBajasCalendar';
+import { authFetch } from '@/utils/api';
 
 LocaleConfig.locales['es'] = {
   monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
@@ -146,7 +147,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${baseUrl}/fichajes/actual`, {
+      const res = await authFetch(`${baseUrl}/fichajes/actual`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id_user: userId }),
@@ -167,20 +168,20 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
         setElapsedSeconds(0);
       }
 
-      const vacRes = await fetch(`${baseUrl}/vacaciones/mis-vacaciones?id_user=${userId}`);
+      const vacRes = await authFetch(`${baseUrl}/vacaciones/mis-vacaciones?id_user=${userId}`);
       const vacData = await vacRes.json();
       if (vacData.success) {
         setVacaciones(vacData.vacaciones);
       }
 
-      const diasRes = await fetch(`${baseUrl}/vacaciones/disponibles?id_user=${userId}`);
+      const diasRes = await authFetch(`${baseUrl}/vacaciones/disponibles?id_user=${userId}`);
       const diasData = await diasRes.json();
       if (diasData.success) {
         setDiasDisponibles(diasData.dias_disponibles);
       }
 
       try {
-        const festRes = await fetch(`${baseUrl}/vacaciones/festivos?id_user=${userId}`);
+        const festRes = await authFetch(`${baseUrl}/vacaciones/festivos?id_user=${userId}`);
         const festData = await festRes.json();
         if (festData.success && festData.festivos) {
           setFestivos(festData.festivos);
@@ -231,7 +232,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
   const handlePlay = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${baseUrl}/fichajes/iniciar`, {
+      const res = await authFetch(`${baseUrl}/fichajes/iniciar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id_user: userId }),
@@ -263,7 +264,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
 
     setLoading(true);
     try {
-      const res = await fetch(`${baseUrl}/fichajes/pausar`, {
+      const res = await authFetch(`${baseUrl}/fichajes/pausar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id_user: userId }),
@@ -315,7 +316,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
       }
 
       const endpoint = modalAction === 'pause' ? `${baseUrl}/fichajes/pausar` : `${baseUrl}/fichajes/finalizar`;
-      const res = await fetch(endpoint, {
+      const res = await authFetch(endpoint, {
         method: 'POST',
         body: formData,
       });
@@ -372,7 +373,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
         : `${baseUrl}/vacaciones`;
       const method = editingVacationId ? 'PUT' : 'POST';
 
-      const res = await fetch(url, {
+      const res = await authFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
@@ -420,7 +421,7 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
 
   const cancelVacation = async (id_vacacion: number) => {
     try {
-      const res = await fetch(`${baseUrl}/vacaciones/${id_vacacion}/cancelar`, {
+      const res = await authFetch(`${baseUrl}/vacaciones/${id_vacacion}/cancelar`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id_user: userId }),

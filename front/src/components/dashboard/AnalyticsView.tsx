@@ -14,6 +14,7 @@ import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 import ModalAlert from '@/components/common/ModalAlert';
 import NativeSelect from '@/components/ui/NativeSelect';
 import { styles } from '../../css/AnalyticsView.styles';
+import { authFetch } from '@/utils/api';
 
 interface Product {
   id_producto: number;
@@ -111,8 +112,8 @@ export default function AnalyticsView({ baseUrl }: AnalyticsViewProps) {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const productsRes = await fetch(`${baseUrl}/productos`);
-      const ordersRes = await fetch(`${baseUrl}/pedidos`);
+      const productsRes = await authFetch(`${baseUrl}/productos`);
+      const ordersRes = await authFetch(`${baseUrl}/pedidos`);
 
       let fetchedProducts: Product[] = [];
       let fetchedOrders: Order[] = [];

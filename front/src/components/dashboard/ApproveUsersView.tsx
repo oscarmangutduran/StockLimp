@@ -10,6 +10,7 @@ import { Feather } from '@expo/vector-icons';
 import ModalAlert from '@/components/common/ModalAlert';
 import NativeSelect from '@/components/ui/NativeSelect';
 import { styles } from '../../css/ApproveUsersView.styles';
+import { authFetch } from '@/utils/api';
 
 interface ApproveUsersViewProps {
   baseUrl: string;
@@ -39,7 +40,7 @@ export default function ApproveUsersView({ baseUrl }: ApproveUsersViewProps) {
     setFormSuccess(false);
 
     try {
-      const response = await fetch(`${baseUrl}/usuarios`, {
+      const response = await authFetch(`${baseUrl}/usuarios`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({

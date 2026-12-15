@@ -18,6 +18,7 @@ import { Feather } from '@expo/vector-icons';
 import NativeSelect from '@/components/ui/NativeSelect';
 import PaginationControls from '@/components/ui/PaginationControls';
 import { styles } from '../../css/CentersView.styles';
+import { authFetch } from '@/utils/api';
 
 interface CenterUser {
   id_user: number;
@@ -135,7 +136,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
   const fetchCenters = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${baseUrl}/centros_trabajo`);
+      const response = await authFetch(`${baseUrl}/centros_trabajo`);
       if (response.ok) {
         const data = await response.json();
         setCenters(data);
@@ -198,13 +199,13 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
     try {
       let response;
       if (modalType === 'create') {
-        response = await fetch(`${baseUrl}/centros_trabajo`, {
+        response = await authFetch(`${baseUrl}/centros_trabajo`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
       } else {
-        response = await fetch(`${baseUrl}/centros_trabajo/update`, {
+        response = await authFetch(`${baseUrl}/centros_trabajo/update`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...payload, id_centro: selectedCenter?.id_centro }),
@@ -233,7 +234,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
   const handleDelete = async (id: number) => {
     const confirmDelete = () => {
       setLoading(true);
-      fetch(`${baseUrl}/centros_trabajo/delete`, {
+      authFetch(`${baseUrl}/centros_trabajo/delete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: id }),

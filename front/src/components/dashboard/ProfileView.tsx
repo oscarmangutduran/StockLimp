@@ -12,6 +12,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import ModalAlert from '@/components/common/ModalAlert';
 import { styles } from '../../css/ProfileView.styles';
+import { authFetch } from '@/utils/api';
 
 interface UserData {
   id_user: number;
@@ -105,7 +106,7 @@ export default function ProfileView({ baseUrl, user, onUpdateUser }: ProfileView
         payload.foto_perfil_clear = true;
       }
 
-      const response = await fetch(`${baseUrl}/usuarios/update-profile`, {
+      const response = await authFetch(`${baseUrl}/usuarios/update-profile`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

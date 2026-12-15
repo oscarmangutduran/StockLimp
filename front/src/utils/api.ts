@@ -121,9 +121,23 @@ export function getAuthHeaders(customHeaders: Record<string, string> = {}): Reco
  */
 export async function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
   const headers = getAuthHeaders((options.headers as Record<string, string>) || {});
-  
+
+  if (typeof FormData !== 'undefined' && options.body instanceof FormData) {
+    delete headers['Content-Type'];
+  }
+
   return fetch(url, {
     ...options,
     headers,
   });
+}
+
+/**
+ * Añade ?api_token=... a URLs que se abren externamente (window.open / Linking.openURL)
+ */
+export function withAuthTokenUrl(url: string): string {
+  const token = getAuthToken();
+  if (!token) return url;
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}api_token=${encodeURIComponent(token)}`;
 }

@@ -11,6 +11,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { authFetch } from '@/utils/api';
 
 interface BajaItem {
   id: number;
@@ -63,7 +64,7 @@ export default function AnnualBajasCalendar({
   const fetchBajas = useCallback(async (targetYear: number) => {
     setLoading(true);
     try {
-      const res = await fetch(`${baseUrl}/bajas/usuario/${userId}?year=${targetYear}`);
+      const res = await authFetch(`${baseUrl}/bajas/usuario/${userId}?year=${targetYear}`);
       const data = await res.json();
       if (res.ok && data.success) {
         const dias: string[] = Array.isArray(data.dias_baja) ? data.dias_baja : [];
@@ -108,7 +109,7 @@ export default function AnnualBajasCalendar({
     }
     setSaving(true);
     try {
-      const res = await fetch(`${baseUrl}/bajas`, {
+      const res = await authFetch(`${baseUrl}/bajas`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
@@ -141,7 +142,7 @@ export default function AnnualBajasCalendar({
 
   const handleDeleteBaja = async (id: number) => {
     try {
-      const res = await fetch(`${baseUrl}/bajas/${id}?id_user_admin=${adminUserId}`, {
+      const res = await authFetch(`${baseUrl}/bajas/${id}?id_user_admin=${adminUserId}`, {
         method: 'DELETE',
         headers: { 'Accept': 'application/json' },
       });

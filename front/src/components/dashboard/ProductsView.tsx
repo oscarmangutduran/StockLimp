@@ -21,6 +21,7 @@ import ModalAlert from '@/components/common/ModalAlert';
 import NativeSelect from '@/components/ui/NativeSelect';
 import PaginationControls from '@/components/ui/PaginationControls';
 import { styles } from '../../css/ProductsView.styles';
+import { authFetch, withAuthTokenUrl } from '@/utils/api';
 
 interface Product {
   id_producto: number;
@@ -128,7 +129,7 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${baseUrl}/productos`);
+      const response = await authFetch(`${baseUrl}/productos`);
       if (response.ok) {
         const data = await response.json();
         setProducts(data);
@@ -215,13 +216,13 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
     try {
       let response;
       if (modalType === 'create') {
-        response = await fetch(`${baseUrl}/productos`, {
+        response = await authFetch(`${baseUrl}/productos`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
       } else {
-        response = await fetch(`${baseUrl}/productos/update`, {
+        response = await authFetch(`${baseUrl}/productos/update`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...payload, id_producto: selectedProduct?.id_producto }),
@@ -250,7 +251,7 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
   const handleDelete = async (id: number) => {
     const confirmDelete = () => {
       setLoading(true);
-      fetch(`${baseUrl}/productos/delete`, {
+      authFetch(`${baseUrl}/productos/delete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id_producto: id }),
@@ -285,7 +286,7 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
 
   const handleExportExcel = () => {
     if (Platform.OS === 'web') {
-      window.open(`${baseUrl}/productos/exportar`, '_blank');
+      window.open(withAuthTokenUrl(`${baseUrl}/productos/exportar`), '_blank');
     } else {
       showAlert('La descarga de Excel está disponible en la versión Web.');
     }

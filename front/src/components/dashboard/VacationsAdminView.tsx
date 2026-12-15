@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView
 import { Feather } from '@expo/vector-icons';
 import ModalAlert from '@/components/common/ModalAlert';
 import { styles } from '../../css/VacationsAdminView.styles';
+import { authFetch } from '@/utils/api';
 
 interface VacationsAdminViewProps {
   baseUrl: string;
@@ -29,7 +30,7 @@ export default function VacationsAdminView({ baseUrl, userId }: VacationsAdminVi
   const fetchVacaciones = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${baseUrl}/vacaciones/todas`);
+      const res = await authFetch(`${baseUrl}/vacaciones/todas`);
       const data = await res.json();
       if (data.success) {
         setVacaciones(data.vacaciones);
@@ -62,7 +63,7 @@ export default function VacationsAdminView({ baseUrl, userId }: VacationsAdminVi
 
   const changeStatus = async (id: number, nuevoEstado: string) => {
     try {
-      const res = await fetch(`${baseUrl}/vacaciones/${id}/estado`, {
+      const res = await authFetch(`${baseUrl}/vacaciones/${id}/estado`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ estado: nuevoEstado, id_user_admin: userId })

@@ -15,7 +15,7 @@ services:
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
-        value: true
+        value: false
       - key: APP_KEY
         generateValue: true
       - key: APP_URL
@@ -33,13 +33,15 @@ services:
       - key: MAIL_USERNAME
         value: mangutduranoscar@gmail.com
       - key: MAIL_PASSWORD
-        value: "onlc rzpn vagw fftr"
+        sync: false
       - key: MAIL_ENCRYPTION
         value: tls
       - key: MAIL_FROM_ADDRESS
         value: "direccion@adarvelimpiezas.net"
       - key: MAIL_FROM_NAME
         value: StockLimp
+      - key: GEMINI_API_KEY
+        sync: false
 
   # Sitio Estático para el Frontend (Expo Web)
   - type: web

@@ -21,6 +21,7 @@ import NativeSelect from '@/components/ui/NativeSelect';
 import PaginationControls from '@/components/ui/PaginationControls';
 import AnnualBajasCalendar from './AnnualBajasCalendar';
 import { styles } from '../../css/ControlPanelView.styles';
+import { authFetch, withAuthTokenUrl } from '@/utils/api';
 
 interface CenterRef {
   id_centro: number;
@@ -168,7 +169,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
   const uploadExcelFormData = async (formData: FormData) => {
     setImportingExcel(true);
     try {
-      const response = await fetch(`${baseUrl}/usuarios/importar-excel`, {
+      const response = await authFetch(`${baseUrl}/usuarios/importar-excel`, {
         method: 'POST',
         body: formData,
       });
@@ -230,7 +231,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
   const fetchUsersAndMetrics = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${baseUrl}/usuarios`);
+      const response = await authFetch(`${baseUrl}/usuarios`);
       if (response.ok) {
         const data = await response.json();
         setUsers(data);
@@ -241,19 +242,19 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
       }
 
       // Fetch other lists for counts
-      const productsRes = await fetch(`${baseUrl}/productos`);
+      const productsRes = await authFetch(`${baseUrl}/productos`);
       if (productsRes.ok) {
         const data = await productsRes.json();
         setProductCount(data.length);
       }
 
-      const ordersRes = await fetch(`${baseUrl}/pedidos`);
+      const ordersRes = await authFetch(`${baseUrl}/pedidos`);
       if (ordersRes.ok) {
         const data = await ordersRes.json();
         setOrderCount(data.length);
       }
 
-      const centersRes = await fetch(`${baseUrl}/centros_trabajo`);
+      const centersRes = await authFetch(`${baseUrl}/centros_trabajo`);
       if (centersRes.ok) {
         const data = await centersRes.json();
         setCenters(data);
@@ -332,7 +333,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
           id_centro: formCentroIds.length > 0 ? formCentroIds[0] : null,
         };
 
-        const response = await fetch(`${baseUrl}/usuarios`, {
+        const response = await authFetch(`${baseUrl}/usuarios`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify(createPayload),
@@ -361,7 +362,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
         id_centro: formCentroIds.length > 0 ? formCentroIds[0] : null
       };
 
-      const response = await fetch(`${baseUrl}/usuarios/update`, {
+      const response = await authFetch(`${baseUrl}/usuarios/update`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload),
@@ -403,7 +404,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
     const executeReset = async () => {
       setLoading(true);
       try {
-        const response = await fetch(`${baseUrl}/usuarios/enviar-restablecimiento`, {
+        const response = await authFetch(`${baseUrl}/usuarios/enviar-restablecimiento`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id_user: user.id_user }),
@@ -443,7 +444,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
     const executeDelete = async () => {
       setLoading(true);
       try {
-        const response = await fetch(`${baseUrl}/usuarios/delete`, {
+        const response = await authFetch(`${baseUrl}/usuarios/delete`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id_user: user.id_user }),
@@ -491,7 +492,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
       if (toDate.trim()) params.append('fecha_hasta', toDate.trim());
       const queryStr = params.toString() ? `?${params.toString()}` : '';
 
-      const response = await fetch(`${baseUrl}/fichajes/usuario/${idUser}${queryStr}`);
+      const response = await authFetch(`${baseUrl}/fichajes/usuario/${idUser}${queryStr}`);
       const data = await response.json();
       if (response.ok && data.success) {
         setUserHours(Array.isArray(data.semanas) ? data.semanas : []);
@@ -566,7 +567,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
       const url = isEdit
         ? `${baseUrl}/fichajes/admin/${editingFichajeId}`
         : `${baseUrl}/fichajes/admin/crear`;
-      const response = await fetch(url, {
+      const response = await authFetch(url, {
         method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
@@ -604,7 +605,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
       onConfirm: async () => {
         setAlertConfig({ visible: false, message: '' });
         try {
-          const response = await fetch(
+          const response = await authFetch(
             `${baseUrl}/fichajes/admin/${f.id}?id_user_admin=${currentUser.id_user}`,
             {
               method: 'DELETE',
@@ -1673,7 +1674,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                   const targetHoursNum = Math.max(0, parseFloat(stipulatedHours.replace(',', '.')) || 40);
                   params.append('jornada_horas', String(targetHoursNum));
                   const qs = params.toString();
-                  const downloadUrl = `${baseUrl}/fichajes/usuario/${hoursUser.id_user}/exportar${qs ? `?${qs}` : ''}`;
+                  const downloadUrl = withAuthTokenUrl(`${baseUrl}/fichajes/usuario/${hoursUser.id_user}/exportar${qs ? `?${qs}` : ''}`);
                   if (Platform.OS === 'web') {
                     const a = document.createElement('a');
                     a.href = downloadUrl;
