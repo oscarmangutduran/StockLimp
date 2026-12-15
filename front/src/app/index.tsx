@@ -27,7 +27,8 @@ import ProfileView from '@/components/dashboard/ProfileView';
 import TimeTrackingView from '@/components/dashboard/TimeTrackingView';
 import VacationsAdminView from '@/components/dashboard/VacationsAdminView';
 import DownloadsView from '@/components/dashboard/DownloadsView';
-import { setAuthSession, clearAuthSession, getSessionUser, getAuthToken } from '@/utils/api';
+import { setAuthSession, clearAuthSession, getSessionUser, getAuthToken, authFetch } from '@/utils/api';
+import NotificationsModal, { AppNotification } from '@/components/common/NotificationsModal';
 import { styles } from '../css/index.styles';
 
 const cleaningWorkerImg = require('../images/equipo.jpg');
@@ -93,6 +94,84 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   
   // Mobile sidebar menu drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Notifications states (para todos los roles)
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
+
+  const unreadNotificationsCount = notifications.filter((n) => !readNotificationIds.includes(n.id)).length;
+
+  const persistReadNotifications = (ids: string[], uid?: number) => {
+    if (Platform.OS === 'web' && uid) {
+      try {
+        localStorage.setItem(`stocklimp_read_notifs_${uid}`, JSON.stringify(ids));
+      } catch {}
+    }
+  };
+
+  const fetchNotifications = React.useCallback(async (uid?: number) => {
+    const targetId = uid || user?.id_user;
+    if (!targetId) return;
+    setNotificationsLoading(true);
+    try {
+      const res = await authFetch(`${BASE_URL}/notificaciones?id_user=${targetId}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.success && Array.isArray(data.notifications)) {
+          setNotifications(data.notifications);
+        }
+      }
+    } catch {
+      // Silenciar errores transitorios de red en polling de notificaciones
+    } finally {
+      setNotificationsLoading(false);
+    }
+  }, [user?.id_user]);
+
+  useEffect(() => {
+    if (!user?.id_user) {
+      setNotifications([]);
+      setReadNotificationIds([]);
+      return;
+    }
+
+    if (Platform.OS === 'web') {
+      try {
+        const stored = localStorage.getItem(`stocklimp_read_notifs_${user.id_user}`);
+        setReadNotificationIds(stored ? JSON.parse(stored) : []);
+      } catch {
+        setReadNotificationIds([]);
+      }
+    }
+
+    fetchNotifications(user.id_user);
+    const interval = setInterval(() => {
+      fetchNotifications(user.id_user);
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, [user?.id_user, fetchNotifications]);
+
+  const handleMarkAllNotificationsRead = () => {
+    const merged = Array.from(new Set([...readNotificationIds, ...notifications.map((n) => n.id)]));
+    setReadNotificationIds(merged);
+    persistReadNotifications(merged, user?.id_user);
+  };
+
+  const handleSelectNotification = (notif: AppNotification) => {
+    if (!readNotificationIds.includes(notif.id)) {
+      const updated = [...readNotificationIds, notif.id];
+      setReadNotificationIds(updated);
+      persistReadNotifications(updated, user?.id_user);
+    }
+    setNotificationsOpen(false);
+    setMobileMenuOpen(false);
+    if (notif.tab) {
+      changeTab(notif.tab as TabType);
+    }
+  };
 
   // Redirect to default route on Web when logged in on root path '/'
   useEffect(() => {
@@ -555,6 +634,58 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           )}
         </TouchableOpacity>
 
+        {/* Notifications Button (visible para todos los roles) */}
+        <TouchableOpacity
+          style={[
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginHorizontal: isCompactMenu ? 12 : 16,
+              marginBottom: isCompactMenu ? 8 : 12,
+              paddingHorizontal: 12,
+              paddingVertical: isCompactMenu ? 8 : 10,
+              borderRadius: 10,
+              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              borderWidth: 1,
+              borderColor: unreadNotificationsCount > 0 ? 'rgba(249, 115, 22, 0.55)' : 'rgba(255, 255, 255, 0.12)',
+            },
+          ]}
+          onPress={() => {
+            setNotificationsOpen(true);
+            setMobileMenuOpen(false);
+            fetchNotifications();
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Feather
+              name="bell"
+              size={menuIconSize}
+              color={unreadNotificationsCount > 0 ? '#F97316' : '#CBD5E1'}
+            />
+            <Text style={{ color: '#F8FAFC', fontSize: isCompactMenu ? 13 : 14, fontWeight: '600' }}>
+              Notificaciones
+            </Text>
+          </View>
+          {unreadNotificationsCount > 0 && (
+            <View
+              style={{
+                minWidth: 22,
+                height: 22,
+                borderRadius: 11,
+                backgroundColor: '#EF4444',
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingHorizontal: 6,
+              }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800' }}>
+                {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
+              </Text>
+            </View>
+          )}
+        </TouchableOpacity>
+
         {/* Navigation Items */}
         <ScrollView
           style={{ flex: 1 }}
@@ -770,7 +901,37 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
                 <Feather name={mobileMenuOpen ? 'x' : 'menu'} size={24} color="#FFFFFF" />
               </TouchableOpacity>
               <Text style={styles.mobileHeaderTitle}>StockLimp</Text>
-              <View style={{ width: 24 }} /> {/* Balance space */}
+              <TouchableOpacity
+                onPress={() => {
+                  setNotificationsOpen(true);
+                  fetchNotifications();
+                }}
+                style={{ padding: 4, position: 'relative' }}
+              >
+                <Feather name="bell" size={22} color="#FFFFFF" />
+                {unreadNotificationsCount > 0 && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: -2,
+                      right: -4,
+                      minWidth: 18,
+                      height: 18,
+                      borderRadius: 9,
+                      backgroundColor: '#EF4444',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      paddingHorizontal: 4,
+                      borderWidth: 1.5,
+                      borderColor: '#0F172A',
+                    }}
+                  >
+                    <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>
+                      {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
             </View>
 
             {/* Mobile Menu Drawer Overlay */}
@@ -788,6 +949,17 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             </ScrollView>
           </View>
         )}
+
+        <NotificationsModal
+          visible={notificationsOpen}
+          notifications={notifications}
+          readIds={readNotificationIds}
+          loading={notificationsLoading}
+          onClose={() => setNotificationsOpen(false)}
+          onRefresh={() => fetchNotifications()}
+          onMarkAllRead={handleMarkAllNotificationsRead}
+          onSelectNotification={handleSelectNotification}
+        />
       </SafeAreaView>
     );
   }
