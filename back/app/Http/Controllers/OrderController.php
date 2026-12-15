@@ -269,37 +269,28 @@ class OrderController extends Controller
 
         $rowsHtml = '';
         $totalUnidades = 0;
-        $totalImporte = 0.0;
 
         foreach ($order->detalles as $det) {
             $prodNombre = $det->producto ? $det->producto->nombre : 'Producto #' . $det->id_producto;
             $sku = $det->producto && $det->producto->sku ? $det->producto->sku : '—';
             $toxico = $det->producto && $det->producto->es_toxico ? 'SÍ' : 'NO';
             $cant = (float) ($det->cantidad_solicitada ?? 0);
-            $precio = $det->producto ? (float) $det->producto->precio_unidad : 0.0;
-            $subtotal = (float) ($det->precio_total_linea ?? ($cant * $precio));
 
             $totalUnidades += $cant;
-            $totalImporte += $subtotal;
 
             $cantFmt = floor($cant) == $cant ? (string) (int) $cant : number_format($cant, 2, ',', '.');
-            $precioFmt = number_format($precio, 2, ',', '.') . ' €';
-            $subFmt = number_format($subtotal, 2, ',', '.') . ' €';
 
             $rowsHtml .= '<tr>'
                 . '<td>' . $e($prodNombre) . '</td>'
                 . '<td>' . $e($sku) . '</td>'
                 . '<td style="text-align:center;">' . $e($toxico) . '</td>'
                 . '<td style="text-align:right;font-weight:600;">' . $e($cantFmt) . '</td>'
-                . '<td style="text-align:right;">' . $e($precioFmt) . '</td>'
-                . '<td style="text-align:right;font-weight:700;">' . $e($subFmt) . '</td>'
                 . '</tr>';
         }
 
         $totalUdsFmt = floor($totalUnidades) == $totalUnidades
             ? (string) (int) $totalUnidades
             : number_format($totalUnidades, 2, ',', '.');
-        $totalImpFmt = number_format($totalImporte, 2, ',', '.') . ' €';
 
         $obsHtml = $observaciones !== ''
             ? '<div class="obs-box"><strong>Observaciones:</strong> ' . nl2br($e($observaciones)) . '</div>'
@@ -383,8 +374,6 @@ class OrderController extends Controller
           <th>SKU</th>
           <th style="text-align:center;">Tóxico</th>
           <th style="text-align:right;">Cantidad</th>
-          <th style="text-align:right;">Precio Ud.</th>
-          <th style="text-align:right;">Subtotal</th>
         </tr>
       </thead>
       <tbody>
@@ -394,7 +383,6 @@ class OrderController extends Controller
 
     <div class="totals">
       <span>Total unidades: {$e($totalUdsFmt)}</span>
-      <span>Total pedido: {$e($totalImpFmt)}</span>
     </div>
 
     {$obsHtml}
