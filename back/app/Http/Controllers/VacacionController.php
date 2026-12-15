@@ -196,16 +196,16 @@ class VacacionController extends Controller
         ]);
 
         $userSolicitante = \App\Models\User::find($request->id_user);
-        dispatch(function () use ($vacacion, $userSolicitante) {
-            try {
-                $encargados = \App\Models\User::where('rol', 'encargados')->get();
-                foreach ($encargados as $encargado) {
-                    \Illuminate\Support\Facades\Mail::to($encargado->email)->send(new \App\Mail\VacationRequestedMail($vacacion, $userSolicitante));
+        try {
+            $encargados = \App\Models\User::where('rol', 'encargados')->get();
+            foreach ($encargados as $encargado) {
+                if (!empty($encargado->email)) {
+                    \Illuminate\Support\Facades\Mail::to($encargado->email)->queue(new \App\Mail\VacationRequestedMail($vacacion, $userSolicitante));
                 }
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error("Error enviando correo de vacaciones: " . $e->getMessage());
             }
-        })->afterResponse();
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error("Error encolando correo de vacaciones: " . $e->getMessage());
+        }
 
         return response()->json(['success' => true, 'vacacion' => $vacacion]);
     }

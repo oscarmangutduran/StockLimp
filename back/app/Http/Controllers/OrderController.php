@@ -114,15 +114,13 @@ class OrderController extends Controller
         $order = Order::with('usuario', 'centro')->find($validated['id_pedido']);
         $order->update(['estado' => strtoupper($validated['estado'])]);
 
-        // Si el usuario es de rol 'usuario', enviar correo después de enviar la respuesta
-        if ($order->usuario && $order->usuario->rol === 'usuario') {
-            dispatch(function () use ($order) {
-                try {
-                    \Illuminate\Support\Facades\Mail::to($order->usuario->email)->send(new \App\Mail\OrderStatusUpdated($order));
-                } catch (\Exception $e) {
-                    \Illuminate\Support\Facades\Log::error("Error enviando correo de cambio de estado: " . $e->getMessage());
-                }
-            })->afterResponse();
+        // Si el usuario es de rol 'usuario', encolar correo para no bloquear la respuesta HTTP
+        if ($order->usuario && $order->usuario->rol === 'usuario' && !empty($order->usuario->email)) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($order->usuario->email)->queue(new \App\Mail\OrderStatusUpdated($order));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error("Error encolando correo de cambio de estado: " . $e->getMessage());
+            }
         }
 
         return response()->json(['success' => true, 'order' => $order], 200);
@@ -228,17 +226,15 @@ class OrderController extends Controller
         // Cargar los pedidos actualizados para enviar los correos
         $orders = Order::with('usuario', 'centro')->whereIn('id_pedido', $request->ids)->get();
 
-        dispatch(function () use ($orders) {
-            foreach ($orders as $order) {
-                if ($order->usuario && $order->usuario->rol === 'usuario') {
-                    try {
-                        \Illuminate\Support\Facades\Mail::to($order->usuario->email)->send(new \App\Mail\OrderStatusUpdated($order));
-                    } catch (\Exception $e) {
-                        \Illuminate\Support\Facades\Log::error("Error enviando correo de cambio de estado masivo: " . $e->getMessage());
-                    }
+        foreach ($orders as $order) {
+            if ($order->usuario && $order->usuario->rol === 'usuario' && !empty($order->usuario->email)) {
+                try {
+                    \Illuminate\Support\Facades\Mail::to($order->usuario->email)->queue(new \App\Mail\OrderStatusUpdated($order));
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::error("Error encolando correo de cambio de estado masivo: " . $e->getMessage());
                 }
             }
-        })->afterResponse();
+        }
 
         return response()->json(['success' => true, 'message' => 'Pedidos actualizados correctamente'], 200);
     }
