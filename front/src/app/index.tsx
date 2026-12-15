@@ -117,7 +117,14 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             'Authorization': `Bearer ${savedToken}`,
           },
         })
-          .then((res) => (res.ok ? res.json() : null))
+          .then((res) => {
+            if (res.status === 401) {
+              clearAuthSession();
+              setUser(null);
+              return null;
+            }
+            return res.ok ? res.json() : null;
+          })
           .then((meData) => {
             if (meData && meData.success && meData.user) {
               const refreshed = { ...existingUser, ...meData.user, token: savedToken };
