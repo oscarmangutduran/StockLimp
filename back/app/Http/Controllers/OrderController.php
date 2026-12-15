@@ -242,4 +242,172 @@ class OrderController extends Controller
 
         return response()->json(['success' => true, 'message' => 'Pedidos actualizados correctamente'], 200);
     }
+
+    /**
+     * Genera el albarán imprimible / PDF (HTML) de un pedido individual para el repartidor.
+     */
+    public function albaran($id)
+    {
+        $order = Order::with(['usuario', 'centro', 'detalles.producto'])->find($id);
+        if (!$order) {
+            return response('Pedido no encontrado.', 404);
+        }
+
+        $e = static fn ($val) => htmlspecialchars((string) ($val ?? ''), ENT_QUOTES, 'UTF-8');
+
+        $operario = $order->usuario
+            ? trim($order->usuario->nombre . ' ' . ($order->usuario->apellido ?? ''))
+            : 'N/A';
+        $centroNombre = $order->centro ? $order->centro->nombre : 'Sin centro asignado';
+        $centroDir = $order->centro ? ($order->centro->direccion ?? '') : '';
+        $centroCiudad = $order->centro ? ($order->centro->ciudad ?? '') : '';
+        $centroTel = $order->centro ? ($order->centro->telefono ?? '') : '';
+        $ruta = $order->centro && $order->centro->numero_ruta ? 'Ruta ' . $order->centro->numero_ruta : 'Sin ruta';
+        $fecha = $order->fecha_creacion ?: date('Y-m-d H:i:s');
+        $estado = $order->estado ?: 'PENDIENTE';
+        $observaciones = trim((string) ($order->observaciones ?? ''));
+
+        $rowsHtml = '';
+        $totalUnidades = 0;
+        $totalImporte = 0.0;
+
+        foreach ($order->detalles as $det) {
+            $prodNombre = $det->producto ? $det->producto->nombre : 'Producto #' . $det->id_producto;
+            $sku = $det->producto && $det->producto->sku ? $det->producto->sku : '—';
+            $toxico = $det->producto && $det->producto->es_toxico ? 'SÍ' : 'NO';
+            $cant = (float) ($det->cantidad_solicitada ?? 0);
+            $precio = $det->producto ? (float) $det->producto->precio_unidad : 0.0;
+            $subtotal = (float) ($det->precio_total_linea ?? ($cant * $precio));
+
+            $totalUnidades += $cant;
+            $totalImporte += $subtotal;
+
+            $cantFmt = floor($cant) == $cant ? (string) (int) $cant : number_format($cant, 2, ',', '.');
+            $precioFmt = number_format($precio, 2, ',', '.') . ' €';
+            $subFmt = number_format($subtotal, 2, ',', '.') . ' €';
+
+            $rowsHtml .= '<tr>'
+                . '<td>' . $e($prodNombre) . '</td>'
+                . '<td>' . $e($sku) . '</td>'
+                . '<td style="text-align:center;">' . $e($toxico) . '</td>'
+                . '<td style="text-align:right;font-weight:600;">' . $e($cantFmt) . '</td>'
+                . '<td style="text-align:right;">' . $e($precioFmt) . '</td>'
+                . '<td style="text-align:right;font-weight:700;">' . $e($subFmt) . '</td>'
+                . '</tr>';
+        }
+
+        $totalUdsFmt = floor($totalUnidades) == $totalUnidades
+            ? (string) (int) $totalUnidades
+            : number_format($totalUnidades, 2, ',', '.');
+        $totalImpFmt = number_format($totalImporte, 2, ',', '.') . ' €';
+
+        $obsHtml = $observaciones !== ''
+            ? '<div class="obs-box"><strong>Observaciones:</strong> ' . nl2br($e($observaciones)) . '</div>'
+            : '';
+
+        $html = <<<HTML
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Albarán Pedido #{$e($order->id_pedido)} - StockLimp</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #1E293B; margin: 0; padding: 24px; background: #F1F5F9; }
+    .sheet { max-width: 820px; margin: 0 auto; background: #FFFFFF; border-radius: 12px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .toolbar { max-width: 820px; margin: 0 auto 14px; display: flex; justify-content: flex-end; gap: 10px; }
+    .btn { background: #5C8E8D; color: #FFFFFF; border: none; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: #4A7877; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #5C8E8D; padding-bottom: 16px; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+    .brand { font-size: 24px; font-weight: 800; color: #0F766E; letter-spacing: 0.5px; }
+    .subbrand { font-size: 12px; color: #64748B; margin-top: 4px; }
+    .doc-meta { text-align: right; }
+    .doc-title { font-size: 18px; font-weight: 700; color: #0F172A; }
+    .badge { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: #E0F2FE; color: #0369A1; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px; font-size: 13px; line-height: 1.55; }
+    .box h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; color: #5C8E8D; letter-spacing: 0.5px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13px; }
+    th { background: #5C8E8D; color: #FFFFFF; text-align: left; padding: 10px 12px; font-weight: 700; }
+    td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; }
+    tr:nth-child(even) td { background: #F8FAFC; }
+    .totals { display: flex; justify-content: flex-end; gap: 24px; padding: 12px 14px; background: #F0FDFA; border: 1px solid #CCFBF1; border-radius: 8px; font-size: 14px; font-weight: 700; color: #0F766E; }
+    .obs-box { margin-top: 16px; padding: 12px 14px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; font-size: 13px; }
+    .sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+    .sign-box { border-top: 1px dashed #94A3B8; padding-top: 8px; font-size: 12px; color: #64748B; min-height: 60px; }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .toolbar { display: none !important; }
+      .sheet { box-shadow: none; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+  </div>
+  <div class="sheet">
+    <div class="header">
+      <div>
+        <div class="brand">STOCKLIMP</div>
+        <div class="subbrand">Adarve Limpiezas — Albarán de Entrega</div>
+      </div>
+      <div class="doc-meta">
+        <div class="doc-title">Pedido #{$e($order->id_pedido)}</div>
+        <div style="font-size:12px;color:#475569;margin-top:4px;">Fecha: {$e($fecha)}</div>
+        <div class="badge">{$e($estado)} · {$e($ruta)}</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="box">
+        <h4>Centro de Destino</h4>
+        <div><strong>{$e($centroNombre)}</strong></div>
+        <div>{$e($centroDir)}</div>
+        <div>{$e($centroCiudad)}</div>
+        <div>Tel: {$e($centroTel ?: '—')}</div>
+      </div>
+      <div class="box">
+        <h4>Operario Solicitante</h4>
+        <div><strong>{$e($operario)}</strong></div>
+        <div>Email: {$e($order->usuario->email ?? '—')}</div>
+        <div>Ruta asignada: {$e($ruta)}</div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>SKU</th>
+          <th style="text-align:center;">Tóxico</th>
+          <th style="text-align:right;">Cantidad</th>
+          <th style="text-align:right;">Precio Ud.</th>
+          <th style="text-align:right;">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {$rowsHtml}
+      </tbody>
+    </table>
+
+    <div class="totals">
+      <span>Total unidades: {$e($totalUdsFmt)}</span>
+      <span>Total pedido: {$e($totalImpFmt)}</span>
+    </div>
+
+    {$obsHtml}
+
+    <div class="sign-grid">
+      <div class="sign-box">Firma del Repartidor:</div>
+      <div class="sign-box">Firma y DNI del Receptor en Centro / Fecha de entrega:</div>
+    </div>
+  </div>
+</body>
+</html>
+HTML;
+
+        return response($html, 200)->header('Content-Type', 'text/html; charset=utf-8');
+    }
 }

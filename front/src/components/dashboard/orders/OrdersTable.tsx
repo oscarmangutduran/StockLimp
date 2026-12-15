@@ -38,6 +38,7 @@ interface OrdersTableProps {
   handleOpenEdit: (order: Order) => void;
   handleDelete: (id: number) => void;
   handleSaveOrderStatus: (id: number, explicitStatus?: string) => void;
+  handleOpenOrderDocument: (order: Order) => void;
 }
 
 export const OrdersTable: React.FC<OrdersTableProps> = ({
@@ -64,6 +65,7 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
   handleOpenEdit,
   handleDelete,
   handleSaveOrderStatus,
+  handleOpenOrderDocument,
 }) => {
   const { width } = useWindowDimensions();
   const isCompact = width < 1240;
@@ -281,12 +283,24 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                             <TouchableOpacity
                               style={[styles.actionIcon, { backgroundColor: '#3B82F6' }]}
                               onPress={() => handleOpenInfo(order)}
+                              // @ts-ignore
+                              title="Ver detalles del pedido"
                             >
                               <Feather name="info" size={14} color="#FFFFFF" />
                             </TouchableOpacity>
                             <TouchableOpacity
+                              style={[styles.actionIcon, { backgroundColor: '#6366F1' }]}
+                              onPress={() => handleOpenOrderDocument(order)}
+                              // @ts-ignore
+                              title="Albarán / Documento del pedido"
+                            >
+                              <Feather name="file-text" size={14} color="#FFFFFF" />
+                            </TouchableOpacity>
+                            <TouchableOpacity
                               style={[styles.actionIcon, { backgroundColor: '#10B981' }]}
                               onPress={() => handleSaveOrderStatus(order.id_pedido)}
+                              // @ts-ignore
+                              title="Guardar estado"
                             >
                               <Feather name="save" size={14} color="#FFFFFF" />
                             </TouchableOpacity>

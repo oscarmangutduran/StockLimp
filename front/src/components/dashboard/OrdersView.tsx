@@ -7,6 +7,7 @@ import {
   Platform,
   ActivityIndicator,
   Animated,
+  Linking,
   useWindowDimensions,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -554,6 +555,15 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
       console.error(error);
       showCustomAlert('Error de conexión', 'Error de conexión.', 'info');
       setLoading(false);
+    }
+  };
+
+  const handleOpenOrderDocument = (order: Order) => {
+    const docUrl = `${baseUrl}/pedidos/${order.id_pedido}/albaran`;
+    if (Platform.OS === 'web') {
+      window.open(docUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      Linking.openURL(docUrl);
     }
   };
 
@@ -1116,6 +1126,7 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
           handleOpenEdit={handleOpenEdit}
           handleDelete={handleDelete}
           handleSaveOrderStatus={handleSaveOrderStatus}
+          handleOpenOrderDocument={handleOpenOrderDocument}
         />
       )}
 

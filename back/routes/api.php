@@ -24,6 +24,7 @@ Route::post('/pedidos/update-multiple', [OrderController::class, 'updateMultiple
 Route::post('/pedidos/update-details', [OrderController::class, 'updateDetails']);
 Route::post('/pedidos/delete', [OrderController::class, 'destroy']);
 Route::get('/pedidos/exportar', [OrderController::class, 'exportarExcel']);
+Route::get('/pedidos/{id}/albaran', [OrderController::class, 'albaran']);
 
 // Endpoints de centros de trabajo
 Route::get('/centros_trabajo', [CenterController::class, 'index']);
