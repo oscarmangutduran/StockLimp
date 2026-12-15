@@ -244,7 +244,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Genera el albarán imprimible / PDF (HTML) de un pedido individual para el repartidor.
+     * Genera la hoja de pedido apaisada (estilo matriz Excel de reparto) para imprimir / guardar en PDF.
      */
     public function albaran($id)
     {
@@ -256,45 +256,94 @@ class OrderController extends Controller
         $e = static fn ($val) => htmlspecialchars((string) ($val ?? ''), ENT_QUOTES, 'UTF-8');
 
         $operario = $order->usuario
-            ? trim($order->usuario->nombre . ' ' . ($order->usuario->apellido ?? ''))
+            ? mb_strtoupper(trim($order->usuario->nombre . ' ' . ($order->usuario->apellido ?? '')))
             : 'N/A';
-        $centroNombre = $order->centro ? $order->centro->nombre : 'Sin centro asignado';
-        $centroDir = $order->centro ? ($order->centro->direccion ?? '') : '';
-        $centroCiudad = $order->centro ? ($order->centro->ciudad ?? '') : '';
-        $centroTel = $order->centro ? ($order->centro->telefono ?? '') : '';
-        $ruta = $order->centro && $order->centro->numero_ruta ? 'Ruta ' . $order->centro->numero_ruta : 'Sin ruta';
+        $centroNombre = $order->centro ? mb_strtoupper($order->centro->nombre) : 'SIN CENTRO ASIGNADO';
+        $rutaNum = $order->centro && $order->centro->numero_ruta !== null ? (string) $order->centro->numero_ruta : '-';
         $fecha = $order->fecha_creacion ?: date('Y-m-d H:i:s');
         $estado = $order->estado ?: 'PENDIENTE';
         $observaciones = trim((string) ($order->observaciones ?? ''));
 
-        $rowsHtml = '';
-        $totalUnidades = 0;
+        // Las 26 columnas estándar en el orden y colores de la hoja de reparto
+        $columns = [
+            ['label' => 'LEJIA',        'sku' => 'STD-LEJIA',       'aliases' => ['LEJIA'],                                  'bg' => '#CFFAFE'],
+            ['label' => 'AMONIACO',     'sku' => 'STD-AMONIACO',    'aliases' => ['AMONIACO'],                               'bg' => '#E2E8F0'],
+            ['label' => 'FREGASUELOS',  'sku' => 'STD-FREGASUELOS', 'aliases' => ['FREGASUELOS'],                            'bg' => '#D1FAE5'],
+            ['label' => 'LEJIA DETERG', 'sku' => 'STD-LEJIA-DET',   'aliases' => ['LEJIA DETERGENTE', 'LEJIA DETERG', 'LEJIA COLOR'], 'bg' => '#FEF9C3'],
+            ['label' => 'AMBIENTADOR',  'sku' => 'STD-AMBIENTADOR', 'aliases' => ['AMBIENTADOR'],                            'bg' => '#FFEDD5'],
+            ['label' => 'BAYETAS',      'sku' => 'STD-BAYETAS',     'aliases' => ['BAYETAS', 'BAYETA'],                      'bg' => '#E0F2FE'],
+            ['label' => 'FREGONAS',     'sku' => 'STD-FREGONAS',    'aliases' => ['FREGONA', 'FREGONAS'],                    'bg' => '#F1F5F9'],
+            ['label' => 'FMICROFIB',    'sku' => 'STD-FMICROFIBRA', 'aliases' => ['FMICROFIS', 'FMICROFIB', 'FMICROFIBRA', 'MOPA'], 'bg' => '#FCE7F3'],
+            ['label' => 'SACOS',        'sku' => 'STD-SACOS',       'aliases' => ['SACOS', 'SACO'],                          'bg' => '#DCFCE7'],
+            ['label' => 'BOLSAS',       'sku' => 'STD-BOLSAS',      'aliases' => ['BOLSAS', 'BOLSA'],                        'bg' => '#FEF3C7'],
+            ['label' => 'CEPILLOS',     'sku' => 'STD-CEPILLOS',    'aliases' => ['CEPILLOS', 'CEPILLO'],                    'bg' => '#FFEDD5'],
+            ['label' => 'PALOS',        'sku' => 'STD-PALOS',       'aliases' => ['PALOS', 'PALO'],                          'bg' => '#CCFBF1'],
+            ['label' => 'RECOGEDOR',    'sku' => 'STD-RECOGEDOR',   'aliases' => ['RECOGEDOR'],                              'bg' => '#E0F2FE'],
+            ['label' => 'FLOTA',        'sku' => 'STD-FLOTA',       'aliases' => ['FLOTA', 'LAVAVAJILLAS'],                  'bg' => '#E2E8F0'],
+            ['label' => 'ARRIXACA',     'sku' => 'STD-ARRIXACA',    'aliases' => ['ARRIXACA'],                               'bg' => '#FCE7F3'],
+            ['label' => 'PAPEL WC',     'sku' => 'STD-PAPELWC',     'aliases' => ['PAPEL WC', 'PAPEL HIGIENICO'],            'bg' => '#D1FAE5'],
+            ['label' => 'CRISTASOL',    'sku' => 'STD-CRISTASOL',   'aliases' => ['CRISTASOL', 'LIMPIACRISTALES'],           'bg' => '#FEF9C3'],
+            ['label' => 'CENTELLA',     'sku' => 'STD-CENTELLA',    'aliases' => ['CENTELLA'],                               'bg' => '#FFEDD5'],
+            ['label' => 'SUPERBRILLO',  'sku' => 'STD-SUPERBRILLO', 'aliases' => ['SUPERBRILLO'],                            'bg' => '#E0F2FE'],
+            ['label' => 'LQ MADERA',    'sku' => 'STD-LQ-MADERA',   'aliases' => ['LIQUIDO MADERA', 'LQ MADERA'],            'bg' => '#FEF3C7'],
+            ['label' => 'GAMUZA',       'sku' => 'STD-GAMUZA',      'aliases' => ['GAMUZA'],                                 'bg' => '#FCE7F3'],
+            ['label' => 'PLUMERO',      'sku' => 'STD-PLUMERO',     'aliases' => ['PLUMERO'],                                'bg' => '#DCFCE7'],
+            ['label' => 'SUPER FLAX',   'sku' => 'STD-SUPER-FLAX',  'aliases' => ['SUPER FLAX'],                             'bg' => '#E2E8F0'],
+            ['label' => 'CUBO',         'sku' => 'STD-CUBO',        'aliases' => ['CUBO'],                                   'bg' => '#BAE6FD'],
+            ['label' => 'ESTROPAJO',    'sku' => 'STD-ESTROPAJO',   'aliases' => ['ESTROPAJO'],                              'bg' => '#FFEDD5'],
+            ['label' => 'SPRAY MOPA',   'sku' => 'STD-SPRAY-MOPA',  'aliases' => ['SPRAY MOPA'],                             'bg' => '#FEF9C3'],
+        ];
+
+        $colQty = array_fill(0, count($columns), 0.0);
+        $extraObs = [];
 
         foreach ($order->detalles as $det) {
-            $prodNombre = $det->producto ? $det->producto->nombre : 'Producto #' . $det->id_producto;
-            $sku = $det->producto && $det->producto->sku ? $det->producto->sku : '—';
-            $toxico = $det->producto && $det->producto->es_toxico ? 'SÍ' : 'NO';
+            $prod = $det->producto;
+            $sku = $prod && $prod->sku ? mb_strtoupper(trim($prod->sku)) : '';
+            $nombre = $prod ? mb_strtoupper(trim($prod->nombre)) : ('PRODUCTO #' . $det->id_producto);
             $cant = (float) ($det->cantidad_solicitada ?? 0);
 
-            $totalUnidades += $cant;
+            $matchedIdx = null;
+            foreach ($columns as $idx => $col) {
+                if ($sku !== '' && $sku === $col['sku']) {
+                    $matchedIdx = $idx;
+                    break;
+                }
+            }
+            if ($matchedIdx === null) {
+                foreach ($columns as $idx => $col) {
+                    if (in_array($nombre, $col['aliases'], true)) {
+                        $matchedIdx = $idx;
+                        break;
+                    }
+                }
+            }
 
-            $cantFmt = floor($cant) == $cant ? (string) (int) $cant : number_format($cant, 2, ',', '.');
-
-            $rowsHtml .= '<tr>'
-                . '<td>' . $e($prodNombre) . '</td>'
-                . '<td>' . $e($sku) . '</td>'
-                . '<td style="text-align:center;">' . $e($toxico) . '</td>'
-                . '<td style="text-align:right;font-weight:600;">' . $e($cantFmt) . '</td>'
-                . '</tr>';
+            if ($matchedIdx !== null) {
+                $colQty[$matchedIdx] += $cant;
+            } else {
+                $cantFmt = floor($cant) == $cant ? (string) (int) $cant : number_format($cant, 2, ',', '.');
+                $extraObs[] = "{$nombre} (x{$cantFmt})";
+            }
         }
 
-        $totalUdsFmt = floor($totalUnidades) == $totalUnidades
-            ? (string) (int) $totalUnidades
-            : number_format($totalUnidades, 2, ',', '.');
+        $obsFinal = $observaciones;
+        if (!empty($extraObs)) {
+            $extrasText = implode(', ', $extraObs);
+            $obsFinal = $obsFinal !== '' ? "{$obsFinal} | {$extrasText}" : $extrasText;
+        }
 
-        $obsHtml = $observaciones !== ''
-            ? '<div class="obs-box"><strong>Observaciones:</strong> ' . nl2br($e($observaciones)) . '</div>'
-            : '';
+        $thProductsHtml = '';
+        $tdProductsHtml = '';
+        foreach ($columns as $idx => $col) {
+            $thProductsHtml .= '<th class="prod-th"><div class="vert-label">' . $e($col['label']) . '</div></th>';
+            $qty = $colQty[$idx];
+            $qtyStr = '';
+            if ($qty > 0) {
+                $qtyStr = floor($qty) == $qty ? (string) (int) $qty : number_format($qty, 2, ',', '.');
+            }
+            $tdProductsHtml .= '<td class="prod-td" style="background:' . $e($col['bg']) . ';">' . $e($qtyStr) . '</td>';
+        }
 
         $html = <<<HTML
 <!DOCTYPE html>
@@ -302,95 +351,75 @@ class OrderController extends Controller
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Albarán Pedido #{$e($order->id_pedido)} - StockLimp</title>
+  <title>Hoja de Pedido #{$e($order->id_pedido)} - StockLimp</title>
   <style>
+    @page { size: A4 landscape; margin: 8mm; }
     * { box-sizing: border-box; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #1E293B; margin: 0; padding: 24px; background: #F1F5F9; }
-    .sheet { max-width: 820px; margin: 0 auto; background: #FFFFFF; border-radius: 12px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-    .toolbar { max-width: 820px; margin: 0 auto 14px; display: flex; justify-content: flex-end; gap: 10px; }
-    .btn { background: #5C8E8D; color: #FFFFFF; border: none; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0F172A; margin: 0; padding: 16px; background: #F1F5F9; }
+    .toolbar { max-width: 1180px; margin: 0 auto 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .meta-info { font-size: 12px; color: #475569; font-weight: 600; }
+    .btn { background: #5C8E8D; color: #FFFFFF; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .btn:hover { background: #4A7877; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #5C8E8D; padding-bottom: 16px; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
-    .brand { font-size: 24px; font-weight: 800; color: #0F766E; letter-spacing: 0.5px; }
-    .subbrand { font-size: 12px; color: #64748B; margin-top: 4px; }
-    .doc-meta { text-align: right; }
-    .doc-title { font-size: 18px; font-weight: 700; color: #0F172A; }
-    .badge { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: #E0F2FE; color: #0369A1; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 22px; }
-    .box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px; font-size: 13px; line-height: 1.55; }
-    .box h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; color: #5C8E8D; letter-spacing: 0.5px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13px; }
-    th { background: #5C8E8D; color: #FFFFFF; text-align: left; padding: 10px 12px; font-weight: 700; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; }
-    tr:nth-child(even) td { background: #F8FAFC; }
-    .totals { display: flex; justify-content: flex-end; gap: 24px; padding: 12px 14px; background: #F0FDFA; border: 1px solid #CCFBF1; border-radius: 8px; font-size: 14px; font-weight: 700; color: #0F766E; }
-    .obs-box { margin-top: 16px; padding: 12px 14px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; font-size: 13px; }
-    .sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
-    .sign-box { border-top: 1px dashed #94A3B8; padding-top: 8px; font-size: 12px; color: #64748B; min-height: 60px; }
+    .sheet { max-width: 1180px; margin: 0 auto; background: #FFFFFF; padding: 14px; border: 1px solid #CBD5E1; overflow-x: auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .title-box { background: #6B7280; color: #FFFFFF; font-weight: 800; font-size: 20px; padding: 6px 18px; letter-spacing: 1px; border: 1px solid #1E293B; }
+    .order-tag { font-size: 12px; font-weight: 700; color: #334155; }
+    table.matrix { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.matrix th, table.matrix td { border: 1px solid #1E293B; padding: 3px 2px; font-size: 11px; }
+    .head-gray { background: #D1D5DB; font-weight: 700; text-align: center; vertical-align: bottom; padding-bottom: 6px !important; }
+    .prod-th { background: #D1D5DB; height: 125px; width: 26px; vertical-align: bottom; padding: 4px 1px !important; text-align: center; }
+    .vert-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.4px;
+      line-height: 1;
+      margin: 0 auto;
+    }
+    .col-num { width: 30px; text-align: center; font-weight: 700; }
+    .col-ruta { width: 175px; text-align: left; font-weight: 700; padding: 4px 6px !important; word-wrap: break-word; }
+    .col-obs { width: 135px; text-align: left; padding: 4px 6px !important; word-wrap: break-word; }
+    .col-op { width: 135px; text-align: left; font-weight: 700; padding: 4px 6px !important; word-wrap: break-word; }
+    .prod-td { text-align: center; font-weight: 700; font-size: 12px; height: 26px; color: #0F172A; }
     @media print {
       body { background: #FFFFFF; padding: 0; }
       .toolbar { display: none !important; }
-      .sheet { box-shadow: none; padding: 12px; }
+      .sheet { border: none; padding: 0; max-width: none; overflow: visible; }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
+    <span class="meta-info">Pedido #{$e($order->id_pedido)} · Fecha: {$e($fecha)} · Estado: {$e($estado)}</span>
     <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
   </div>
   <div class="sheet">
-    <div class="header">
-      <div>
-        <div class="brand">STOCKLIMP</div>
-        <div class="subbrand">Adarve Limpiezas — Albarán de Entrega</div>
-      </div>
-      <div class="doc-meta">
-        <div class="doc-title">Pedido #{$e($order->id_pedido)}</div>
-        <div style="font-size:12px;color:#475569;margin-top:4px;">Fecha: {$e($fecha)}</div>
-        <div class="badge">{$e($estado)} · {$e($ruta)}</div>
-      </div>
+    <div class="top-bar">
+      <div class="title-box">PEDIDO #{$e($order->id_pedido)}</div>
+      <div class="order-tag">STOCKLIMP · {$e($fecha)} · {$e($estado)}</div>
     </div>
-
-    <div class="grid">
-      <div class="box">
-        <h4>Centro de Destino</h4>
-        <div><strong>{$e($centroNombre)}</strong></div>
-        <div>{$e($centroDir)}</div>
-        <div>{$e($centroCiudad)}</div>
-        <div>Tel: {$e($centroTel ?: '—')}</div>
-      </div>
-      <div class="box">
-        <h4>Operario Solicitante</h4>
-        <div><strong>{$e($operario)}</strong></div>
-        <div>Email: {$e($order->usuario->email ?? '—')}</div>
-        <div>Ruta asignada: {$e($ruta)}</div>
-      </div>
-    </div>
-
-    <table>
+    <table class="matrix">
       <thead>
         <tr>
-          <th>Producto</th>
-          <th>SKU</th>
-          <th style="text-align:center;">Tóxico</th>
-          <th style="text-align:right;">Cantidad</th>
+          <th class="head-gray col-num">Nº</th>
+          <th class="head-gray col-ruta" style="text-align:center;">RUTA</th>
+          {$thProductsHtml}
+          <th class="head-gray col-obs" style="text-align:center;">OBSERVACIONES</th>
+          <th class="head-gray col-op" style="text-align:center;">OPERARIO</th>
         </tr>
       </thead>
       <tbody>
-        {$rowsHtml}
+        <tr>
+          <td class="col-num">{$e($rutaNum)}</td>
+          <td class="col-ruta">{$e($centroNombre)}</td>
+          {$tdProductsHtml}
+          <td class="col-obs">{$e($obsFinal)}</td>
+          <td class="col-op">{$e($operario)}</td>
+        </tr>
       </tbody>
     </table>
-
-    <div class="totals">
-      <span>Total unidades: {$e($totalUdsFmt)}</span>
-    </div>
-
-    {$obsHtml}
-
-    <div class="sign-grid">
-      <div class="sign-box">Firma del Repartidor:</div>
-      <div class="sign-box">Firma y DNI del Receptor en Centro / Fecha de entrega:</div>
-    </div>
   </div>
 </body>
 </html>
