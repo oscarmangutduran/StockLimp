@@ -49,6 +49,15 @@ class DatabaseSeeder extends Seeder
                         DB::table('users')->insert($chunk);
                     }
                 }
+
+                // Asegurar que operario@adarvelimpiezas.net tenga su centro asignado si estaba en null
+                $operario = DB::table('users')->whereRaw('LOWER(TRIM(email)) = ?', ['operario@adarvelimpiezas.net'])->first();
+                if ($operario && empty($operario->id_centro) && DB::table('centros_trabajo')->where('id_centro', 3)->exists()) {
+                    DB::table('users')->where('id_user', $operario->id_user)->update(['id_centro' => 3]);
+                    if (Schema::hasTable('centro_user') && !DB::table('centro_user')->where('id_user', $operario->id_user)->where('id_centro', 3)->exists()) {
+                        DB::table('centro_user')->insert(['id_user' => $operario->id_user, 'id_centro' => 3]);
+                    }
+                }
             }
 
             $this->call(StandardProductsSeeder::class);
