@@ -12,7 +12,7 @@ class StandardProductsSeeder extends Seeder
     {
         return [
             ['nombre' => 'AMBIENTADOR CLASSIC', 'sku' => 'STD-AMBIENTADOR', 'es_toxico' => 0, 'precio_unidad' => 4.20, 'stock_actual' => 140.00, 'imagen' => 'uploads/productos/ambientador classic.webp'],
-            ['nombre' => 'AMBIENTADOR ROPA LIMPIA', 'sku' => 'STD-LEJIA-DET', 'es_toxico' => 0, 'precio_unidad' => 4.20, 'stock_actual' => 120.00, 'imagen' => 'uploads/productos/ambientador ropa limpia.webp'],
+            ['nombre' => 'AMBIENTADOR ROPA LIMPIA', 'sku' => 'STD-AMB-ROPA', 'es_toxico' => 0, 'precio_unidad' => 4.20, 'stock_actual' => 120.00, 'imagen' => 'uploads/productos/ambientador ropa limpia.webp'],
             ['nombre' => 'AMONIACO', 'sku' => 'STD-AMONIACO', 'es_toxico' => 1, 'precio_unidad' => 2.10, 'stock_actual' => 100.00, 'imagen' => 'uploads/productos/amoniaco.webp'],
             ['nombre' => 'ARRIXACA', 'sku' => 'STD-ARRIXACA', 'es_toxico' => 0, 'precio_unidad' => 4.95, 'stock_actual' => 115.00, 'imagen' => 'uploads/productos/arrixaca.webp'],
             ['nombre' => 'BAYETAS MICROFIBRAS', 'sku' => 'STD-BAYETAS', 'es_toxico' => 0, 'precio_unidad' => 1.80, 'stock_actual' => 250.00, 'imagen' => 'uploads/productos/bayetas microfibras.webp'],

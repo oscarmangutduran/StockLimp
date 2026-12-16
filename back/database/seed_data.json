@@ -24962,7 +24962,7 @@
       "precio_unidad": "24.95",
       "stock_actual": "50.00",
       "fecha_registro": "2026-06-17 09:39:32",
-      "imagen": "lejia.png",
+      "imagen": "uploads/productos/lejia.webp",
       "ficha_tecnica": null
     },
     {
@@ -24988,7 +24988,7 @@
       "precio_unidad": "8.45",
       "stock_actual": "120.00",
       "fecha_registro": "2026-06-17 09:39:32",
-      "imagen": "cristales.png",
+      "imagen": "uploads/productos/limpiacristales.webp",
       "ficha_tecnica": null
     },
     {
@@ -25014,7 +25014,7 @@
       "precio_unidad": "5.75",
       "stock_actual": "200.00",
       "fecha_registro": "2026-06-17 09:39:32",
-      "imagen": "ambientador.png",
+      "imagen": "uploads/productos/ambientador classic.webp",
       "ficha_tecnica": null
     },
     {
@@ -25027,7 +25027,7 @@
       "precio_unidad": "1.00",
       "stock_actual": "120.00",
       "fecha_registro": "2026-06-17 09:39:32",
-      "imagen": "uploads/productos/Lejia color.webp",
+      "imagen": "uploads/productos/lejia_detergente.webp",
       "ficha_tecnica": null
     },
     {
@@ -25040,7 +25040,7 @@
       "precio_unidad": "20.00",
       "stock_actual": "2.00",
       "fecha_registro": "2026-06-17 09:39:32",
-      "imagen": "lejia.png",
+      "imagen": "uploads/productos/lejia.webp",
       "ficha_tecnica": null
     },
     {
@@ -25092,7 +25092,7 @@
       "precio_unidad": "2.45",
       "stock_actual": "120.00",
       "fecha_registro": "2026-11-09 14:15:54",
-      "imagen": "uploads/productos/Lejia color.webp",
+      "imagen": "uploads/productos/lejia_detergente.webp",
       "ficha_tecnica": null
     },
     {
@@ -25105,7 +25105,7 @@
       "precio_unidad": "4.20",
       "stock_actual": "140.00",
       "fecha_registro": "2026-11-09 14:15:54",
-      "imagen": "uploads/productos/ambientador.webp",
+      "imagen": "uploads/productos/ambientador classic.webp",
       "ficha_tecnica": null
     },
     {
@@ -25118,7 +25118,7 @@
       "precio_unidad": "1.80",
       "stock_actual": "250.00",
       "fecha_registro": "2026-11-09 14:15:54",
-      "imagen": "uploads/productos/bayetas multihogar.webp",
+      "imagen": "uploads/productos/bayetas microfibras.webp",
       "ficha_tecnica": null
     },
     {
@@ -25131,7 +25131,7 @@
       "precio_unidad": "2.90",
       "stock_actual": "200.00",
       "fecha_registro": "2026-11-09 14:15:54",
-      "imagen": "uploads/productos/fregona.webp",
+      "imagen": "uploads/productos/fregona algodon.webp",
       "ficha_tecnica": null
     },
     {
@@ -25144,7 +25144,7 @@
       "precio_unidad": "3.80",
       "stock_actual": "160.00",
       "fecha_registro": "2026-11-09 14:15:54",
-      "imagen": "uploads/productos/mopa.webp",
+      "imagen": "uploads/productos/fregona azul.webp",
       "ficha_tecnica": null
     },
     {
@@ -25313,7 +25313,7 @@
       "precio_unidad": "1.90",
       "stock_actual": "190.00",
       "fecha_registro": "2026-11-09 14:15:54",
-      "imagen": "uploads/productos/bayetas.webp",
+      "imagen": "uploads/productos/bayetas polvo.webp",
       "ficha_tecnica": null
     },
     {
@@ -25326,7 +25326,7 @@
       "precio_unidad": "3.60",
       "stock_actual": "65.00",
       "fecha_registro": "2026-11-09 14:15:54",
-      "imagen": "uploads/productos/plumero.webp",
+      "imagen": "uploads/productos/quitatelarañas.webp",
       "ficha_tecnica": null
     },
     {
@@ -25378,7 +25378,7 @@
       "precio_unidad": "4.85",
       "stock_actual": "85.00",
       "fecha_registro": "2026-11-09 14:15:54",
-      "imagen": "uploads/productos/spray_mopa.webp",
+      "imagen": "uploads/productos/spraymopa.webp",
       "ficha_tecnica": null
     }
   ],
