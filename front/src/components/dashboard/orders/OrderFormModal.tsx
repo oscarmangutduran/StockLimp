@@ -56,6 +56,7 @@ interface OrderFormModalProps {
   onOpenCenterSelection: () => void;
   onProductCardClick: (id_producto: number) => void;
   onAdjustQuantity: (id_producto: number, delta: number) => void;
+  onSetQuantity?: (id_producto: number, qty: number) => void;
   onRemoveProduct: (id_producto: number) => void;
   getProductColor: (p: Product) => string;
   getProductIcon: (p: Product) => any;
@@ -85,6 +86,7 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
   onOpenCenterSelection,
   onProductCardClick,
   onAdjustQuantity,
+  onSetQuantity,
   onRemoveProduct,
   getProductColor,
   getProductIcon,
@@ -93,7 +95,9 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
 }) => {
   if (!visible) return null;
 
-  const assignedCenters = userRole === 'usuario'
+  const isOperator = userRole === 'usuario';
+
+  const assignedCenters = isOperator
     ? getUserAssignedCenters(userId)
     : (getUserAssignedCenters(parseInt(formUserId, 10)).length > 0
         ? getUserAssignedCenters(parseInt(formUserId, 10))
@@ -218,7 +222,11 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
                     <Text style={{ fontSize: 11, fontWeight: '700', color: '#1D4ED8' }}>26 Productos Estándar</Text>
                   </View>
                 </View>
-                <Text style={styles.modalSectionSub}>Haz clic sobre el producto para añadirlo o incrementar cantidad.</Text>
+                <Text style={styles.modalSectionSub}>
+                  {isOperator
+                    ? 'Haz clic sobre los productos que necesites para marcarlos con una X.'
+                    : 'Haz clic sobre el producto para añadirlo o incrementar cantidad.'}
+                </Text>
                 
                 <ScrollView style={styles.catalogScroll}>
                   <View style={styles.catalogGrid}>
@@ -239,7 +247,10 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
                       return (
                         <TouchableOpacity
                           key={p.id_producto}
-                          style={styles.productCard}
+                          style={[
+                            styles.productCard,
+                            isOperator && addedQty > 0 && { borderColor: '#0F766E', borderWidth: 2 },
+                          ]}
                           onPress={() => onProductCardClick(p.id_producto)}
                           activeOpacity={0.8}
                         >
@@ -258,8 +269,8 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
                               <Feather name={getProductIcon(p)} size={26} color={getProductIconColor(p)} />
                             )}
                             {addedQty > 0 && (
-                              <View style={styles.addedBadge}>
-                                <Text style={styles.addedBadgeText}>+{addedQty}</Text>
+                              <View style={[styles.addedBadge, isOperator && { backgroundColor: '#0F766E' }]}>
+                                <Text style={styles.addedBadgeText}>{isOperator ? 'X' : `+${addedQty}`}</Text>
                               </View>
                             )}
                           </View>
@@ -344,21 +355,60 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
                             ) : null}
                             <Text style={styles.cartItemName} numberOfLines={1}>{p.nombre}</Text>
                           </View>
-                          <View style={styles.cartQtyControls}>
-                            <TouchableOpacity
-                              style={styles.qtyBtn}
-                              onPress={() => onAdjustQuantity(item.id_producto, -1)}
+                          {isOperator ? (
+                            <View
+                              style={{
+                                minWidth: 28,
+                                height: 26,
+                                borderRadius: 6,
+                                backgroundColor: '#0F766E',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 8,
+                              }}
                             >
-                              <Feather name="minus" size={12} color="#475569" />
-                            </TouchableOpacity>
-                            <Text style={styles.qtyText}>{item.cantidad}</Text>
-                            <TouchableOpacity
-                              style={styles.qtyBtn}
-                              onPress={() => onAdjustQuantity(item.id_producto, 1)}
-                            >
-                              <Feather name="plus" size={12} color="#475569" />
-                            </TouchableOpacity>
-                          </View>
+                              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>X</Text>
+                            </View>
+                          ) : (
+                            <View style={styles.cartQtyControls}>
+                              <TouchableOpacity
+                                style={styles.qtyBtn}
+                                onPress={() => onAdjustQuantity(item.id_producto, -1)}
+                              >
+                                <Feather name="minus" size={12} color="#475569" />
+                              </TouchableOpacity>
+                              <TextInput
+                                style={[
+                                  styles.qtyText,
+                                  {
+                                    minWidth: 34,
+                                    textAlign: 'center',
+                                    borderWidth: 1,
+                                    borderColor: '#CBD5E1',
+                                    borderRadius: 6,
+                                    paddingVertical: 2,
+                                    paddingHorizontal: 4,
+                                    backgroundColor: '#FFFFFF',
+                                  },
+                                ]}
+                                keyboardType="numeric"
+                                value={String(item.cantidad)}
+                                onChangeText={(val) => {
+                                  const clean = val.replace(/[^0-9]/g, '');
+                                  if (clean === '') return;
+                                  if (onSetQuantity) {
+                                    onSetQuantity(item.id_producto, parseInt(clean, 10));
+                                  }
+                                }}
+                              />
+                              <TouchableOpacity
+                                style={styles.qtyBtn}
+                                onPress={() => onAdjustQuantity(item.id_producto, 1)}
+                              >
+                                <Feather name="plus" size={12} color="#475569" />
+                              </TouchableOpacity>
+                            </View>
+                          )}
                           <TouchableOpacity
                             style={styles.cartRemoveBtn}
                             onPress={() => onRemoveProduct(item.id_producto)}

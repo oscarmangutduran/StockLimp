@@ -288,7 +288,7 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
     setFormItems(
       order.detalles.map((d) => ({
         id_producto: d.id_producto,
-        cantidad: d.cantidad_solicitada,
+        cantidad: Number(d.cantidad_solicitada) || 1,
       }))
     );
     setModalType('edit');
@@ -398,6 +398,16 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
 
   const handleProductCardClick = (productId: number) => {
     const existing = formItems.find((item) => item.id_producto === productId);
+    if (userRole === 'usuario') {
+      // El operario marca/desmarca el producto con una X (cantidad interna = 1)
+      if (existing) {
+        setFormItems(formItems.filter((item) => item.id_producto !== productId));
+      } else {
+        setFormItems([...formItems, { id_producto: productId, cantidad: 1 }]);
+      }
+      return;
+    }
+
     if (existing) {
       setFormItems(
         formItems.map((item) =>
@@ -407,6 +417,19 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
     } else {
       setFormItems([...formItems, { id_producto: productId, cantidad: 1 }]);
     }
+  };
+
+  const handleSetQuantity = (productId: number, qty: number) => {
+    const parsed = Math.max(0, Math.floor(qty));
+    if (parsed <= 0) {
+      setFormItems(formItems.filter((item) => item.id_producto !== productId));
+      return;
+    }
+    setFormItems(
+      formItems.map((item) =>
+        item.id_producto === productId ? { ...item, cantidad: parsed } : item
+      )
+    );
   };
 
   const handleAdjustQuantity = (productId: number, amount: number) => {
@@ -1139,6 +1162,7 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
       <OrderDetailsModal
         visible={modalVisible && modalType === 'info'}
         order={selectedOrder}
+        userRole={userRole}
         onClose={() => setModalVisible(false)}
       />
 
@@ -1168,6 +1192,7 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
         }}
         onProductCardClick={handleProductCardClick}
         onAdjustQuantity={handleAdjustQuantity}
+        onSetQuantity={handleSetQuantity}
         onRemoveProduct={handleRemoveProduct}
         getProductColor={getProductColor}
         getProductIcon={getProductIcon}

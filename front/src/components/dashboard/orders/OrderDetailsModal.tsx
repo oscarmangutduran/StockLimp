@@ -7,12 +7,14 @@ import { Order } from './types';
 interface OrderDetailsModalProps {
   visible: boolean;
   order: Order | null;
+  userRole?: string;
   onClose: () => void;
 }
 
 export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   visible,
   order,
+  userRole,
   onClose,
 }) => {
   if (!visible || !order) return null;
@@ -67,7 +69,9 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                 order.detalles.map((d, index) => (
                   <View key={index} style={styles.modalProductItem}>
                     <Text style={styles.modalProdName}>{d.producto?.nombre || `Producto #${d.id_producto}`}</Text>
-                    <Text style={styles.modalProdQty}>x{d.cantidad_solicitada} uds.</Text>
+                    <Text style={styles.modalProdQty}>
+                      {userRole === 'usuario' ? 'X' : `x${Number(d.cantidad_solicitada)} uds.`}
+                    </Text>
                   </View>
                 ))
               ) : (
