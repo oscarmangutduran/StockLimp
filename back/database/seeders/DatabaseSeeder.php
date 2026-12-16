@@ -84,6 +84,34 @@ class DatabaseSeeder extends Seeder
                 }
             }
 
+            // Sincronizar numero_ruta de centros de trabajo desde seed_data.json
+            if (!empty($data['centros_trabajo']) && Schema::hasTable('centros_trabajo')) {
+                $centerColumns = array_flip(Schema::getColumnListing('centros_trabajo'));
+                foreach ($data['centros_trabajo'] as $row) {
+                    if (!isset($row['numero_ruta']) || $row['numero_ruta'] === null) {
+                        continue;
+                    }
+                    $updated = DB::table('centros_trabajo')
+                        ->where('id_centro', $row['id_centro'])
+                        ->update(['numero_ruta' => $row['numero_ruta']]);
+
+                    if ($updated === 0 && !empty($row['nombre_centro'])) {
+                        $existsByName = DB::table('centros_trabajo')
+                            ->where('nombre_centro', $row['nombre_centro'])
+                            ->exists();
+                        if ($existsByName) {
+                            DB::table('centros_trabajo')
+                                ->where('nombre_centro', $row['nombre_centro'])
+                                ->update(['numero_ruta' => $row['numero_ruta']]);
+                        } else {
+                            $filtered = array_intersect_key($row, $centerColumns);
+                            unset($filtered['id_centro']);
+                            DB::table('centros_trabajo')->insert($filtered);
+                        }
+                    }
+                }
+            }
+
             $this->command->info("Database sync completed.");
             return;
         }

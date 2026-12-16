@@ -183,7 +183,7 @@
     {
       "id_centro": 19,
       "nombre_centro": "EDF BUENOS AIRES (Osma, 10)",
-      "numero_ruta": null,
+      "numero_ruta": 2,
       "direccion": "EDF BUENOS AIRES (Osma, 10)",
       "ciudad": "CACERES",
       "contacto": null,
@@ -193,7 +193,7 @@
     {
       "id_centro": 20,
       "nombre_centro": "Reyes Huertas, 10- RAMON CRIADO- La Torre",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "Reyes Huertas, 10- RAMON CRIADO- La Torre",
       "ciudad": "CACERES",
       "contacto": null,
@@ -213,7 +213,7 @@
     {
       "id_centro": 22,
       "nombre_centro": "ANTONIO HURTADO 15",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "ANTONIO HURTADO 15",
       "ciudad": "CACERES",
       "contacto": null,
@@ -243,7 +243,7 @@
     {
       "id_centro": 25,
       "nombre_centro": "CLINICA DENTAL MARADENT",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "CLINICA DENTAL MARADENT",
       "ciudad": "CACERES",
       "contacto": null,
@@ -883,7 +883,7 @@
     {
       "id_centro": 89,
       "nombre_centro": "osma 23",
-      "numero_ruta": null,
+      "numero_ruta": 2,
       "direccion": "osma 23",
       "ciudad": "CACERES",
       "contacto": null,
@@ -893,7 +893,7 @@
     {
       "id_centro": 90,
       "nombre_centro": "osma 25",
-      "numero_ruta": null,
+      "numero_ruta": 2,
       "direccion": "osma 25",
       "ciudad": "CACERES",
       "contacto": null,
@@ -923,7 +923,7 @@
     {
       "id_centro": 93,
       "nombre_centro": "osma 27",
-      "numero_ruta": null,
+      "numero_ruta": 2,
       "direccion": "osma 27",
       "ciudad": "CACERES",
       "contacto": null,
@@ -1903,7 +1903,7 @@
     {
       "id_centro": 191,
       "nombre_centro": "JUAN XXIII Nº 11",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "JUAN XXIII Nº 11",
       "ciudad": "CACERES",
       "contacto": null,
@@ -1923,7 +1923,7 @@
     {
       "id_centro": 193,
       "nombre_centro": "FARMACIA MONTSERRAT NUÑEZ ( CALLE ARGENTINA)",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "FARMACIA MONTSERRAT NUÑEZ ( CALLE ARGENTINA)",
       "ciudad": "CACERES",
       "contacto": null,
@@ -1973,7 +1973,7 @@
     {
       "id_centro": 198,
       "nombre_centro": "REYES HUERTAS Nº 20",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "REYES HUERTAS Nº 20",
       "ciudad": "CACERES",
       "contacto": null,
@@ -3293,7 +3293,7 @@
     {
       "id_centro": 330,
       "nombre_centro": "CERES CLIMA",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "CERES CLIMA",
       "ciudad": "CACERES",
       "contacto": null,
@@ -4113,7 +4113,7 @@
     {
       "id_centro": 412,
       "nombre_centro": "CP ANTONIO HURTADO nº 24",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "CP ANTONIO HURTADO nº 24",
       "ciudad": "CACERES",
       "contacto": null,
@@ -4693,7 +4693,7 @@
     {
       "id_centro": 470,
       "nombre_centro": "CP SALAMANCA 4",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "CP SALAMANCA 4",
       "ciudad": "CACERES",
       "contacto": null,
@@ -5173,7 +5173,7 @@
     {
       "id_centro": 518,
       "nombre_centro": "OSMA 12- LEGAL Y FINCAS",
-      "numero_ruta": null,
+      "numero_ruta": 2,
       "direccion": "OSMA 12- LEGAL Y FINCAS",
       "ciudad": "CACERES",
       "contacto": null,
@@ -5193,7 +5193,7 @@
     {
       "id_centro": 520,
       "nombre_centro": "C.P OSMA Nº 24",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "C.P OSMA Nº 24",
       "ciudad": "CACERES",
       "contacto": null,
@@ -5293,7 +5293,7 @@
     {
       "id_centro": 530,
       "nombre_centro": "CP Salamanca 5",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "CP Salamanca 5",
       "ciudad": "CACERES",
       "contacto": null,
@@ -5403,7 +5403,7 @@
     {
       "id_centro": 541,
       "nombre_centro": "Abos",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "Abos",
       "ciudad": "CACERES",
       "contacto": null,
@@ -6033,7 +6033,7 @@
     {
       "id_centro": 604,
       "nombre_centro": "ANTONIO HURTADO 2",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "ANTONIO HURTADO 2",
       "ciudad": "CACERES",
       "contacto": null,
@@ -6063,7 +6063,7 @@
     {
       "id_centro": 607,
       "nombre_centro": "AVD. HISPANIDAD 39",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "AVD. HISPANIDAD 39",
       "ciudad": "CACERES",
       "contacto": null,
@@ -6943,7 +6943,7 @@
     {
       "id_centro": 695,
       "nombre_centro": "GARCIA PLATA DE OSMA 18",
-      "numero_ruta": null,
+      "numero_ruta": 2,
       "direccion": "GARCIA PLATA DE OSMA 18",
       "ciudad": "CACERES",
       "contacto": null,
@@ -6983,7 +6983,7 @@
     {
       "id_centro": 699,
       "nombre_centro": "G. PLATA DE OSMA 22",
-      "numero_ruta": null,
+      "numero_ruta": 2,
       "direccion": "G. PLATA DE OSMA 22",
       "ciudad": "CACERES",
       "contacto": null,
@@ -6993,7 +6993,7 @@
     {
       "id_centro": 700,
       "nombre_centro": "G. PLATA DE OSMA 4",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "G. PLATA DE OSMA 4",
       "ciudad": "CACERES",
       "contacto": null,
@@ -7013,7 +7013,7 @@
     {
       "id_centro": 702,
       "nombre_centro": "SUMA",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "SUMA",
       "ciudad": "CACERES",
       "contacto": null,
@@ -7173,7 +7173,7 @@
     {
       "id_centro": 718,
       "nombre_centro": "OFICINA AZUANET",
-      "numero_ruta": null,
+      "numero_ruta": 2,
       "direccion": "OFICINA AZUANET",
       "ciudad": "CACERES",
       "contacto": null,
@@ -7523,7 +7523,7 @@
     {
       "id_centro": 753,
       "nombre_centro": "ARTURO ARANGUREN Nº 2",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "ARTURO ARANGUREN Nº 2",
       "ciudad": "CACERES",
       "contacto": null,
@@ -7903,7 +7903,7 @@
     {
       "id_centro": 791,
       "nombre_centro": "ARGENTINA Nº 11",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "ARGENTINA Nº 11",
       "ciudad": "CACERES",
       "contacto": null,
@@ -7923,7 +7923,7 @@
     {
       "id_centro": 793,
       "nombre_centro": "EDIFICIO TAMEX (Avda Antonio Hurtado nº 22)",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "EDIFICIO TAMEX (Avda Antonio Hurtado nº 22)",
       "ciudad": "CACERES",
       "contacto": null,
@@ -8073,7 +8073,7 @@
     {
       "id_centro": 808,
       "nombre_centro": "SALAMANCA 1",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "SALAMANCA 1",
       "ciudad": "CACERES",
       "contacto": null,
@@ -8283,7 +8283,7 @@
     {
       "id_centro": 829,
       "nombre_centro": "GARAJES VARIOS",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "GARAJES VARIOS",
       "ciudad": "CACERES",
       "contacto": null,
@@ -9533,7 +9533,7 @@
     {
       "id_centro": 954,
       "nombre_centro": "ED. EL PASAJE",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "ED. EL PASAJE",
       "ciudad": "CACERES",
       "contacto": null,
@@ -9563,7 +9563,7 @@
     {
       "id_centro": 957,
       "nombre_centro": "osma nº 3",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "osma nº 3",
       "ciudad": "CACERES",
       "contacto": null,
@@ -9783,7 +9783,7 @@
     {
       "id_centro": 979,
       "nombre_centro": "RESIDENCIAL EL PERÚ",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "RESIDENCIAL EL PERÚ",
       "ciudad": "CACERES",
       "contacto": null,
@@ -9933,7 +9933,7 @@
     {
       "id_centro": 994,
       "nombre_centro": "C.P. SALAMANCA 10",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "C.P. SALAMANCA 10",
       "ciudad": "CACERES",
       "contacto": null,
@@ -10873,7 +10873,7 @@
     {
       "id_centro": 1088,
       "nombre_centro": "KINESS 88",
-      "numero_ruta": null,
+      "numero_ruta": 2,
       "direccion": "KINESS 88",
       "ciudad": "CACERES",
       "contacto": null,
@@ -11083,7 +11083,7 @@
     {
       "id_centro": 1109,
       "nombre_centro": "RESIDENCIAL EL PERU",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "RESIDENCIAL EL PERU",
       "ciudad": "CACERES",
       "contacto": null,
@@ -11363,7 +11363,7 @@
     {
       "id_centro": 1137,
       "nombre_centro": "OPTICA CASASOLA VITASALUD",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "OPTICA CASASOLA VITASALUD",
       "ciudad": "CACERES",
       "contacto": null,
@@ -11383,7 +11383,7 @@
     {
       "id_centro": 1139,
       "nombre_centro": "OSMA 12A",
-      "numero_ruta": null,
+      "numero_ruta": 2,
       "direccion": "OSMA 12A",
       "ciudad": "CACERES",
       "contacto": null,
@@ -11443,7 +11443,7 @@
     {
       "id_centro": 1145,
       "nombre_centro": "ACADEMIA INGLES KIDS",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "ACADEMIA INGLES KIDS",
       "ciudad": "CACERES",
       "contacto": null,
@@ -11493,7 +11493,7 @@
     {
       "id_centro": 1150,
       "nombre_centro": "CLINICA LOS ANGELES DEL SOCORRO",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "CLINICA LOS ANGELES DEL SOCORRO",
       "ciudad": "CACERES",
       "contacto": null,
@@ -11693,7 +11693,7 @@
     {
       "id_centro": 1170,
       "nombre_centro": "INMOBILIARIA ICA",
-      "numero_ruta": null,
+      "numero_ruta": 1,
       "direccion": "INMOBILIARIA ICA",
       "ciudad": "CACERES",
       "contacto": null,
@@ -12159,6 +12159,96 @@
       "contacto": null,
       "telefono": null,
       "fecha_registro": "2026-11-23 10:17:13"
+    },
+    {
+      "id_centro": 1217,
+      "nombre_centro": "PLATA OSMA 9",
+      "numero_ruta": 1,
+      "direccion": "PLATA OSMA 9",
+      "ciudad": "CACERES",
+      "contacto": null,
+      "telefono": null,
+      "fecha_registro": "2026-12-16 20:00:00"
+    },
+    {
+      "id_centro": 1218,
+      "nombre_centro": "MUEBLES IMOR",
+      "numero_ruta": 1,
+      "direccion": "MUEBLES IMOR",
+      "ciudad": "CACERES",
+      "contacto": null,
+      "telefono": null,
+      "fecha_registro": "2026-12-16 20:00:00"
+    },
+    {
+      "id_centro": 1219,
+      "nombre_centro": "C/ SALAMANCA 20-18-16-14 Edf Moctezuma-14",
+      "numero_ruta": 1,
+      "direccion": "C/ SALAMANCA 20-18-16-14",
+      "ciudad": "CACERES",
+      "contacto": null,
+      "telefono": null,
+      "fecha_registro": "2026-12-16 20:00:00"
+    },
+    {
+      "id_centro": 1220,
+      "nombre_centro": "MAS VISION A. Hurtado",
+      "numero_ruta": 1,
+      "direccion": "ANTONIO HURTADO 11",
+      "ciudad": "CACERES",
+      "contacto": null,
+      "telefono": null,
+      "fecha_registro": "2026-12-16 20:00:00"
+    },
+    {
+      "id_centro": 1221,
+      "nombre_centro": "JUAN XXIII NUM 2",
+      "numero_ruta": 1,
+      "direccion": "JUAN XXIII NUM 2",
+      "ciudad": "CACERES",
+      "contacto": null,
+      "telefono": null,
+      "fecha_registro": "2026-12-16 20:00:00"
+    },
+    {
+      "id_centro": 1222,
+      "nombre_centro": "ACR GESTION CALLE VIENA Nº2",
+      "numero_ruta": 1,
+      "direccion": "RUTA DE LA PLATA 13-OF 6",
+      "ciudad": "CACERES",
+      "contacto": null,
+      "telefono": null,
+      "fecha_registro": "2026-12-16 20:00:00"
+    },
+    {
+      "id_centro": 1223,
+      "nombre_centro": "PLATA DE OSMA 20",
+      "numero_ruta": 2,
+      "direccion": "PLATA DE OSMA 20",
+      "ciudad": "CACERES",
+      "contacto": null,
+      "telefono": null,
+      "fecha_registro": "2026-12-16 20:00:00"
+    },
+    {
+      "id_centro": 1224,
+      "nombre_centro": "PRIMO RIVERA 5",
+      "numero_ruta": 2,
+      "direccion": "PRIMO RIVERA 5",
+      "ciudad": "CACERES",
+      "contacto": null,
+      "telefono": null,
+      "fecha_registro": "2026-12-16 20:00:00"
+    },
+    {
+      "id_centro": 1225,
+      "nombre_centro": "HOGAR 360",
+      "numero_ruta": 2,
+      "direccion": "Plaza San Jorge",
+      "ciudad": "CACERES",
+      "contacto": null,
+      "telefono": null,
+      "fecha_registro": "2026-12-16 20:00:00"
     }
   ],
   "users": [
