@@ -25380,6 +25380,45 @@
       "fecha_registro": "2026-11-09 14:15:54",
       "imagen": "uploads/productos/spraymopa.webp",
       "ficha_tecnica": null
+    },
+    {
+      "id_producto": 49,
+      "nombre": "AMBIENTADOR CAMPERO",
+      "descripcion": "Ambientador concentrado aroma campero.",
+      "sku": "STD-AMB-CAMPERO",
+      "es_toxico": 0,
+      "es_estandar_pedido": 0,
+      "precio_unidad": "4.20",
+      "stock_actual": "100.00",
+      "fecha_registro": "2026-12-16 10:45:00",
+      "imagen": "uploads/productos/ambientador campero.webp",
+      "ficha_tecnica": null
+    },
+    {
+      "id_producto": 50,
+      "nombre": "GASAS MOPA",
+      "descripcion": "Gasas impregnadas para mopa atrapapolvo.",
+      "sku": "STD-GASAS-MOPA",
+      "es_toxico": 0,
+      "es_estandar_pedido": 0,
+      "precio_unidad": "3.50",
+      "stock_actual": "100.00",
+      "fecha_registro": "2026-12-16 10:45:00",
+      "imagen": "uploads/productos/gasas_mopa.webp",
+      "ficha_tecnica": null
+    },
+    {
+      "id_producto": 51,
+      "nombre": "JABON DE MANOS",
+      "descripcion": "Jabón líquido dermoprotector para lavado de manos.",
+      "sku": "STD-JABON-MANOS",
+      "es_toxico": 0,
+      "es_estandar_pedido": 0,
+      "precio_unidad": "3.20",
+      "stock_actual": "100.00",
+      "fecha_registro": "2026-12-16 10:45:00",
+      "imagen": "uploads/productos/jabon_manos.webp",
+      "ficha_tecnica": null
     }
   ],
   "pedidos": [],

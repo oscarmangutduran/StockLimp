@@ -61,6 +61,29 @@ class DatabaseSeeder extends Seeder
             }
 
             $this->call(StandardProductsSeeder::class);
+
+            // Sincronizar productos nuevos agregados a seed_data.json por SKU
+            if (!empty($data['productos']) && Schema::hasTable('productos')) {
+                $prodColumns = array_flip(Schema::getColumnListing('productos'));
+                $existingSkus = DB::table('productos')
+                    ->whereNotNull('sku')
+                    ->pluck('sku')
+                    ->map(fn($s) => strtoupper(trim((string) $s)))
+                    ->flip()
+                    ->all();
+
+                foreach ($data['productos'] as $row) {
+                    $sku = strtoupper(trim((string) ($row['sku'] ?? '')));
+                    if ($sku === '' || isset($existingSkus[$sku])) {
+                        continue;
+                    }
+                    $filtered = array_intersect_key($row, $prodColumns);
+                    unset($filtered['id_producto']);
+                    DB::table('productos')->insert($filtered);
+                    $existingSkus[$sku] = true;
+                }
+            }
+
             $this->command->info("Database sync completed.");
             return;
         }
