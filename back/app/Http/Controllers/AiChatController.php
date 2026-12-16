@@ -24,18 +24,24 @@ class AiChatController extends Controller
         ]);
     }
 
+    private function getApiKey(): string
+    {
+        return trim((string) (config('services.gemini.key') ?: env('GEMINI_API_KEY', '')));
+    }
+
     private function getModelsToTry(): array
     {
-        $primaryModel = trim((string) env('GEMINI_MODEL', 'gemini-3.5-flash-lite'));
+        $primaryModel = trim((string) (config('services.gemini.model') ?: env('GEMINI_MODEL', 'gemini-2.5-flash-lite')));
         if ($primaryModel === '') {
-            $primaryModel = 'gemini-3.5-flash-lite';
+            $primaryModel = 'gemini-2.5-flash-lite';
         }
 
         return array_values(array_unique([
             $primaryModel,
-            'gemini-3.5-flash-lite',
-            'gemini-3.1-flash-lite',
-            'gemini-3-flash-preview',
+            'gemini-2.5-flash-lite',
+            'gemini-2.5-flash',
+            'gemini-2.0-flash',
+            'gemini-2.0-flash-lite',
         ]));
     }
 
@@ -75,10 +81,7 @@ class AiChatController extends Controller
             'contents' => $contents,
             'generationConfig' => [
                 'temperature' => 0.2,
-                'maxOutputTokens' => 200,
-                'thinkingConfig' => [
-                    'thinkingLevel' => 'minimal',
-                ],
+                'maxOutputTokens' => 400,
             ],
         ];
     }
@@ -105,11 +108,11 @@ class AiChatController extends Controller
             'history' => 'nullable|array|max:20',
         ]);
 
-        $apiKey = trim((string) env('GEMINI_API_KEY', ''));
+        $apiKey = $this->getApiKey();
         if ($apiKey === '') {
             return response()->json([
                 'success' => false,
-                'message' => 'Falta configurar GEMINI_API_KEY en el archivo .env del backend.',
+                'message' => 'Falta configurar GEMINI_API_KEY en el entorno del backend.',
             ], 503);
         }
 
@@ -138,8 +141,8 @@ class AiChatController extends Controller
             $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
 
             try {
-                $response = Http::connectTimeout(3)
-                    ->timeout(6)
+                $response = Http::connectTimeout(5)
+                    ->timeout(15)
                     ->withHeaders([
                         'Expect' => '',
                     ])
@@ -199,11 +202,11 @@ class AiChatController extends Controller
             'history' => 'nullable|array|max:20',
         ]);
 
-        $apiKey = trim((string) env('GEMINI_API_KEY', ''));
+        $apiKey = $this->getApiKey();
         if ($apiKey === '') {
             return response()->json([
                 'success' => false,
-                'message' => 'Falta configurar GEMINI_API_KEY en el archivo .env del backend.',
+                'message' => 'Falta configurar GEMINI_API_KEY en el entorno del backend.',
             ], 503);
         }
 
@@ -254,10 +257,10 @@ class AiChatController extends Controller
                         'Expect:',
                     ],
                     CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-                    CURLOPT_CONNECTTIMEOUT => 3,
+                    CURLOPT_CONNECTTIMEOUT => 5,
                     CURLOPT_LOW_SPEED_LIMIT => 1,
-                    CURLOPT_LOW_SPEED_TIME => 5,
-                    CURLOPT_TIMEOUT => 12,
+                    CURLOPT_LOW_SPEED_TIME => 10,
+                    CURLOPT_TIMEOUT => 20,
                     CURLOPT_WRITEFUNCTION => function ($ch, $data) use (&$buffer, &$fullReply, &$sentAnyChunk, &$rawBody, $sendEvent) {
                         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
                         if ($httpCode >= 400) {
