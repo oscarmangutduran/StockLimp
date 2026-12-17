@@ -138,12 +138,12 @@ export const styles = StyleSheet.create({
   },
   sidebar: {
     width: 240,
-    backgroundColor: '#1E2640', // Dark profile color matching mockups
+    backgroundColor: '#58706f',
     height: '100%',
     paddingVertical: 24,
     justifyContent: 'space-between',
     borderRightWidth: 1,
-    borderColor: '#0F172A',
+    borderColor: '#465A59',
   },
   profileHeader: {
     flexDirection: 'row',
@@ -185,7 +185,7 @@ export const styles = StyleSheet.create({
     position: 'relative',
   },
   menuItemActive: {
-    backgroundColor: '#2A3A54', // Active bar focus color
+    backgroundColor: '#465A59', // Active bar focus color
   },
   activeBar: {
     position: 'absolute',
@@ -196,7 +196,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#3B82F6', // Blue side active bar indicator
   },
   menuItemText: {
-    color: '#94A3B8',
+    color: '#E2ECEB',
     fontSize: 15,
     fontWeight: '500',
   },
@@ -261,7 +261,7 @@ export const styles = StyleSheet.create({
   },
   mobileHeader: {
     height: 56,
-    backgroundColor: '#1E2640',
+    backgroundColor: '#58706f',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
