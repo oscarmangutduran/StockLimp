@@ -80,6 +80,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
   const [centers, setCenters] = useState<Center[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [selectedRoute, setSelectedRoute] = useState<string>('all');
 
   // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
@@ -156,10 +157,10 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
     fetchCenters();
   }, []);
 
-  // Reset pagination on search or items per page change
+  // Reset pagination on search, route filter, or items per page change
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, itemsPerPage]);
+  }, [search, selectedRoute, itemsPerPage]);
 
   const handleOpenCreate = () => {
     setSelectedCenter(null);
@@ -296,17 +297,31 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
     document.body.removeChild(link);
   };
 
-  // Filter centers by search
-  const filteredCenters = centers.filter(
-    (c) =>
-      c.nombre.toLowerCase().includes(search.toLowerCase()) ||
-      (c.direccion && c.direccion.toLowerCase().includes(search.toLowerCase())) ||
-      (c.ciudad && c.ciudad.toLowerCase().includes(search.toLowerCase())) ||
+  // Filter centers by route and search
+  const filteredCenters = centers.filter((c) => {
+    if (selectedRoute === 'none') {
+      if (c.numero_ruta !== null && c.numero_ruta !== undefined && String(c.numero_ruta).trim() !== '') {
+        return false;
+      }
+    } else if (selectedRoute !== 'all') {
+      if (Number(c.numero_ruta) !== Number(selectedRoute)) {
+        return false;
+      }
+    }
+
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      c.nombre.toLowerCase().includes(q) ||
+      (c.direccion && c.direccion.toLowerCase().includes(q)) ||
+      (c.ciudad && c.ciudad.toLowerCase().includes(q)) ||
+      (c.numero_ruta !== null && c.numero_ruta !== undefined && `ruta ${c.numero_ruta}`.includes(q)) ||
       (c.users &&
         c.users.some((u) =>
-          `${u.nombre} ${u.apellido || ''}`.toLowerCase().includes(search.toLowerCase())
+          `${u.nombre} ${u.apellido || ''}`.toLowerCase().includes(q)
         ))
-  );
+    );
+  });
 
   // Paginated centers
   const totalPages = Math.ceil(filteredCenters.length / itemsPerPage);
@@ -321,6 +336,62 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
       <View style={styles.headerContainer}>
         <Text style={styles.viewTitle}>GESTIÓN DE CENTROS</Text>
         <View style={styles.headerActions}>
+          {Platform.OS === 'web' && (
+            <View
+              style={{
+                position: 'relative',
+                height: 40,
+                width: isMobile ? '100%' : 165,
+                borderRadius: 20,
+                backgroundColor: selectedRoute === 'all' ? '#F1F5F9' : '#E0F2FE',
+                borderWidth: 1,
+                borderColor: selectedRoute === 'all' ? '#CBD5E1' : '#7DD3FC',
+                justifyContent: 'center',
+                overflow: 'hidden',
+              }}
+            >
+              <select
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: selectedRoute === 'all' ? '#334155' : '#0369A1',
+                  fontSize: 13,
+                  fontWeight: '600',
+                  padding: '0 28px 0 14px',
+                  outline: 'none',
+                  cursor: 'pointer',
+                  appearance: 'none',
+                  WebkitAppearance: 'none',
+                  MozAppearance: 'none',
+                } as any}
+                value={selectedRoute}
+                onChange={(e) => setSelectedRoute(e.target.value)}
+              >
+                <option value="all" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>Todas las rutas</option>
+                <option value="none" style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>Sin ruta</option>
+                {Array.from({ length: 17 }, (_, i) => i + 1).map((num) => (
+                  <option key={num} value={num.toString()} style={{ color: '#1E293B', backgroundColor: '#FFFFFF' }}>
+                    Ruta {num}
+                  </option>
+                ))}
+              </select>
+              <View
+                style={{
+                  position: 'absolute',
+                  right: 10,
+                  top: 0,
+                  bottom: 0,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  pointerEvents: 'none',
+                }}
+              >
+                <Feather name="chevron-down" size={15} color={selectedRoute === 'all' ? '#64748B' : '#0369A1'} />
+              </View>
+            </View>
+          )}
           <TouchableOpacity style={[styles.actionBtn, styles.excelBtn]} onPress={handleExportCSV}>
             <Feather name="download" size={16} color="#FFFFFF" />
             <Text style={styles.btnText}>Excel</Text>
@@ -370,12 +441,13 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
             <View style={[styles.tableContainer, { minWidth: isMobile ? 640 : 0, width: '100%' }]}>
               {/* Table Header */}
               <View style={[styles.tableHeader, isCompact && { paddingHorizontal: 10, paddingVertical: 10 }]}>
-                <Text style={[styles.thText, { flex: 1.25, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Nombre</Text>
-                <Text style={[styles.thText, { flex: 1.05, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Operario Asignado</Text>
-                <Text style={[styles.thText, { flex: 1.4, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Dirección</Text>
-                <Text style={[styles.thText, { flex: 0.75, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Ciudad</Text>
-                <Text style={[styles.thText, { flex: 0.9, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Fecha de registro</Text>
-                <Text style={[styles.thText, { flex: 0.8, minWidth: 0, textAlign: 'center' }, isCompact && { fontSize: 11 }]}>Acciones</Text>
+                <Text style={[styles.thText, { flex: 1.2, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Nombre</Text>
+                <Text style={[styles.thText, { flex: 0.55, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Ruta</Text>
+                <Text style={[styles.thText, { flex: 1.0, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Operario Asignado</Text>
+                <Text style={[styles.thText, { flex: 1.3, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Dirección</Text>
+                <Text style={[styles.thText, { flex: 0.7, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Ciudad</Text>
+                <Text style={[styles.thText, { flex: 0.85, minWidth: 0 }, isCompact && { fontSize: 11 }]}>Fecha de registro</Text>
+                <Text style={[styles.thText, { flex: 0.75, minWidth: 0, textAlign: 'center' }, isCompact && { fontSize: 11 }]}>Acciones</Text>
               </View>
 
               {/* Table Rows */}
@@ -394,10 +466,31 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
                         { backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC' },
                       ]}
                     >
-                      <Text style={[styles.tdText, { flex: 1.25, minWidth: 0, fontWeight: '500', paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={2}>
+                      <Text style={[styles.tdText, { flex: 1.2, minWidth: 0, fontWeight: '500', paddingRight: 6 }, isCompact && { fontSize: 12 }]} numberOfLines={2}>
                         {center.nombre}
                       </Text>
-                      <View style={[styles.tdView, { flex: 1.05, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 8 }]}>
+                      <View style={[styles.tdView, { flex: 0.55, minWidth: 0, paddingRight: 6 }]}>
+                        {center.numero_ruta ? (
+                          <View
+                            style={{
+                              backgroundColor: '#E0F2FE',
+                              borderWidth: 1,
+                              borderColor: '#BAE6FD',
+                              paddingHorizontal: 8,
+                              paddingVertical: 3,
+                              borderRadius: 12,
+                              alignSelf: 'flex-start',
+                            }}
+                          >
+                            <Text style={{ fontSize: 11, fontWeight: '700', color: '#0369A1' }}>
+                              Ruta {center.numero_ruta}
+                            </Text>
+                          </View>
+                        ) : (
+                          <Text style={[styles.tdText, { color: '#94A3B8', fontSize: 12 }]}>—</Text>
+                        )}
+                      </View>
+                      <View style={[styles.tdView, { flex: 1.0, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 8 }]}>
                         <Feather
                           name="user"
                           size={13}
@@ -420,7 +513,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
                         </Text>
                       </View>
                       <TouchableOpacity
-                        style={[styles.tdView, { flex: 1.4, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 8 }]}
+                        style={[styles.tdView, { flex: 1.3, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 8 }]}
                         onPress={() => {
                           if (center.direccion && center.direccion !== 'N/A') {
                             const query = `${center.direccion}${center.ciudad && center.ciudad !== 'N/A' ? ', ' + center.ciudad : ''}`;
@@ -445,13 +538,13 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
                           {center.direccion || 'N/A'}
                         </Text>
                       </TouchableOpacity>
-                      <Text style={[styles.tdText, { flex: 0.75, minWidth: 0 }, isCompact && { fontSize: 12 }]} numberOfLines={1}>
+                      <Text style={[styles.tdText, { flex: 0.7, minWidth: 0 }, isCompact && { fontSize: 12 }]} numberOfLines={1}>
                         {center.ciudad || 'N/A'}
                       </Text>
-                      <Text style={[styles.tdText, { flex: 0.9, minWidth: 0 }, isCompact && { fontSize: 11 }]}>
+                      <Text style={[styles.tdText, { flex: 0.85, minWidth: 0 }, isCompact && { fontSize: 11 }]}>
                         {formatDate(center.fecha_registro || center.created_at || '17-06-2026')}
                       </Text>
-                      <View style={[styles.tdActions, { flex: 0.8, minWidth: 0 }, isCompact && { gap: 4 }]}>
+                      <View style={[styles.tdActions, { flex: 0.75, minWidth: 0 }, isCompact && { gap: 4 }]}>
                         <TouchableOpacity
                           style={[styles.actionIcon, styles.editIcon, isCompact && { width: 24, height: 24 }]}
                           onPress={() => handleOpenEdit(center)}
