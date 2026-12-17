@@ -346,7 +346,7 @@ export default function AnalyticsView({ baseUrl }: AnalyticsViewProps) {
           .report-title {
             font-size: 18px;
             font-weight: 700;
-            color: #1E2640;
+            color: #58706f;
             text-align: right;
             line-height: 1.4;
           }
@@ -378,7 +378,7 @@ export default function AnalyticsView({ baseUrl }: AnalyticsViewProps) {
           .section-title {
             font-size: 16px;
             font-weight: 700;
-            color: #1E2640;
+            color: #58706f;
             margin-top: 30px;
             margin-bottom: 15px;
             border-left: 4px solid #5C8E8D;
@@ -773,7 +773,7 @@ export default function AnalyticsView({ baseUrl }: AnalyticsViewProps) {
         </View>
       )}
 
-      <ModalAlert 
+      <ModalAlert
         visible={alertConfig.visible}
         title={alertConfig.title}
         message={alertConfig.message}
