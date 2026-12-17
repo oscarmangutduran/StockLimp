@@ -115,11 +115,16 @@ class NotificationController extends Controller
             foreach ($pendientesVac as $v) {
                 $emp = $v->user ? trim($v->user->nombre . ' ' . ($v->user->apellido ?? '')) : 'Trabajador';
                 $isCancel = $v->estado === 'solicita_cancelacion';
+                $fechaInicioFmt = $v->fecha_inicio;
+                try {
+                    $fechaInicioFmt = \Carbon\Carbon::parse($v->fecha_inicio)->format('d-m-Y');
+                } catch (\Exception $e) {
+                }
                 $notifications[] = [
                     'id' => "enc_vac_{$v->id_vacacion}_{$v->estado}",
                     'tipo' => 'vacacion',
                     'titulo' => $isCancel ? 'Solicitud de cancelación de permiso' : 'Nueva solicitud de permiso retribuido',
-                    'mensaje' => "{$emp} · Fecha: {$v->fecha_inicio}",
+                    'mensaje' => "{$emp} · Fecha: {$fechaInicioFmt}",
                     'fecha' => (string) ($v->updated_at ?? $v->created_at ?? ''),
                     'tab' => 'vacaciones',
                 ];
@@ -155,11 +160,16 @@ class NotificationController extends Controller
                 ->take(8)
                 ->get();
             foreach ($misPermisos as $v) {
+                $fechaInicioFmt = $v->fecha_inicio;
+                try {
+                    $fechaInicioFmt = \Carbon\Carbon::parse($v->fecha_inicio)->format('d-m-Y');
+                } catch (\Exception $e) {
+                }
                 $notifications[] = [
                     'id' => "usr_vac_{$v->id_vacacion}_{$v->estado}",
                     'tipo' => 'vacacion',
                     'titulo' => 'Permiso retribuido ' . strtoupper($v->estado),
-                    'mensaje' => "Día solicitado: {$v->fecha_inicio}",
+                    'mensaje' => "Día solicitado: {$fechaInicioFmt}",
                     'fecha' => (string) ($v->updated_at ?? $v->created_at ?? ''),
                     'tab' => 'fichaje',
                 ];

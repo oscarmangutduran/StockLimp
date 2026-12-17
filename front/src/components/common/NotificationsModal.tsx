@@ -9,6 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { formatDateTimeDDMMYYYY } from '@/utils/date';
 
 export interface AppNotification {
   id: string;
@@ -130,7 +131,7 @@ export default function NotificationsModal({
                         {n.mensaje}
                       </Text>
                       {n.fecha ? (
-                        <Text style={styles.itemDate}>{n.fecha.substring(0, 16)}</Text>
+                        <Text style={styles.itemDate}>{formatDateTimeDDMMYYYY(n.fecha)}</Text>
                       ) : null}
                     </View>
                   </TouchableOpacity>
