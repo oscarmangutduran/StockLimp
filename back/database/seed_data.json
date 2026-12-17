@@ -25,7 +25,7 @@
       "telefono": null,
       "direccion": null,
       "foto_perfil": null,
-      "password_hash": "admin123",
+      "password_hash": "12345",
       "rol": "admin",
       "id_centro": null,
       "fecha_creacion": "2026-06-17 09:39:32",
