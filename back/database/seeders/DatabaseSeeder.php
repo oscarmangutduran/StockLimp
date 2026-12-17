@@ -84,30 +84,54 @@ class DatabaseSeeder extends Seeder
                 }
             }
 
-            // Sincronizar numero_ruta de centros de trabajo desde seed_data.json
+            // Sincronizar centros de trabajo nuevos y numero_ruta desde seed_data.json
             if (!empty($data['centros_trabajo']) && Schema::hasTable('centros_trabajo')) {
                 $centerColumns = array_flip(Schema::getColumnListing('centros_trabajo'));
+                $normalizeCenter = static fn($name) => mb_strtoupper(
+                    trim(preg_replace('/\s+/u', ' ', (string) $name)),
+                    'UTF-8'
+                );
+
+                $existingCenters = DB::table('centros_trabajo')
+                    ->select('id_centro', 'nombre_centro')
+                    ->get();
+
+                $existingByNormName = [];
+                foreach ($existingCenters as $existing) {
+                    $norm = $normalizeCenter($existing->nombre_centro);
+                    if ($norm !== '') {
+                        $existingByNormName[$norm] = $existing->id_centro;
+                    }
+                }
+
+                $centersToInsert = [];
                 foreach ($data['centros_trabajo'] as $row) {
-                    if (!isset($row['numero_ruta']) || $row['numero_ruta'] === null) {
+                    $rawName = trim(preg_replace('/\s+/u', ' ', (string) ($row['nombre_centro'] ?? '')));
+                    if ($rawName === '') {
                         continue;
                     }
-                    $updated = DB::table('centros_trabajo')
-                        ->where('id_centro', $row['id_centro'])
-                        ->update(['numero_ruta' => $row['numero_ruta']]);
+                    $norm = $normalizeCenter($rawName);
 
-                    if ($updated === 0 && !empty($row['nombre_centro'])) {
-                        $existsByName = DB::table('centros_trabajo')
-                            ->where('nombre_centro', $row['nombre_centro'])
-                            ->exists();
-                        if ($existsByName) {
+                    if (isset($existingByNormName[$norm])) {
+                        if (isset($row['numero_ruta']) && $row['numero_ruta'] !== null) {
                             DB::table('centros_trabajo')
-                                ->where('nombre_centro', $row['nombre_centro'])
+                                ->where('id_centro', $existingByNormName[$norm])
                                 ->update(['numero_ruta' => $row['numero_ruta']]);
-                        } else {
-                            $filtered = array_intersect_key($row, $centerColumns);
-                            unset($filtered['id_centro']);
-                            DB::table('centros_trabajo')->insert($filtered);
                         }
+                        continue;
+                    }
+
+                    $filtered = array_intersect_key($row, $centerColumns);
+                    unset($filtered['id_centro']);
+                    $filtered['nombre_centro'] = $rawName;
+                    $centersToInsert[] = $filtered;
+                    $existingByNormName[$norm] = true;
+                }
+
+                if (!empty($centersToInsert)) {
+                    $this->command->info("Syncing " . count($centersToInsert) . " missing work centers from seed_data.json...");
+                    foreach (array_chunk($centersToInsert, 100) as $chunk) {
+                        DB::table('centros_trabajo')->insert($chunk);
                     }
                 }
             }

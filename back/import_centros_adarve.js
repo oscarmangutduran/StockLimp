@@ -60,7 +60,7 @@ function parseCsv(text, delimiter = ';') {
   return rows;
 }
 
-function normalizeCenterName(value) {
+function normalizeSpace(value) {
   return String(value ?? '')
     .replace(/\uFEFF/g, '')
     .replace(/\s+/g, ' ')
@@ -68,10 +68,39 @@ function normalizeCenterName(value) {
 }
 
 function normalizeKey(value) {
-  return normalizeCenterName(value).toLocaleUpperCase('es-ES');
+  return normalizeSpace(value).toLocaleUpperCase('es-ES');
+}
+
+// Replica la lógica de StandardProductsSeeder::splitCenterName para que los centros
+// queden limpios, separados e idempotentes con la app.
+function splitCenterName(rawName) {
+  let clean = String(rawName ?? '').replace(/\uFEFF/g, '');
+  clean = clean.replace(/\r?\n\s*\r?\n[\s\S]*$/, '');
+  clean = clean.replace(
+    /\b(PAGO DELEGADO|CUANDO SE INCORPORE|vacaciones pendientes|no se le puede modificar|comprobar antiguedad)[\s\S]*$/i,
+    ''
+  );
+  const matchCentros = clean.match(/CENTROS:\s*([\s\S]+)$/i);
+  if (matchCentros) {
+    clean = matchCentros[1];
+  }
+  clean = clean.replace(/[\r\n]+/g, ' ');
+  const rawParts = clean.split(/\s*\+\s*|\s+-\s*/u);
+  const parts = [];
+  for (const part of rawParts) {
+    let p = part.replace(/^[\s,.\-]+|[\s,.\-]+$/g, '');
+    p = p.replace(/^y\s+/i, '');
+    p = normalizeSpace(p);
+    if (p.length > 2) {
+      parts.push(p);
+    }
+  }
+  return parts;
 }
 
 function main() {
+  const shouldReset = process.argv.includes('--reset');
+
   if (!fs.existsSync(CSV_PATH)) {
     throw new Error(`No se encontró el archivo CSV en: ${CSV_PATH}`);
   }
@@ -85,44 +114,51 @@ function main() {
     throw new Error('El archivo CSV no contiene datos.');
   }
 
-  const headers = rows[0].map((h) => normalizeCenterName(h).toLocaleUpperCase('es-ES'));
+  const headers = rows[0].map((h) => normalizeKey(h));
   const centerColIdx = headers.findIndex((h) => h === 'CENTRO DE TRABAJO');
   if (centerColIdx === -1) {
     throw new Error('No se encontró la columna "CENTRO DE TRABAJO" en el CSV.');
   }
 
-  // Extraer centros únicos del CSV limpiando espacios y eliminando duplicados (insensible a mayúsculas/minúsculas)
   const uniqueCsvCenters = new Map();
   let totalRowsProcessed = 0;
   let emptyCells = 0;
-  let csvDuplicates = 0;
+  let duplicatesRemoved = 0;
 
   for (let i = 1; i < rows.length; i++) {
     const row = rows[i];
     if (row.length === 1 && row[0].trim() === '') continue;
     totalRowsProcessed++;
 
-    const cleaned = normalizeCenterName(row[centerColIdx]);
-    if (!cleaned) {
+    const rawCell = row[centerColIdx];
+    const parts = splitCenterName(rawCell);
+    if (parts.length === 0) {
       emptyCells++;
       continue;
     }
 
-    const key = normalizeKey(cleaned);
-    if (uniqueCsvCenters.has(key)) {
-      csvDuplicates++;
-    } else {
-      uniqueCsvCenters.set(key, cleaned);
+    for (const part of parts) {
+      const key = normalizeKey(part);
+      if (uniqueCsvCenters.has(key)) {
+        duplicatesRemoved++;
+      } else {
+        uniqueCsvCenters.set(key, part);
+      }
     }
   }
 
   const db = new DatabaseSync(SQLITE_PATH);
+  if (shouldReset) {
+    db.exec('DELETE FROM centros_trabajo');
+    db.prepare('DELETE FROM sqlite_sequence WHERE name = ?').run('centros_trabajo');
+  }
+
   const existingRows = db.prepare('SELECT id_centro, nombre_centro FROM centros_trabajo').all();
   const existingKeys = new Set(existingRows.map((r) => normalizeKey(r.nombre_centro)));
 
   const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
   const insertStmt = db.prepare(
-    'INSERT INTO centros_trabajo (nombre_centro, fecha_registro) VALUES (?, ?)'
+    'INSERT INTO centros_trabajo (nombre_centro, direccion, fecha_registro) VALUES (?, ?, ?)'
   );
 
   let insertedCount = 0;
@@ -135,7 +171,7 @@ function main() {
         skippedExisting++;
         continue;
       }
-      insertStmt.run(name, now);
+      insertStmt.run(name, name, now);
       existingKeys.add(key);
       insertedCount++;
     }
@@ -147,7 +183,6 @@ function main() {
 
   const totalInDb = db.prepare('SELECT COUNT(*) as c FROM centros_trabajo').get().c;
 
-  // Sincronizar también seed_data.json para que despliegues futuros (Render / db:seed) incluyan los centros
   let seedSynced = false;
   if (fs.existsSync(SEED_PATH)) {
     const seed = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
@@ -163,9 +198,10 @@ function main() {
 
   console.log(JSON.stringify({
     csv_file: path.relative(ROOT_DIR, CSV_PATH),
+    reset: shouldReset,
     total_rows_processed: totalRowsProcessed,
     empty_cells: emptyCells,
-    csv_duplicates_removed: csvDuplicates,
+    duplicates_removed: duplicatesRemoved,
     unique_centers_in_csv: uniqueCsvCenters.size,
     already_in_db: skippedExisting,
     inserted: insertedCount,
