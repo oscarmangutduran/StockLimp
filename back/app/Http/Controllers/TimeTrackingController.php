@@ -382,8 +382,8 @@ class TimeTrackingController extends Controller
 
             if (!isset($porSemana[$semanaKey])) {
                 $porSemana[$semanaKey] = [
-                    'fecha_inicio' => $inicioSemana->format('d/m/Y'),
-                    'fecha_fin' => $finSemana->format('d/m/Y'),
+                    'fecha_inicio' => $inicioSemana->format('d-m-Y'),
+                    'fecha_fin' => $finSemana->format('d-m-Y'),
                     'segundos_trabajados' => 0,
                     'num_fichajes' => 0,
                     'en_curso' => false,

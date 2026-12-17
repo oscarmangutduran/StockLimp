@@ -5,6 +5,7 @@ import NativeSelect from '@/components/ui/NativeSelect';
 import PaginationControls from '@/components/ui/PaginationControls';
 import { styles } from '../../../css/OrdersView.styles';
 import { Order } from './types';
+import { formatDateDDMMYYYY } from '@/utils/date';
 
 interface OrdersTableProps {
   paginatedOrders: Order[];
@@ -152,7 +153,7 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                       </Text>
                     </View>
                     <Text style={[styles.tdText, { flex: 0.9, minWidth: 0, color: '#475569' }, isCompact && { fontSize: 11 }]}>
-                      {order.fecha_creacion}
+                      {formatDateDDMMYYYY(order.fecha_creacion, '—')}
                     </Text>
                     {isDesktop && (() => {
                       const routeNum = order.numero_ruta ?? (order.centro as any)?.numero_ruta;

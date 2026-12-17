@@ -34,10 +34,18 @@ class OrderExport implements FromCollection, WithHeadings, WithMapping
 
     public function map($order): array
     {
+        $fechaFormateada = $order->fecha_creacion;
+        if ($fechaFormateada) {
+            try {
+                $fechaFormateada = \Carbon\Carbon::parse($fechaFormateada)->format('d-m-Y');
+            } catch (\Exception $e) {
+            }
+        }
+
         $row = [
             $order->id_pedido,
             $order->operario,
-            $order->fecha_creacion,
+            $fechaFormateada,
             $order->estado,
             $order->observaciones,
             $order->numero_ruta,

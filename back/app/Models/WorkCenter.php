@@ -37,7 +37,7 @@ class WorkCenter extends Model
             return null;
         }
         try {
-            return \Carbon\Carbon::parse($value)->format('d/m/Y');
+            return \Carbon\Carbon::parse($value)->format('d-m-Y');
         } catch (\Exception $e) {
             return $value;
         }

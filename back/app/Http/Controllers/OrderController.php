@@ -256,7 +256,12 @@ class OrderController extends Controller
             : 'N/A';
         $centroNombre = $order->centro ? mb_strtoupper($order->centro->nombre) : 'SIN CENTRO ASIGNADO';
         $rutaNum = $order->centro && $order->centro->numero_ruta !== null ? (string) $order->centro->numero_ruta : '-';
-        $fecha = $order->fecha_creacion ?: date('Y-m-d H:i:s');
+        $rawFecha = $order->fecha_creacion ?: date('Y-m-d H:i:s');
+        try {
+            $fecha = \Carbon\Carbon::parse($rawFecha)->format('d-m-Y');
+        } catch (\Exception $ex) {
+            $fecha = $rawFecha;
+        }
         $estado = $order->estado ?: 'PENDIENTE';
         $observaciones = trim((string) ($order->observaciones ?? ''));
 

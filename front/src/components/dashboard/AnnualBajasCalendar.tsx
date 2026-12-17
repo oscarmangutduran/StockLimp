@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { authFetch } from '@/utils/api';
+import { formatDateDDMMYYYY, parseDateInputToISO } from '@/utils/date';
 
 interface BajaItem {
   id: number;
@@ -96,8 +97,9 @@ export default function AnnualBajasCalendar({
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const dd = String(today.getDate()).padStart(2, '0');
     const iso = `${yyyy}-${mm}-${dd}`;
-    setFechaInicio(iso);
-    setFechaFin(iso);
+    const initialVal = Platform.OS === 'web' ? iso : `${dd}-${mm}-${yyyy}`;
+    setFechaInicio(initialVal);
+    setFechaFin(initialVal);
     setMotivo('');
     setFormOpen(true);
   };
@@ -115,15 +117,16 @@ export default function AnnualBajasCalendar({
         body: JSON.stringify({
           id_user_admin: adminUserId,
           id_user: userId,
-          fecha_inicio: fechaInicio.trim(),
-          fecha_fin: fechaFin.trim(),
+          fecha_inicio: parseDateInputToISO(fechaInicio),
+          fecha_fin: parseDateInputToISO(fechaFin),
           motivo: motivo.trim() || null,
         }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
         setFormOpen(false);
-        const startYear = parseInt(fechaInicio.trim().substring(0, 4), 10);
+        const startIso = parseDateInputToISO(fechaInicio);
+        const startYear = parseInt(startIso.substring(0, 4), 10);
         if (!isNaN(startYear) && startYear !== year) {
           setYear(startYear);
         } else {
@@ -158,10 +161,7 @@ export default function AnnualBajasCalendar({
     }
   };
 
-  const formatShortDate = (iso: string) => {
-    const parts = (iso || '').split('-');
-    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
-  };
+  const formatShortDate = (iso: string) => formatDateDDMMYYYY(iso, iso);
 
   const renderMonth = (monthIndex: number) => {
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
@@ -283,7 +283,7 @@ export default function AnnualBajasCalendar({
                   style={styles.formInput}
                   value={fechaInicio}
                   onChangeText={setFechaInicio}
-                  placeholder="YYYY-MM-DD"
+                  placeholder="DD-MM-AAAA"
                 />
               )}
             </View>
@@ -302,7 +302,7 @@ export default function AnnualBajasCalendar({
                   style={styles.formInput}
                   value={fechaFin}
                   onChangeText={setFechaFin}
-                  placeholder="YYYY-MM-DD"
+                  placeholder="DD-MM-AAAA"
                 />
               )}
             </View>

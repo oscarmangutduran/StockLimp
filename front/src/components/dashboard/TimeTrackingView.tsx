@@ -443,12 +443,12 @@ export default function TimeTrackingView({ baseUrl, userId }: TimeTrackingViewPr
   const formatDateDDMMYYYY = (dateStr: string) => {
     if (!dateStr) return '';
     const parts = dateStr.split(' ')[0].split('-');
-    if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    if (parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0]}`;
     return dateStr;
   };
 
   const formatDatePicker = (d: Date) =>
-    `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getFullYear()}`;
+    `${d.getDate().toString().padStart(2, '0')}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getFullYear()}`;
 
   const formatHoraEntradaDisplay = (raw: string | null) => {
     if (!raw) return '--:--';

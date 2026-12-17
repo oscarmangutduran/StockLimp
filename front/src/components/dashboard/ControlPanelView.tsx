@@ -22,6 +22,7 @@ import PaginationControls from '@/components/ui/PaginationControls';
 import AnnualBajasCalendar from './AnnualBajasCalendar';
 import { styles } from '../../css/ControlPanelView.styles';
 import { authFetch, withAuthTokenUrl } from '@/utils/api';
+import { formatDateDDMMYYYY, formatDateTimeDDMMYYYY, parseDateInputToISO } from '@/utils/date';
 
 interface CenterRef {
   id_centro: number;
@@ -488,8 +489,8 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
     setHoursLoading(true);
     try {
       const params = new URLSearchParams();
-      if (fromDate.trim()) params.append('fecha_desde', fromDate.trim());
-      if (toDate.trim()) params.append('fecha_hasta', toDate.trim());
+      if (fromDate.trim()) params.append('fecha_desde', parseDateInputToISO(fromDate));
+      if (toDate.trim()) params.append('fecha_hasta', parseDateInputToISO(toDate));
       const queryStr = params.toString() ? `?${params.toString()}` : '';
 
       const response = await authFetch(`${baseUrl}/fichajes/usuario/${idUser}${queryStr}`);
@@ -529,7 +530,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const dd = String(today.getDate()).padStart(2, '0');
     setEditingFichajeId(null);
-    setFichajeFecha(`${yyyy}-${mm}-${dd}`);
+    setFichajeFecha(Platform.OS === 'web' ? `${yyyy}-${mm}-${dd}` : `${dd}-${mm}-${yyyy}`);
     setFichajeHoraEntrada('08:00');
     setFichajeHoraSalida('16:00');
     setFichajeEstado('finalizado');
@@ -541,7 +542,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
     const [datePart, timeInPart] = (f.hora_entrada || '').split(' ');
     const timeOutPart = f.hora_salida ? f.hora_salida.split(' ')[1] : '';
     setEditingFichajeId(f.id);
-    setFichajeFecha(datePart || '');
+    setFichajeFecha(Platform.OS === 'web' ? (datePart || '') : formatDateDDMMYYYY(datePart));
     setFichajeHoraEntrada((timeInPart || '08:00').substring(0, 5));
     setFichajeHoraSalida(timeOutPart ? timeOutPart.substring(0, 5) : '');
     setFichajeEstado(f.estado || 'finalizado');
@@ -556,9 +557,10 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
       return;
     }
 
-    const horaEntradaFull = `${fichajeFecha.trim()} ${fichajeHoraEntrada.trim()}:00`;
+    const fechaIso = parseDateInputToISO(fichajeFecha);
+    const horaEntradaFull = `${fechaIso} ${fichajeHoraEntrada.trim()}:00`;
     const horaSalidaFull = fichajeHoraSalida.trim()
-      ? `${fichajeFecha.trim()} ${fichajeHoraSalida.trim()}:00`
+      ? `${fechaIso} ${fichajeHoraSalida.trim()}:00`
       : null;
 
     setFichajeSaving(true);
@@ -600,7 +602,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
     setAlertConfig({
       visible: true,
       title: 'Eliminar fichaje',
-      message: `¿Seguro que deseas eliminar el fichaje del ${f.hora_entrada}?`,
+      message: `¿Seguro que deseas eliminar el fichaje del ${formatDateTimeDDMMYYYY(f.hora_entrada)}?`,
       showCancel: true,
       onConfirm: async () => {
         setAlertConfig({ visible: false, message: '' });
@@ -645,7 +647,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
         u.rol,
         `"${centrosStr.replace(/"/g, '""')}"`,
         u.estado || 'activo',
-        u.fecha_creacion || (u.created_at ? u.created_at.substring(0, 10) : '17/06/2026')
+        formatDateDDMMYYYY(u.fecha_creacion || u.created_at, '17-06-2026')
       ];
     });
 
@@ -964,9 +966,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                             </View>
                           </View>
                           <Text style={[styles.tdText, { flex: 0.8, minWidth: 0 }, isCompact && { fontSize: 11 }]}>
-                            {user.fecha_creacion
-                              ? user.fecha_creacion.substring(0, 10)
-                              : (user.created_at ? user.created_at.substring(0, 10) : '17/06/2026')}
+                            {formatDateDDMMYYYY(user.fecha_creacion || user.created_at, '17-06-2026')}
                           </Text>
                           <View style={[styles.tdActions, { flex: 1.1, minWidth: 0 }, isCompact && { gap: 4 }]}>
                             <TouchableOpacity
@@ -1224,7 +1224,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                     style={styles.hoursDateInput}
                     value={filterDateFrom}
                     onChangeText={setFilterDateFrom}
-                    placeholder="YYYY-MM-DD"
+                    placeholder="DD-MM-AAAA"
                   />
                 )}
               </View>
@@ -1251,7 +1251,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                     style={styles.hoursDateInput}
                     value={filterDateTo}
                     onChangeText={setFilterDateTo}
-                    placeholder="YYYY-MM-DD"
+                    placeholder="DD-MM-AAAA"
                   />
                 )}
               </View>
@@ -1374,7 +1374,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                     </Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                       <View style={{ minWidth: 130, flex: 1 }}>
-                        <Text style={styles.hoursFilterLabel}>Fecha (YYYY-MM-DD)</Text>
+                        <Text style={styles.hoursFilterLabel}>Fecha (DD-MM-AAAA)</Text>
                         {Platform.OS === 'web' ? (
                           <input
                             type="date"
@@ -1383,7 +1383,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                             style={{ height: 36, border: '1px solid #CBD5E1', borderRadius: 8, padding: '0 8px', fontSize: 13, color: '#1E293B', backgroundColor: '#FFFFFF', width: '100%' }}
                           />
                         ) : (
-                          <TextInput style={styles.hoursDateInput} value={fichajeFecha} onChangeText={setFichajeFecha} placeholder="YYYY-MM-DD" />
+                          <TextInput style={styles.hoursDateInput} value={fichajeFecha} onChangeText={setFichajeFecha} placeholder="DD-MM-AAAA" />
                         )}
                       </View>
                       <View style={{ minWidth: 105, flex: 1 }}>
@@ -1485,8 +1485,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                             userFichajes.map((f) => {
                               const [dPart, tIn] = (f.hora_entrada || '').split(' ');
                               const tOut = f.hora_salida ? f.hora_salida.split(' ')[1] : 'En curso';
-                              const dParts = (dPart || '').split('-');
-                              const formattedDate = dParts.length === 3 ? `${dParts[2]}/${dParts[1]}/${dParts[0]}` : dPart;
+                              const formattedDate = formatDateDDMMYYYY(dPart, dPart);
                               return (
                                 <View key={f.id} style={[styles.hoursTableRow, { backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E2E8F0' }]}>
                                   <Text style={[styles.tdText, { width: 110, fontWeight: '600' }]}>{formattedDate}</Text>
@@ -1527,10 +1526,7 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
               const missedCount = userHours.length - metCount;
               const totalSeconds = userHours.reduce((acc, s) => acc + s.segundos_trabajados, 0);
 
-              const formatShortDate = (iso: string) => {
-                const parts = iso.split('-');
-                return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
-              };
+              const formatShortDate = (iso: string) => formatDateDDMMYYYY(iso, iso);
 
               return (
                 <>
@@ -1669,8 +1665,8 @@ export default function ControlPanelView({ baseUrl, currentUser }: ControlPanelV
                 onPress={() => {
                   if (!hoursUser) return;
                   const params = new URLSearchParams();
-                  if (filterDateFrom) params.append('fecha_desde', filterDateFrom);
-                  if (filterDateTo) params.append('fecha_hasta', filterDateTo);
+                  if (filterDateFrom) params.append('fecha_desde', parseDateInputToISO(filterDateFrom));
+                  if (filterDateTo) params.append('fecha_hasta', parseDateInputToISO(filterDateTo));
                   const targetHoursNum = Math.max(0, parseFloat(stipulatedHours.replace(',', '.')) || 40);
                   params.append('jornada_horas', String(targetHoursNum));
                   const qs = params.toString();

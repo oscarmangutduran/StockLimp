@@ -45,11 +45,12 @@ interface CentersViewProps {
 const formatDate = (dateStr?: string): string => {
   if (!dateStr) return '';
   const trimmed = dateStr.trim();
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(trimmed)) return trimmed;
+  const dmyMatch = trimmed.match(/^(\d{2})[-/](\d{2})[-/](\d{4})/);
+  if (dmyMatch) return `${dmyMatch[1]}-${dmyMatch[2]}-${dmyMatch[3]}`;
 
   const match = trimmed.match(/^(\d{4})[-/](\d{2})[-/](\d{2})/);
   if (match) {
-    return `${match[3]}/${match[2]}/${match[1]}`;
+    return `${match[3]}-${match[2]}-${match[1]}`;
   }
 
   try {
@@ -58,7 +59,7 @@ const formatDate = (dateStr?: string): string => {
       const day = String(d.getDate()).padStart(2, '0');
       const month = String(d.getMonth() + 1).padStart(2, '0');
       const year = d.getFullYear();
-      return `${day}/${month}/${year}`;
+      return `${day}-${month}-${year}`;
     }
   } catch {}
 
@@ -66,10 +67,10 @@ const formatDate = (dateStr?: string): string => {
 };
 
 const mockCenters: Center[] = [
-  { id_centro: 1, nombre: "Almacén Central Cáceres", direccion: "Polígono Industrial Las Capellanías, Nave 5", ciudad: "N/A", numero_ruta: 1, fecha_registro: "17/06/2026" },
-  { id_centro: 2, nombre: "Sede Administrativa", direccion: "Avenida de la Montaña 12, 10004 Cáceres", ciudad: "N/A", numero_ruta: 2, fecha_registro: "17/06/2026" },
-  { id_centro: 3, nombre: "Centro Logístico Norte", direccion: "Calle de la Industria 45, Plasencia", ciudad: "N/A", numero_ruta: 3, fecha_registro: "17/06/2026" },
-  { id_centro: 4, nombre: "Casa", direccion: "Torrente Ballester", ciudad: "Moraleja", numero_ruta: 4, fecha_registro: "17/06/2026" }
+  { id_centro: 1, nombre: "Almacén Central Cáceres", direccion: "Polígono Industrial Las Capellanías, Nave 5", ciudad: "N/A", numero_ruta: 1, fecha_registro: "17-06-2026" },
+  { id_centro: 2, nombre: "Sede Administrativa", direccion: "Avenida de la Montaña 12, 10004 Cáceres", ciudad: "N/A", numero_ruta: 2, fecha_registro: "17-06-2026" },
+  { id_centro: 3, nombre: "Centro Logístico Norte", direccion: "Calle de la Industria 45, Plasencia", ciudad: "N/A", numero_ruta: 3, fecha_registro: "17-06-2026" },
+  { id_centro: 4, nombre: "Casa", direccion: "Torrente Ballester", ciudad: "Moraleja", numero_ruta: 4, fecha_registro: "17-06-2026" }
 ];
 
 export default function CentersView({ baseUrl }: CentersViewProps) {
@@ -279,7 +280,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
       c.direccion || 'N/A',
       c.ciudad || 'N/A',
       c.numero_ruta || 'N/A',
-      formatDate(c.fecha_registro || '17/06/2026'),
+      formatDate(c.fecha_registro || '17-06-2026'),
     ]);
 
     const csvContent =
@@ -448,7 +449,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
                         {center.ciudad || 'N/A'}
                       </Text>
                       <Text style={[styles.tdText, { flex: 0.9, minWidth: 0 }, isCompact && { fontSize: 11 }]}>
-                        {formatDate(center.fecha_registro || center.created_at || '17/06/2026')}
+                        {formatDate(center.fecha_registro || center.created_at || '17-06-2026')}
                       </Text>
                       <View style={[styles.tdActions, { flex: 0.8, minWidth: 0 }, isCompact && { gap: 4 }]}>
                         <TouchableOpacity

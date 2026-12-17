@@ -21,6 +21,15 @@ class ProductExport implements FromCollection, WithHeadings, WithMapping
 
     public function map($product): array
     {
+        $rawFecha = $product->fecha_modificacion ?: $product->fecha_registro;
+        $fechaFormateada = $rawFecha;
+        if ($rawFecha) {
+            try {
+                $fechaFormateada = \Carbon\Carbon::parse($rawFecha)->format('d-m-Y');
+            } catch (\Exception $e) {
+            }
+        }
+
         return [
             $product->id_producto,
             $product->nombre,
@@ -28,7 +37,7 @@ class ProductExport implements FromCollection, WithHeadings, WithMapping
             $product->es_toxico ? 'SÍ' : 'NO',
             $product->precio_unidad . '€',
             $product->stock_actual,
-            $product->fecha_modificacion ?: $product->fecha_registro,
+            $fechaFormateada,
         ];
     }
 }

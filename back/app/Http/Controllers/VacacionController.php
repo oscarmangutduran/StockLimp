@@ -156,7 +156,7 @@ class VacacionController extends Controller
         if ($festivo) {
             return response()->json([
                 'success' => false,
-                'message' => "El {$inicio->format('d/m/Y')} es festivo {$festivo['ambito']} ({$festivo['nombre']}), por lo que no cuenta como vacaciones ni puede solicitarse como día de asuntos propios."
+                'message' => "El {$inicio->format('d-m-Y')} es festivo {$festivo['ambito']} ({$festivo['nombre']}), por lo que no cuenta como vacaciones ni puede solicitarse como día de asuntos propios."
             ], 400);
         }
 
@@ -264,7 +264,7 @@ class VacacionController extends Controller
         if ($festivo) {
             return response()->json([
                 'success' => false,
-                'message' => "El {$inicio->format('d/m/Y')} es festivo {$festivo['ambito']} ({$festivo['nombre']}), por lo que no cuenta como vacaciones ni puede solicitarse como día de asuntos propios."
+                'message' => "El {$inicio->format('d-m-Y')} es festivo {$festivo['ambito']} ({$festivo['nombre']}), por lo que no cuenta como vacaciones ni puede solicitarse como día de asuntos propios."
             ], 400);
         }
 

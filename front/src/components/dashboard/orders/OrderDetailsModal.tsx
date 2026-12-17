@@ -3,6 +3,7 @@ import { View, Text, Modal, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { styles } from '../../../css/OrdersView.styles';
 import { Order } from './types';
+import { formatDateDDMMYYYY } from '@/utils/date';
 
 interface OrderDetailsModalProps {
   visible: boolean;
@@ -56,7 +57,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Fecha:</Text>
-              <Text style={styles.detailVal}>{order.fecha_creacion}</Text>
+              <Text style={styles.detailVal}>{formatDateDDMMYYYY(order.fecha_creacion, '—')}</Text>
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Observaciones:</Text>

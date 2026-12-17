@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatDateDDMMYYYY } from '@/utils/date';
 import {
   View,
   Text,
@@ -463,9 +464,12 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
                             {parseInt(product.stock_actual.toString(), 10)}
                           </Text>
                           <Text style={[styles.tdText, { flex: 0.9, minWidth: 0 }, isCompact && { fontSize: 11 }]}>
-                            {(product as any).fecha_modificacion ||
-                              product.fecha_registro ||
-                              (product.created_at ? product.created_at.substring(0, 10) : '—')}
+                            {formatDateDDMMYYYY(
+                              (product as any).fecha_modificacion ||
+                                product.fecha_registro ||
+                                product.created_at,
+                              '—'
+                            )}
                           </Text>
                           <View style={[styles.tdActions, { flex: 1, minWidth: 0 }, isCompact && { gap: 4 }]}>
                             {product.ficha_tecnica ? (
@@ -689,8 +693,10 @@ export default function ProductsView({ baseUrl }: ProductsViewProps) {
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Fecha Registro:</Text>
                   <Text style={styles.detailVal}>
-                    {selectedProduct.fecha_registro || 
-                     (selectedProduct.created_at ? selectedProduct.created_at.substring(0, 10) : '2026-06-17')}
+                    {formatDateDDMMYYYY(
+                      selectedProduct.fecha_registro || selectedProduct.created_at,
+                      '17-06-2026'
+                    )}
                   </Text>
                 </View>
                 {selectedProduct.ficha_tecnica ? (
