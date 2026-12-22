@@ -111,14 +111,9 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
               paginatedOrders.map((order, idx) => {
                 const isSelected = selectedOrderIds.includes(order.id_pedido);
                 const statusColors = getStatusStyle(order.estado);
-                const isOperator = userRole === 'usuario';
                 const totalUds = order.detalles.reduce((acc, d) => acc + Number(d.cantidad_solicitada), 0);
                 const detailString = order.detalles
-                  .map((d) =>
-                    isOperator
-                      ? `${d.producto?.nombre || 'Producto'} (X)`
-                      : `${d.producto?.nombre || 'Producto'} (x${Number(d.cantidad_solicitada)})`
-                  )
+                  .map((d) => `${d.producto?.nombre || 'Producto'} (x${Number(d.cantidad_solicitada)})`)
                   .join(', ');
 
                 return (
@@ -146,7 +141,7 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                     )}
                     <View style={{ flex: 1.6, minWidth: 0, paddingRight: 8 }}>
                       <Text style={[styles.totalUdsText, { color: '#5C8E8D', fontWeight: 'bold' }, isCompact && { fontSize: 12 }]}>
-                        {isOperator ? `${order.detalles.length} marcados (X)` : `${totalUds} uds.`}
+                        {`${totalUds} uds.`}
                       </Text>
                       <Text style={[styles.detailsText, isCompact && { fontSize: 11 }]} numberOfLines={2}>
                         {detailString || 'Sin productos'}

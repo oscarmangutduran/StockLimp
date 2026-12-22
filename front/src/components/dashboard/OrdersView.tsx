@@ -398,16 +398,6 @@ export default function OrdersView({ baseUrl, userRole = 'admin', userId, idCent
 
   const handleProductCardClick = (productId: number) => {
     const existing = formItems.find((item) => item.id_producto === productId);
-    if (userRole === 'usuario') {
-      // El operario marca/desmarca el producto con una X (cantidad interna = 1)
-      if (existing) {
-        setFormItems(formItems.filter((item) => item.id_producto !== productId));
-      } else {
-        setFormItems([...formItems, { id_producto: productId, cantidad: 1 }]);
-      }
-      return;
-    }
-
     if (existing) {
       setFormItems(
         formItems.map((item) =>

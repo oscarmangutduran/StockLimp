@@ -71,7 +71,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                   <View key={index} style={styles.modalProductItem}>
                     <Text style={styles.modalProdName}>{d.producto?.nombre || `Producto #${d.id_producto}`}</Text>
                     <Text style={styles.modalProdQty}>
-                      {userRole === 'usuario' ? 'X' : `x${Number(d.cantidad_solicitada)} uds.`}
+                      {`x${Number(d.cantidad_solicitada)} uds.`}
                     </Text>
                   </View>
                 ))

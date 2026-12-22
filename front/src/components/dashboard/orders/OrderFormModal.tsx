@@ -223,9 +223,7 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
                   </View>
                 </View>
                 <Text style={styles.modalSectionSub}>
-                  {isOperator
-                    ? 'Haz clic sobre los productos que necesites para marcarlos con una X.'
-                    : 'Haz clic sobre el producto para añadirlo o incrementar cantidad.'}
+                  Haz clic sobre el producto para añadirlo o sumar cantidad con cada clic.
                 </Text>
                 
                 <ScrollView style={styles.catalogScroll}>
@@ -270,7 +268,7 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
                             )}
                             {addedQty > 0 && (
                               <View style={[styles.addedBadge, isOperator && { backgroundColor: '#0F766E' }]}>
-                                <Text style={styles.addedBadgeText}>{isOperator ? 'X' : `+${addedQty}`}</Text>
+                                <Text style={styles.addedBadgeText}>{`+${addedQty}`}</Text>
                               </View>
                             )}
                           </View>
@@ -355,60 +353,44 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
                             ) : null}
                             <Text style={styles.cartItemName} numberOfLines={1}>{p.nombre}</Text>
                           </View>
-                          {isOperator ? (
-                            <View
-                              style={{
-                                minWidth: 28,
-                                height: 26,
-                                borderRadius: 6,
-                                backgroundColor: '#0F766E',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                paddingHorizontal: 8,
-                              }}
+                          <View style={styles.cartQtyControls}>
+                            <TouchableOpacity
+                              style={styles.qtyBtn}
+                              onPress={() => onAdjustQuantity(item.id_producto, -1)}
                             >
-                              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>X</Text>
-                            </View>
-                          ) : (
-                            <View style={styles.cartQtyControls}>
-                              <TouchableOpacity
-                                style={styles.qtyBtn}
-                                onPress={() => onAdjustQuantity(item.id_producto, -1)}
-                              >
-                                <Feather name="minus" size={12} color="#475569" />
-                              </TouchableOpacity>
-                              <TextInput
-                                style={[
-                                  styles.qtyText,
-                                  {
-                                    minWidth: 34,
-                                    textAlign: 'center',
-                                    borderWidth: 1,
-                                    borderColor: '#CBD5E1',
-                                    borderRadius: 6,
-                                    paddingVertical: 2,
-                                    paddingHorizontal: 4,
-                                    backgroundColor: '#FFFFFF',
-                                  },
-                                ]}
-                                keyboardType="numeric"
-                                value={String(item.cantidad)}
-                                onChangeText={(val) => {
-                                  const clean = val.replace(/[^0-9]/g, '');
-                                  if (clean === '') return;
-                                  if (onSetQuantity) {
-                                    onSetQuantity(item.id_producto, parseInt(clean, 10));
-                                  }
-                                }}
-                              />
-                              <TouchableOpacity
-                                style={styles.qtyBtn}
-                                onPress={() => onAdjustQuantity(item.id_producto, 1)}
-                              >
-                                <Feather name="plus" size={12} color="#475569" />
-                              </TouchableOpacity>
-                            </View>
-                          )}
+                              <Feather name="minus" size={12} color="#475569" />
+                            </TouchableOpacity>
+                            <TextInput
+                              style={[
+                                styles.qtyText,
+                                {
+                                  minWidth: 34,
+                                  textAlign: 'center',
+                                  borderWidth: 1,
+                                  borderColor: '#CBD5E1',
+                                  borderRadius: 6,
+                                  paddingVertical: 2,
+                                  paddingHorizontal: 4,
+                                  backgroundColor: '#FFFFFF',
+                                },
+                              ]}
+                              keyboardType="numeric"
+                              value={String(item.cantidad)}
+                              onChangeText={(val) => {
+                                const clean = val.replace(/[^0-9]/g, '');
+                                if (clean === '') return;
+                                if (onSetQuantity) {
+                                  onSetQuantity(item.id_producto, parseInt(clean, 10));
+                                }
+                              }}
+                            />
+                            <TouchableOpacity
+                              style={styles.qtyBtn}
+                              onPress={() => onAdjustQuantity(item.id_producto, 1)}
+                            >
+                              <Feather name="plus" size={12} color="#475569" />
+                            </TouchableOpacity>
+                          </View>
                           <TouchableOpacity
                             style={styles.cartRemoveBtn}
                             onPress={() => onRemoveProduct(item.id_producto)}
