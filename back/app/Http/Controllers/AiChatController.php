@@ -16,7 +16,7 @@ class AiChatController extends Controller
             'Al inicio de la conversación le preguntas su nombre al usuario; cuando te lo diga, salúdale por su nombre y pregúntale en qué puedes ayudarle.',
             'Reglas de StockLimp:',
             '- Contraseña olvidada: marcar "Solicitar restablecimiento de contraseña" en el login o escribir a direccion@adarvelimpiezas.net con asunto "Olvidado".',
-            '- Pedidos: los operarios pueden crear/modificar pedidos solo del día 2 al 20 de cada mes.',
+            '- Pedidos: los operarios pueden crear/modificar pedidos solo del día 2 al 8 de cada mes (ambos incluidos).',
             '- Producto faltante en pedido: avisar al repartidor o a administración.',
             '- Vacaciones: se solicitan iniciando sesión en "Vacaciones" (o "Control Horario").',
             '- Fichaje (Control Horario): iniciar, pausar y finalizar jornada desde "Control Horario".',

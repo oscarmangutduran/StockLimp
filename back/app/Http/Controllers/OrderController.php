@@ -64,6 +64,18 @@ class OrderController extends Controller
         $validated = $request->validated();
         $centerId = $validated['id_centro'] ?? 1;
 
+        // Restricción de fecha del 2 al 8 (ambos incluidos) para rol usuario
+        $requestUser = \App\Models\User::find($validated['id_user']);
+        if ($requestUser && $requestUser->rol === 'usuario' && !$request->input('force_period')) {
+            $day = (int) date('j');
+            if ($day < 2 || $day > 8) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Solo se pueden realizar pedidos entre los días 2 y 8 de cada mes (ambos incluidos).'
+                ], 403);
+            }
+        }
+
         // Evitar duplicar pedidos en el mismo mes y centro para el mismo usuario
         $existingThisMonth = Order::where('id_user', $validated['id_user'])
             ->where('id_centro', $centerId)
@@ -158,13 +170,13 @@ class OrderController extends Controller
             return response()->json(['success' => false, 'message' => 'Usuario no encontrado'], 404);
         }
 
-        // Restricción de fecha del 2 al 20 para rol usuario
+        // Restricción de fecha del 2 al 8 (ambos incluidos) para rol usuario
         if ($user->rol === 'usuario' && !$request->input('force_period')) {
             $day = (int)date('j');
-            if ($day < 2 || $day > 20) {
+            if ($day < 2 || $day > 8) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Solo se pueden modificar los pedidos entre los días 2 y 20 del mes en curso.'
+                    'message' => 'Solo se pueden modificar los pedidos entre los días 2 y 8 de cada mes (ambos incluidos).'
                 ], 403);
             }
         }

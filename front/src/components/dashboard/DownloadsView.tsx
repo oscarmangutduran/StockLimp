@@ -42,7 +42,7 @@ const ROLE_MANUALS: Record<RoleType, RoleManualConfig> = {
     roleBadge: 'ROL OPERARIO',
     title: 'Manual de Usuario — Rol Operario',
     subtitle:
-      'Guía oficial adaptada a tus permisos: control horario en vivo, registro de pausas justificadas con foto/PDF, seguimiento de la meta semanal de 40 horas, realización de pedidos de limpieza (del 2 al 20) y consulta del desglose de tus permisos retribuidos.',
+      'Guía oficial adaptada a tus permisos: control horario en vivo, registro de pausas justificadas con foto/PDF, seguimiento de la meta semanal de 40 horas, realización de pedidos de limpieza (del 2 al 8) y consulta del desglose de tus permisos retribuidos.',
     filename: 'Manual_Usuario_Operario.pdf',
     pagesCount: '4 Páginas',
     highlights: ['Control Horario 40h', 'Pausas con Justificante', 'Pedidos Mensuales (2 al 20)', 'Permisos Retribuidos en 4 Estados', 'Foto Permanente'],
@@ -87,14 +87,14 @@ const ROLE_MANUALS: Record<RoleType, RoleManualConfig> = {
       },
       {
         id: 'pedidos',
-        label: '3. Pedidos (2 al 20)',
+        label: '3. Pedidos (2 al 8)',
         icon: 'shopping-bag',
         screenTitle: 'Catálogo de Suministros y Pedidos Mensuales',
         screenUrl: 'https://stocklimp.adarvelimpiezas.net/pedidos',
         annotations: [
           {
             num: '1',
-            title: 'Ventana Mensual del 2 al 20',
+            title: 'Ventana Mensual del 2 al 8',
             desc: 'Los pedidos deben realizarse dentro de este plazo para coordinar el reparto a tus centros.',
           },
           {
