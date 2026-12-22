@@ -11,6 +11,8 @@ import {
   ActivityIndicator,
   ScrollView,
   Linking,
+  Animated,
+  Easing,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -68,6 +70,44 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
   const chatScrollRef = React.useRef<ScrollView>(null);
+  const waveAnim = React.useRef(new Animated.Value(0)).current;
+  const waveScaleAnim = React.useRef(new Animated.Value(1)).current;
+
+  const triggerAgentWave = React.useCallback(() => {
+    waveAnim.stopAnimation();
+    waveScaleAnim.stopAnimation();
+    waveAnim.setValue(0);
+    waveScaleAnim.setValue(0.7);
+    const useNative = Platform.OS !== 'web';
+
+    Animated.parallel([
+      Animated.spring(waveScaleAnim, {
+        toValue: 1,
+        friction: 4,
+        tension: 120,
+        useNativeDriver: useNative,
+      }),
+      Animated.sequence([
+        Animated.timing(waveAnim, { toValue: 1, duration: 140, easing: Easing.out(Easing.ease), useNativeDriver: useNative }),
+        Animated.timing(waveAnim, { toValue: -0.6, duration: 140, easing: Easing.inOut(Easing.ease), useNativeDriver: useNative }),
+        Animated.timing(waveAnim, { toValue: 1, duration: 140, easing: Easing.inOut(Easing.ease), useNativeDriver: useNative }),
+        Animated.timing(waveAnim, { toValue: -0.5, duration: 140, easing: Easing.inOut(Easing.ease), useNativeDriver: useNative }),
+        Animated.timing(waveAnim, { toValue: 0.7, duration: 130, easing: Easing.inOut(Easing.ease), useNativeDriver: useNative }),
+        Animated.timing(waveAnim, { toValue: 0, duration: 150, easing: Easing.inOut(Easing.ease), useNativeDriver: useNative }),
+      ]),
+    ]).start();
+  }, [waveAnim, waveScaleAnim]);
+
+  useEffect(() => {
+    if (chatOpen) {
+      triggerAgentWave();
+    }
+  }, [chatOpen, triggerAgentWave]);
+
+  const waveRotate = waveAnim.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: ['-22deg', '0deg', '26deg'],
+  });
   
   // App states
   const [loading, setLoading] = useState(false);
@@ -1056,16 +1096,30 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           <View style={styles.chatWindow}>
             <View style={styles.chatHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Image source={aiRobotImg} style={styles.chatHeaderAvatar} resizeMode="cover" />
+                <View style={{ position: 'relative' }}>
+                  <Image source={aiRobotImg} style={styles.chatHeaderAvatar} resizeMode="cover" />
+                  <Animated.Text
+                    style={{
+                      position: 'absolute',
+                      right: -8,
+                      bottom: -4,
+                      fontSize: 16,
+                      transform: [{ scale: waveScaleAnim }, { rotate: waveRotate }],
+                    }}
+                  >
+                    👋
+                  </Animated.Text>
+                </View>
                 <Text style={styles.chatTitle}>Asistente IA StockLimp</Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <TouchableOpacity
-                  onPress={() =>
+                  onPress={() => {
                     setChatMessages([
                       { text: "¡Hola! Soy el asistente IA de StockLimp. ¿En qué puedo ayudarte hoy?", isUser: false },
-                    ])
-                  }
+                    ]);
+                    triggerAgentWave();
+                  }}
                 >
                   <Feather name="refresh-cw" size={16} color="#fff" />
                 </TouchableOpacity>
@@ -1082,7 +1136,22 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             >
               {chatMessages.map((msg, i) => (
                 <View key={i} style={[styles.chatBubble, msg.isUser ? styles.chatBubbleUser : styles.chatBubbleBot]}>
-                  <Text style={[styles.chatText, msg.isUser ? styles.chatTextUser : styles.chatTextBot]}>{msg.text}</Text>
+                  {!msg.isUser && i === 0 ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
+                      <Animated.Text
+                        style={{
+                          fontSize: 18,
+                          lineHeight: 22,
+                          transform: [{ scale: waveScaleAnim }, { rotate: waveRotate }],
+                        }}
+                      >
+                        👋
+                      </Animated.Text>
+                      <Text style={[styles.chatText, styles.chatTextBot, { flex: 1 }]}>{msg.text}</Text>
+                    </View>
+                  ) : (
+                    <Text style={[styles.chatText, msg.isUser ? styles.chatTextUser : styles.chatTextBot]}>{msg.text}</Text>
+                  )}
                 </View>
               ))}
               {chatLoading && (chatMessages.length === 0 || chatMessages[chatMessages.length - 1].isUser) && (
