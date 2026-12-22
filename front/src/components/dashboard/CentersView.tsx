@@ -134,6 +134,27 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
   const [formDireccion, setFormDireccion] = useState('');
   const [formCiudad, setFormCiudad] = useState('');
   const [formRuta, setFormRuta] = useState('');
+  const [formUserIds, setFormUserIds] = useState<number[]>([]);
+  const [operarios, setOperarios] = useState<{ id_user: number; nombre: string; apellido?: string; email: string; rol?: string }[]>([]);
+  const [workerSearch, setWorkerSearch] = useState('');
+
+  const fetchOperarios = async () => {
+    try {
+      const response = await authFetch(`${baseUrl}/usuarios`);
+      if (response.ok) {
+        const data = await response.json();
+        const list = Array.isArray(data) ? data : (data.users || []);
+        const filtered = list
+          .filter((u: any) => u.rol === 'usuario' && u.estado !== 'rechazado')
+          .sort((a: any, b: any) =>
+            `${a.nombre || ''} ${a.apellido || ''}`.localeCompare(`${b.nombre || ''} ${b.apellido || ''}`, 'es')
+          );
+        setOperarios(filtered);
+      }
+    } catch (error) {
+      console.log('Error fetching operarios:', error);
+    }
+  };
 
   const fetchCenters = async () => {
     setLoading(true);
@@ -155,6 +176,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
 
   useEffect(() => {
     fetchCenters();
+    fetchOperarios();
   }, []);
 
   // Reset pagination on search, route filter, or items per page change
@@ -168,6 +190,8 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
     setFormDireccion('');
     setFormCiudad('');
     setFormRuta('');
+    setFormUserIds([]);
+    setWorkerSearch('');
     setModalType('create');
     setSuccessMessage(null);
     setModalVisible(true);
@@ -179,9 +203,17 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
     setFormDireccion(center.direccion || '');
     setFormCiudad(center.ciudad || '');
     setFormRuta(center.numero_ruta ? center.numero_ruta.toString() : '');
+    setFormUserIds((center.users || []).map((u) => u.id_user));
+    setWorkerSearch('');
     setModalType('edit');
     setSuccessMessage(null);
     setModalVisible(true);
+  };
+
+  const toggleOperarioSelection = (userId: number) => {
+    setFormUserIds((prev) =>
+      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
+    );
   };
 
   const handleSave = async () => {
@@ -195,6 +227,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
       direccion: formDireccion,
       ciudad: formCiudad,
       numero_ruta: formRuta ? parseInt(formRuta, 10) : null,
+      user_ids: formUserIds,
     };
 
     setLoading(true);
@@ -619,7 +652,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
               </View>
             )}
 
-            <View style={styles.modalBody}>
+            <ScrollView style={[styles.modalBody, { maxHeight: 460 }]}>
               <Text style={styles.label}>Nombre del Centro *</Text>
               <TextInput
                 style={styles.modalInput}
@@ -652,7 +685,107 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
                 keyboardType="number-pad"
                 placeholder="5"
               />
-            </View>
+
+              <Text style={styles.label}>Operario(s) Asignado(s)</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+                {formUserIds.length === 0 ? (
+                  <Text style={{ fontSize: 12, color: '#94A3B8', fontStyle: 'italic' }}>
+                    Sin operario asignado
+                  </Text>
+                ) : (
+                  formUserIds.map((uid) => {
+                    const op =
+                      operarios.find((o) => o.id_user === uid) ||
+                      selectedCenter?.users?.find((u) => u.id_user === uid);
+                    const fullName = op
+                      ? `${op.nombre} ${op.apellido || ''}`.trim()
+                      : `Operario #${uid}`;
+                    return (
+                      <TouchableOpacity
+                        key={uid}
+                        onPress={() => toggleOperarioSelection(uid)}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6,
+                          backgroundColor: '#E6F4F1',
+                          borderWidth: 1,
+                          borderColor: '#5C8E8D',
+                          borderRadius: 16,
+                          paddingHorizontal: 10,
+                          paddingVertical: 5,
+                        }}
+                      >
+                        <Text style={{ fontSize: 12, fontWeight: '600', color: '#0F766E' }}>
+                          {fullName}
+                        </Text>
+                        <Feather name="x" size={13} color="#0F766E" />
+                      </TouchableOpacity>
+                    );
+                  })
+                )}
+              </View>
+
+              <TextInput
+                style={[styles.modalInput, { marginBottom: 6 }]}
+                value={workerSearch}
+                onChangeText={setWorkerSearch}
+                placeholder="Buscar operario por nombre o email..."
+                placeholderTextColor="#94A3B8"
+              />
+
+              <ScrollView
+                nestedScrollEnabled={true}
+                style={{
+                  maxHeight: 150,
+                  borderWidth: 1,
+                  borderColor: '#E2E8F0',
+                  borderRadius: 8,
+                  backgroundColor: '#F8FAFC',
+                  marginBottom: 8,
+                }}
+              >
+                {operarios
+                  .filter((o) => {
+                    if (!workerSearch.trim()) return true;
+                    const q = workerSearch.toLowerCase();
+                    const fullName = `${o.nombre} ${o.apellido || ''}`.toLowerCase();
+                    return fullName.includes(q) || (o.email || '').toLowerCase().includes(q);
+                  })
+                  .slice(0, 50)
+                  .map((o) => {
+                    const isSelected = formUserIds.includes(o.id_user);
+                    return (
+                      <TouchableOpacity
+                        key={o.id_user}
+                        onPress={() => toggleOperarioSelection(o.id_user)}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          paddingHorizontal: 12,
+                          paddingVertical: 9,
+                          borderBottomWidth: 1,
+                          borderBottomColor: '#E2E8F0',
+                          backgroundColor: isSelected ? '#F0FDFA' : '#FFFFFF',
+                        }}
+                      >
+                        <View style={{ flex: 1, paddingRight: 8 }}>
+                          <Text style={{ fontSize: 13, fontWeight: isSelected ? '700' : '500', color: '#0F172A' }}>
+                            {`${o.nombre} ${o.apellido || ''}`.trim()}
+                          </Text>
+                          <Text style={{ fontSize: 11, color: '#64748B' }}>{o.email}</Text>
+                        </View>
+                        <Feather
+                          name={isSelected ? 'check-circle' : 'circle'}
+                          size={16}
+                          color={isSelected ? '#0F766E' : '#94A3B8'}
+                        />
+                      </TouchableOpacity>
+                    );
+                  })}
+              </ScrollView>
+            </ScrollView>
 
             <View style={styles.modalFooter}>
               <TouchableOpacity

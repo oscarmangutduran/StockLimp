@@ -35,42 +35,98 @@ class CenterController extends Controller
         return response()->json(WorkCenter::with('users:id_user,nombre,apellido,email')->get(), 200);
     }
 
+    private function syncCenterUsers(WorkCenter $center, array $userIds): void
+    {
+        $cleanIds = array_values(array_unique(array_map('intval', $userIds)));
+        $previousIds = $center->users()->pluck('users.id_user')->map(fn($id) => (int) $id)->all();
+
+        $center->users()->sync($cleanIds);
+
+        // Si un usuario recién asignado no tenía centro principal, asignarle este
+        if (!empty($cleanIds)) {
+            DB::table('users')
+                ->whereIn('id_user', $cleanIds)
+                ->whereNull('id_centro')
+                ->update(['id_centro' => $center->id_centro]);
+        }
+
+        // Si un usuario fue desasignado y tenía este centro como principal, reasignarlo a otro de sus centros (o null)
+        $removedIds = array_diff($previousIds, $cleanIds);
+        foreach ($removedIds as $removedId) {
+            $hasThisAsPrimary = DB::table('users')
+                ->where('id_user', $removedId)
+                ->where('id_centro', $center->id_centro)
+                ->exists();
+            if ($hasThisAsPrimary) {
+                $fallbackCentroId = DB::table('centro_user')
+                    ->where('id_user', $removedId)
+                    ->value('id_centro');
+                DB::table('users')
+                    ->where('id_user', $removedId)
+                    ->update(['id_centro' => $fallbackCentroId]);
+            }
+        }
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nombre' => 'required|string|max:100',
+            'nombre' => 'required|string|max:255',
             'direccion' => 'nullable|string|max:255',
             'ciudad' => 'nullable|string|max:100',
             'numero_ruta' => 'nullable|integer|between:1,17',
+            'user_ids' => 'nullable|array',
+            'user_ids.*' => 'integer|exists:users,id_user',
         ]);
 
-        $data = $validated;
-        $data['nombre_centro'] = $data['nombre'];
-        unset($data['nombre']);
+        $data = [
+            'nombre_centro' => $validated['nombre'],
+            'direccion' => $validated['direccion'] ?? null,
+            'ciudad' => $validated['ciudad'] ?? null,
+            'numero_ruta' => $validated['numero_ruta'] ?? null,
+        ];
 
         $center = WorkCenter::create($data);
-        return response()->json(['success' => true, 'center' => $center], 201);
+
+        if ($request->has('user_ids')) {
+            $this->syncCenterUsers($center, $validated['user_ids'] ?? []);
+        }
+
+        return response()->json([
+            'success' => true,
+            'center' => $center->load('users:id_user,nombre,apellido,email'),
+        ], 201);
     }
 
     public function update(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'id_centro' => 'required|exists:centros_trabajo,id_centro',
-            'nombre' => 'required|string|max:100',
+            'nombre' => 'required|string|max:255',
             'direccion' => 'nullable|string|max:255',
             'ciudad' => 'nullable|string|max:100',
             'numero_ruta' => 'nullable|integer|between:1,17',
+            'user_ids' => 'nullable|array',
+            'user_ids.*' => 'integer|exists:users,id_user',
         ]);
 
-        $center = WorkCenter::find($request->id_centro);
+        $center = WorkCenter::find($validated['id_centro']);
 
-        $data = $request->only(['nombre', 'direccion', 'ciudad', 'numero_ruta']);
-        $data['nombre_centro'] = $data['nombre'];
-        unset($data['nombre']);
+        $center->update([
+            'nombre_centro' => $validated['nombre'],
+            'direccion' => $validated['direccion'] ?? null,
+            'ciudad' => $validated['ciudad'] ?? null,
+            'numero_ruta' => $validated['numero_ruta'] ?? null,
+        ]);
 
-        $center->update($data);
+        if ($request->has('user_ids')) {
+            $this->syncCenterUsers($center, $validated['user_ids'] ?? []);
+        }
 
-        return response()->json(['success' => true, 'center' => $center], 200);
+        return response()->json([
+            'success' => true,
+            'center' => $center->load('users:id_user,nombre,apellido,email'),
+        ], 200);
     }
 
     public function destroy(Request $request)
