@@ -652,10 +652,14 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
               </View>
             )}
 
-            <ScrollView style={[styles.modalBody, { maxHeight: 460 }]}>
+            <ScrollView
+              style={[styles.modalBody, { maxHeight: 620 }]}
+              showsVerticalScrollIndicator={true}
+              persistentScrollbar={true}
+            >
               <Text style={styles.label}>Nombre del Centro *</Text>
               <TextInput
-                style={styles.modalInput}
+                style={[styles.modalInput, { marginBottom: 10 }]}
                 value={formNombre}
                 onChangeText={setFormNombre}
                 placeholder="Almacén Central Cáceres"
@@ -663,28 +667,33 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
 
               <Text style={styles.label}>Dirección</Text>
               <TextInput
-                style={styles.modalInput}
+                style={[styles.modalInput, { marginBottom: 10 }]}
                 value={formDireccion}
                 onChangeText={setFormDireccion}
                 placeholder="Polígono Industrial Las Capellanías, Nave 5"
               />
 
-              <Text style={styles.label}>Ciudad</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={formCiudad}
-                onChangeText={setFormCiudad}
-                placeholder="Cáceres"
-              />
-
-              <Text style={styles.label}>Número de Ruta (1-17)</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={formRuta}
-                onChangeText={setFormRuta}
-                keyboardType="number-pad"
-                placeholder="5"
-              />
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <View style={{ flex: 1.4 }}>
+                  <Text style={styles.label}>Ciudad</Text>
+                  <TextInput
+                    style={[styles.modalInput, { marginBottom: 10 }]}
+                    value={formCiudad}
+                    onChangeText={setFormCiudad}
+                    placeholder="CACERES"
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.label}>Nº Ruta (1-17)</Text>
+                  <TextInput
+                    style={[styles.modalInput, { marginBottom: 10 }]}
+                    value={formRuta}
+                    onChangeText={setFormRuta}
+                    keyboardType="number-pad"
+                    placeholder="5"
+                  />
+                </View>
+              </View>
 
               <Text style={styles.label}>Operario(s) Asignado(s)</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
