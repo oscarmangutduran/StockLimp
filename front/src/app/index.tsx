@@ -789,9 +789,18 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
 
         {/* Navigation Items */}
         <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={[styles.menuList, { flex: 0 }, isCompactMenu && { gap: 2 }]}
-          showsVerticalScrollIndicator={false}
+          style={[
+            { flex: 1, minHeight: 0 },
+            Platform.OS === 'web' && ({
+              overflowY: 'auto',
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'rgba(255, 255, 255, 0.45) rgba(0, 0, 0, 0.12)',
+            } as any),
+          ]}
+          contentContainerStyle={[styles.menuList, { flex: 0, paddingBottom: 12 }, isCompactMenu && { gap: 2 }]}
+          showsVerticalScrollIndicator={true}
+          persistentScrollbar={true}
+          indicatorStyle="white"
         >
           {(user.rol === 'super_admin' || user.rol === 'admin') && (
             <TouchableOpacity
