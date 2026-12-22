@@ -307,9 +307,9 @@ export const styles = StyleSheet.create({
     zIndex: 1000,
   },
   chatFab: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     backgroundColor: '#5C8E8D',
     justifyContent: 'center',
     alignItems: 'center',

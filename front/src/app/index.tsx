@@ -74,6 +74,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   const [robotWaveFrame, setRobotWaveFrame] = useState<0 | 1 | 2>(0);
   const waveTimersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
   const waveScaleAnim = React.useRef(new Animated.Value(1)).current;
+  const waveTiltAnim = React.useRef(new Animated.Value(0)).current;
 
   const clearWaveTimers = React.useCallback(() => {
     waveTimersRef.current.forEach((t) => clearTimeout(t));
@@ -83,49 +84,62 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   const triggerAgentWave = React.useCallback(() => {
     clearWaveTimers();
     waveScaleAnim.stopAnimation();
-    waveScaleAnim.setValue(0.92);
+    waveTiltAnim.stopAnimation();
+    waveScaleAnim.setValue(0.95);
+    waveTiltAnim.setValue(0);
     const useNative = Platform.OS !== 'web';
 
     Animated.spring(waveScaleAnim, {
       toValue: 1,
       friction: 5,
-      tension: 110,
+      tension: 120,
       useNativeDriver: useNative,
     }).start();
 
-    const sequence: (0 | 1 | 2)[] = [1, 2, 1, 2, 1, 2, 1, 0];
+    const sequence: (0 | 1 | 2)[] = [1, 2, 1, 2, 1, 2, 1, 2, 0];
     sequence.forEach((frame, idx) => {
       const timer = setTimeout(() => {
         setRobotWaveFrame(frame);
-      }, idx * 180);
+        Animated.timing(waveTiltAnim, {
+          toValue: frame === 1 ? -1 : frame === 2 ? 1 : 0,
+          duration: 160,
+          useNativeDriver: useNative,
+        }).start();
+      }, idx * 200);
       waveTimersRef.current.push(timer);
     });
-  }, [clearWaveTimers, waveScaleAnim]);
+  }, [clearWaveTimers, waveScaleAnim, waveTiltAnim]);
+
+  const robotTiltRotate = waveTiltAnim.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: ['-5deg', '0deg', '5deg'],
+  });
 
   const renderAnimatedRobot = (size: number, borderRadius: number) => (
     <Animated.View
       style={{
+        position: 'relative',
         width: size,
         height: size,
         borderRadius,
         overflow: 'hidden',
         backgroundColor: '#E8F0F1',
-        transform: [{ scale: waveScaleAnim }],
+        transform: [{ scale: waveScaleAnim }, { rotate: robotTiltRotate }],
       }}
     >
       <Image
         source={aiRobotImg}
-        style={{ position: 'absolute', width: size, height: size, opacity: robotWaveFrame === 0 ? 1 : 0 }}
+        style={{ position: 'absolute', top: 0, left: 0, width: size, height: size, opacity: robotWaveFrame === 0 ? 1 : 0 }}
         resizeMode="cover"
       />
       <Image
         source={aiRobotWave1Img}
-        style={{ position: 'absolute', width: size, height: size, opacity: robotWaveFrame === 1 ? 1 : 0 }}
+        style={{ position: 'absolute', top: 0, left: 0, width: size, height: size, opacity: robotWaveFrame === 1 ? 1 : 0 }}
         resizeMode="cover"
       />
       <Image
         source={aiRobotWave2Img}
-        style={{ position: 'absolute', width: size, height: size, opacity: robotWaveFrame === 2 ? 1 : 0 }}
+        style={{ position: 'absolute', top: 0, left: 0, width: size, height: size, opacity: robotWaveFrame === 2 ? 1 : 0 }}
         resizeMode="cover"
       />
     </Animated.View>
@@ -147,10 +161,10 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
     if (!user) {
       const initialTimer = setTimeout(() => {
         triggerAgentWave();
-      }, 350);
+      }, 200);
       const interval = setInterval(() => {
         triggerAgentWave();
-      }, 6000);
+      }, 3200);
       return () => {
         clearTimeout(initialTimer);
         clearInterval(interval);
@@ -1225,8 +1239,12 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
             </View>
           </View>
         ) : (
-          <TouchableOpacity style={styles.chatFab} onPress={() => setChatOpen(true)}>
-            {renderAnimatedRobot(60, 30)}
+          <TouchableOpacity
+            style={styles.chatFab}
+            onPress={() => setChatOpen(true)}
+            {...(Platform.OS === 'web' ? ({ onMouseEnter: triggerAgentWave } as any) : {})}
+          >
+            {renderAnimatedRobot(68, 34)}
           </TouchableOpacity>
         )}
       </View>
