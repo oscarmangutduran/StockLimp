@@ -102,16 +102,6 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
     });
   }, [clearWaveTimers, waveScaleAnim]);
 
-  useEffect(() => {
-    if (chatOpen) {
-      triggerAgentWave();
-    } else {
-      clearWaveTimers();
-      setRobotWaveFrame(0);
-    }
-    return () => clearWaveTimers();
-  }, [chatOpen, triggerAgentWave, clearWaveTimers]);
-
   const renderAnimatedRobot = (size: number, borderRadius: number) => (
     <Animated.View
       style={{
@@ -147,6 +137,31 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   
   // Active user session (initialized synchronously from shared store so APK & Web never lose session across routes)
   const [user, setUser] = useState<any | null>(() => getSessionUser());
+
+  useEffect(() => {
+    if (chatOpen) {
+      triggerAgentWave();
+      return () => clearWaveTimers();
+    }
+
+    if (!user) {
+      const initialTimer = setTimeout(() => {
+        triggerAgentWave();
+      }, 350);
+      const interval = setInterval(() => {
+        triggerAgentWave();
+      }, 6000);
+      return () => {
+        clearTimeout(initialTimer);
+        clearInterval(interval);
+        clearWaveTimers();
+      };
+    }
+
+    clearWaveTimers();
+    setRobotWaveFrame(0);
+    return () => clearWaveTimers();
+  }, [chatOpen, user, triggerAgentWave, clearWaveTimers]);
   
   const getDefaultTabForRole = (rol?: string): TabType => {
     if (rol === 'super_admin' || rol === 'admin') return 'centros';
@@ -1211,7 +1226,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           </View>
         ) : (
           <TouchableOpacity style={styles.chatFab} onPress={() => setChatOpen(true)}>
-            <Image source={aiRobotImg} style={styles.chatFabAvatar} resizeMode="cover" />
+            {renderAnimatedRobot(60, 30)}
           </TouchableOpacity>
         )}
       </View>
