@@ -330,31 +330,38 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
     document.body.removeChild(link);
   };
 
-  // Filter centers by route and search
-  const filteredCenters = centers.filter((c) => {
-    if (selectedRoute === 'none') {
-      if (c.numero_ruta !== null && c.numero_ruta !== undefined && String(c.numero_ruta).trim() !== '') {
-        return false;
+  // Filter centers by route and search, sorting centers with route (1..17) first
+  const filteredCenters = centers
+    .filter((c) => {
+      if (selectedRoute === 'none') {
+        if (c.numero_ruta !== null && c.numero_ruta !== undefined && String(c.numero_ruta).trim() !== '') {
+          return false;
+        }
+      } else if (selectedRoute !== 'all') {
+        if (Number(c.numero_ruta) !== Number(selectedRoute)) {
+          return false;
+        }
       }
-    } else if (selectedRoute !== 'all') {
-      if (Number(c.numero_ruta) !== Number(selectedRoute)) {
-        return false;
-      }
-    }
 
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return (
-      c.nombre.toLowerCase().includes(q) ||
-      (c.direccion && c.direccion.toLowerCase().includes(q)) ||
-      ((c.ciudad && c.ciudad.trim() !== '' && c.ciudad.trim().toUpperCase() !== 'N/A' ? c.ciudad : 'CACERES').toLowerCase().includes(q)) ||
-      (c.numero_ruta !== null && c.numero_ruta !== undefined && `ruta ${c.numero_ruta}`.includes(q)) ||
-      (c.users &&
-        c.users.some((u) =>
-          `${u.nombre} ${u.apellido || ''}`.toLowerCase().includes(q)
-        ))
-    );
-  });
+      if (!search.trim()) return true;
+      const q = search.toLowerCase();
+      return (
+        c.nombre.toLowerCase().includes(q) ||
+        (c.direccion && c.direccion.toLowerCase().includes(q)) ||
+        ((c.ciudad && c.ciudad.trim() !== '' && c.ciudad.trim().toUpperCase() !== 'N/A' ? c.ciudad : 'CACERES').toLowerCase().includes(q)) ||
+        (c.numero_ruta !== null && c.numero_ruta !== undefined && `ruta ${c.numero_ruta}`.includes(q)) ||
+        (c.users &&
+          c.users.some((u) =>
+            `${u.nombre} ${u.apellido || ''}`.toLowerCase().includes(q)
+          ))
+      );
+    })
+    .sort((a, b) => {
+      const ra = a.numero_ruta !== null && a.numero_ruta !== undefined && String(a.numero_ruta).trim() !== '' ? Number(a.numero_ruta) : 9999;
+      const rb = b.numero_ruta !== null && b.numero_ruta !== undefined && String(b.numero_ruta).trim() !== '' ? Number(b.numero_ruta) : 9999;
+      if (ra !== rb) return ra - rb;
+      return (a.nombre || '').localeCompare(b.nombre || '', 'es');
+    });
 
   // Paginated centers
   const totalPages = Math.ceil(filteredCenters.length / itemsPerPage);
