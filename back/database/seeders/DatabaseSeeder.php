@@ -33,14 +33,16 @@ class DatabaseSeeder extends Seeder
             if (!empty($data['centros_trabajo']) && Schema::hasTable('centros_trabajo')) {
                 $centerColumns = array_flip(Schema::getColumnListing('centros_trabajo'));
                 $existingCenters = DB::table('centros_trabajo')
-                    ->select('id_centro', 'nombre_centro')
+                    ->select('id_centro', 'nombre_centro', 'ciudad')
                     ->get();
 
                 $existingByNormName = [];
+                $existingCityById = [];
                 foreach ($existingCenters as $existing) {
                     $norm = $normalizeCenter($existing->nombre_centro);
                     if ($norm !== '') {
                         $existingByNormName[$norm] = (int) $existing->id_centro;
+                        $existingCityById[(int) $existing->id_centro] = trim((string) ($existing->ciudad ?? ''));
                     }
                 }
 
@@ -53,10 +55,23 @@ class DatabaseSeeder extends Seeder
                     $norm = $normalizeCenter($rawName);
 
                     if (isset($existingByNormName[$norm])) {
-                        if (isset($row['numero_ruta']) && $row['numero_ruta'] !== null) {
-                            DB::table('centros_trabajo')
-                                ->where('id_centro', $existingByNormName[$norm])
-                                ->update(['numero_ruta' => $row['numero_ruta']]);
+                        $existingId = $existingByNormName[$norm];
+                        if ($existingId > 0) {
+                            $updates = [];
+                            if (isset($row['numero_ruta']) && $row['numero_ruta'] !== null) {
+                                $updates['numero_ruta'] = $row['numero_ruta'];
+                            }
+                            $seedCity = trim((string) ($row['ciudad'] ?? ''));
+                            $currentCity = $existingCityById[$existingId] ?? '';
+                            if ($seedCity !== '' && ($currentCity === '' || strtoupper($currentCity) === 'N/A')) {
+                                $updates['ciudad'] = $seedCity;
+                                $existingCityById[$existingId] = $seedCity;
+                            }
+                            if (!empty($updates)) {
+                                DB::table('centros_trabajo')
+                                    ->where('id_centro', $existingId)
+                                    ->update($updates);
+                            }
                         }
                         continue;
                     }
