@@ -45,7 +45,7 @@ const ROLE_MANUALS: Record<RoleType, RoleManualConfig> = {
       'Guía oficial adaptada a tus permisos: control horario en vivo, registro de pausas justificadas con foto/PDF, seguimiento de la meta semanal de 40 horas, realización de pedidos de limpieza (del 2 al 8) y consulta del desglose de tus permisos retribuidos.',
     filename: 'Manual_Usuario_Operario.pdf',
     pagesCount: '4 Páginas',
-    highlights: ['Control Horario 40h', 'Pausas con Justificante', 'Pedidos Mensuales (2 al 20)', 'Permisos Retribuidos en 4 Estados', 'Foto Permanente'],
+    highlights: ['Control Horario 40h', 'Pausas con Justificante', 'Pedidos Mensuales (2 al 8)', 'Permisos Retribuidos en 4 Estados', 'Foto Permanente'],
     screens: [
       {
         id: 'fichaje',
