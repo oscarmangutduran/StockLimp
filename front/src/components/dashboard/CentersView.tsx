@@ -67,9 +67,9 @@ const formatDate = (dateStr?: string): string => {
 };
 
 const mockCenters: Center[] = [
-  { id_centro: 1, nombre: "Almacén Central Cáceres", direccion: "Polígono Industrial Las Capellanías, Nave 5", ciudad: "N/A", numero_ruta: 1, fecha_registro: "17-06-2026" },
-  { id_centro: 2, nombre: "Sede Administrativa", direccion: "Avenida de la Montaña 12, 10004 Cáceres", ciudad: "N/A", numero_ruta: 2, fecha_registro: "17-06-2026" },
-  { id_centro: 3, nombre: "Centro Logístico Norte", direccion: "Calle de la Industria 45, Plasencia", ciudad: "N/A", numero_ruta: 3, fecha_registro: "17-06-2026" },
+  { id_centro: 1, nombre: "Almacén Central Cáceres", direccion: "Polígono Industrial Las Capellanías, Nave 5", ciudad: "CACERES", numero_ruta: 1, fecha_registro: "17-06-2026" },
+  { id_centro: 2, nombre: "Sede Administrativa", direccion: "Avenida de la Montaña 12, 10004 Cáceres", ciudad: "CACERES", numero_ruta: 2, fecha_registro: "17-06-2026" },
+  { id_centro: 3, nombre: "Centro Logístico Norte", direccion: "Calle de la Industria 45, Plasencia", ciudad: "CACERES", numero_ruta: 3, fecha_registro: "17-06-2026" },
   { id_centro: 4, nombre: "Casa", direccion: "Torrente Ballester", ciudad: "Moraleja", numero_ruta: 4, fecha_registro: "17-06-2026" }
 ];
 
@@ -279,7 +279,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
         ? c.users.map((u) => `${u.nombre} ${u.apellido || ''}`.trim()).join(', ')
         : 'Sin asignar',
       c.direccion || 'N/A',
-      c.ciudad || 'N/A',
+      c.ciudad && c.ciudad.trim() !== '' && c.ciudad.trim().toUpperCase() !== 'N/A' ? c.ciudad : 'CACERES',
       c.numero_ruta || 'N/A',
       formatDate(c.fecha_registro || '17-06-2026'),
     ]);
@@ -314,7 +314,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
     return (
       c.nombre.toLowerCase().includes(q) ||
       (c.direccion && c.direccion.toLowerCase().includes(q)) ||
-      (c.ciudad && c.ciudad.toLowerCase().includes(q)) ||
+      ((c.ciudad && c.ciudad.trim() !== '' && c.ciudad.trim().toUpperCase() !== 'N/A' ? c.ciudad : 'CACERES').toLowerCase().includes(q)) ||
       (c.numero_ruta !== null && c.numero_ruta !== undefined && `ruta ${c.numero_ruta}`.includes(q)) ||
       (c.users &&
         c.users.some((u) =>
@@ -516,7 +516,8 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
                         style={[styles.tdView, { flex: 1.3, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 8 }]}
                         onPress={() => {
                           if (center.direccion && center.direccion !== 'N/A') {
-                            const query = `${center.direccion}${center.ciudad && center.ciudad !== 'N/A' ? ', ' + center.ciudad : ''}`;
+                            const cityVal = center.ciudad && center.ciudad.trim() !== '' && center.ciudad.trim().toUpperCase() !== 'N/A' ? center.ciudad : 'CACERES';
+                            const query = `${center.direccion}, ${cityVal}`;
                             const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
                             Linking.openURL(url).catch((err) => console.error("Error al abrir Google Maps:", err));
                           }
@@ -539,7 +540,7 @@ export default function CentersView({ baseUrl }: CentersViewProps) {
                         </Text>
                       </TouchableOpacity>
                       <Text style={[styles.tdText, { flex: 0.7, minWidth: 0 }, isCompact && { fontSize: 12 }]} numberOfLines={1}>
-                        {center.ciudad || 'N/A'}
+                        {center.ciudad && center.ciudad.trim() !== '' && center.ciudad.trim().toUpperCase() !== 'N/A' ? center.ciudad : 'CACERES'}
                       </Text>
                       <Text style={[styles.tdText, { flex: 0.85, minWidth: 0 }, isCompact && { fontSize: 11 }]}>
                         {formatDate(center.fecha_registro || center.created_at || '17-06-2026')}

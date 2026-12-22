@@ -31,6 +31,15 @@ class WorkCenter extends Model
         return $this->belongsToMany(User::class, 'centro_user', 'id_centro', 'id_user');
     }
 
+    public function getCiudadAttribute($value)
+    {
+        $trimmed = trim((string) ($value ?? ''));
+        if ($trimmed === '' || strtoupper($trimmed) === 'N/A') {
+            return 'CACERES';
+        }
+        return $trimmed;
+    }
+
     public function getFechaRegistroAttribute($value)
     {
         if (!$value) {
