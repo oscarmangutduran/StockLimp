@@ -66,7 +66,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   // AI Chat states
   const [chatOpen, setChatOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState<{text: string, isUser: boolean}[]>([
-    { text: "¡Hola! Soy el asistente IA de StockLimp. ¿En qué puedo ayudarte hoy?", isUser: false }
+    { text: "¡Hola! Soy el asistente IA de StockLimp. ¿Cómo te llamas?", isUser: false }
   ]);
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
@@ -336,7 +336,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
     if (chatMessages.length > 1) {
       const timer = setTimeout(() => {
         setChatMessages([
-          { text: "¡Hola! Soy el asistente IA de StockLimp. ¿En qué puedo ayudarte hoy?", isUser: false }
+          { text: "¡Hola! Soy el asistente IA de StockLimp. ¿Cómo te llamas?", isUser: false }
         ]);
         setChatOpen(false);
       }, 120000);
@@ -1168,7 +1168,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
                 <TouchableOpacity
                   onPress={() => {
                     setChatMessages([
-                      { text: "¡Hola! Soy el asistente IA de StockLimp. ¿En qué puedo ayudarte hoy?", isUser: false },
+                      { text: "¡Hola! Soy el asistente IA de StockLimp. ¿Cómo te llamas?", isUser: false },
                     ]);
                     triggerAgentWave();
                   }}
@@ -1186,26 +1186,6 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
               contentContainerStyle={{ padding: 12 }}
               onContentSizeChange={() => chatScrollRef.current?.scrollToEnd({ animated: true })}
             >
-              <TouchableOpacity
-                onPress={triggerAgentWave}
-                activeOpacity={0.9}
-                style={{
-                  alignItems: 'center',
-                  marginBottom: 10,
-                }}
-              >
-                <View
-                  style={{
-                    padding: 3,
-                    borderRadius: 50,
-                    borderWidth: 2,
-                    borderColor: '#5C8E8D',
-                    backgroundColor: '#E8F0F1',
-                  }}
-                >
-                  {renderAnimatedRobot(92, 46)}
-                </View>
-              </TouchableOpacity>
               {chatMessages.map((msg, i) => (
                 <View key={i} style={[styles.chatBubble, msg.isUser ? styles.chatBubbleUser : styles.chatBubbleBot]}>
                   <Text style={[styles.chatText, msg.isUser ? styles.chatTextUser : styles.chatTextBot]}>{msg.text}</Text>
