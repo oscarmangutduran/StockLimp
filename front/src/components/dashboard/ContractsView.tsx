@@ -762,12 +762,20 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                       {/* Acciones */}
                       <View style={{ flex: 1.0, flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
                         {isPending ? (
-                          <TouchableOpacity
-                            style={[s.btn, s.btnPrimary, { height: 30, paddingHorizontal: 12 }]}
-                            onPress={() => openUploadModal(row)}
-                          >
-                            <Text style={[s.btnText, { fontSize: 12 }]}>+ Subir</Text>
-                          </TouchableOpacity>
+                          <>
+                            <TouchableOpacity
+                              style={[s.iconBtn, { backgroundColor: '#D97706' }]}
+                              onPress={() => openVariationModal(row)}
+                            >
+                              <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>±</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              style={[s.btn, s.btnPrimary, { height: 30, paddingHorizontal: 12 }]}
+                              onPress={() => openUploadModal(row)}
+                            >
+                              <Text style={[s.btnText, { fontSize: 12 }]}>+ Subir</Text>
+                            </TouchableOpacity>
+                          </>
                         ) : (
                           <>
                             <TouchableOpacity

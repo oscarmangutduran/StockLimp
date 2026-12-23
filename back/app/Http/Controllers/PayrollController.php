@@ -133,7 +133,7 @@ class PayrollController extends Controller
         }
 
         // Vista Admin / Super Admin
-        $users = User::where('rol', 'usuario')
+        $users = User::whereIn('rol', ['usuario', 'repartidor', 'encargados'])
             ->where('estado', '!=', 'rechazado')
             ->orderBy('nombre')
             ->orderBy('apellido')
@@ -328,7 +328,7 @@ class PayrollController extends Controller
             'documentos.*' => 'file|mimes:pdf|max:10240',
         ]);
 
-        $users = User::where('rol', 'usuario')
+        $users = User::whereIn('rol', ['usuario', 'repartidor', 'encargados'])
             ->where('estado', '!=', 'rechazado')
             ->get();
 

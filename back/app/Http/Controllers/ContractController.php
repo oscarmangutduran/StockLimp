@@ -144,7 +144,7 @@ class ContractController extends Controller
         }
 
         $users = User::with(['centro', 'centros'])
-            ->where('rol', 'usuario')
+            ->whereIn('rol', ['usuario', 'repartidor', 'encargados'])
             ->where('estado', '!=', 'rechazado')
             ->orderBy('nombre')
             ->orderBy('apellido')

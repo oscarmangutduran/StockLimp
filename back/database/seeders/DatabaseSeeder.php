@@ -199,6 +199,71 @@ class DatabaseSeeder extends Seeder
 
             $this->call(StandardProductsSeeder::class);
 
+            // 3. Sincronizar contratos y variaciones faltantes desde seed_data.json por email
+            if (!empty($data['contratos']) && Schema::hasTable('contratos')) {
+                $seedUserIdToEmail = [];
+                foreach (($data['users'] ?? []) as $uRow) {
+                    if (isset($uRow['id_user']) && !empty($uRow['email'])) {
+                        $seedUserIdToEmail[(int) $uRow['id_user']] = strtolower(trim((string) $uRow['email']));
+                    }
+                }
+                $dbUserIdByEmail = [];
+                foreach (DB::table('users')->select('id_user', 'email')->get() as $u) {
+                    $em = strtolower(trim((string) $u->email));
+                    if ($em !== '') {
+                        $dbUserIdByEmail[$em] = (int) $u->id_user;
+                    }
+                }
+
+                $existingContractUserIds = DB::table('contratos')->pluck('id_user')->map(fn($id) => (int) $id)->flip()->all();
+                $contractCols = array_flip(Schema::getColumnListing('contratos'));
+                $seedContractIdToDbId = [];
+
+                foreach ($data['contratos'] as $cRow) {
+                    $seedUid = (int) ($cRow['id_user'] ?? 0);
+                    $email = $seedUserIdToEmail[$seedUid] ?? null;
+                    $realUid = $email !== null ? ($dbUserIdByEmail[$email] ?? null) : null;
+                    if ($realUid === null) {
+                        continue;
+                    }
+                    if (!isset($existingContractUserIds[$realUid])) {
+                        $filtered = array_intersect_key($cRow, $contractCols);
+                        unset($filtered['id_contrato']);
+                        $filtered['id_user'] = $realUid;
+                        $newCid = (int) DB::table('contratos')->insertGetId($filtered);
+                        $existingContractUserIds[$realUid] = true;
+                        if (isset($cRow['id_contrato'])) {
+                            $seedContractIdToDbId[(int) $cRow['id_contrato']] = $newCid;
+                        }
+                    }
+                }
+
+                if (!empty($data['contrato_variaciones']) && Schema::hasTable('contrato_variaciones') && DB::table('contrato_variaciones')->count() === 0) {
+                    $dbContractByUser = DB::table('contratos')->pluck('id_contrato', 'id_user')->all();
+                    $varCols = array_flip(Schema::getColumnListing('contrato_variaciones'));
+                    $varsToInsert = [];
+                    foreach ($data['contrato_variaciones'] as $vRow) {
+                        $seedUid = (int) ($vRow['id_user'] ?? 0);
+                        $email = $seedUserIdToEmail[$seedUid] ?? null;
+                        $realUid = $email !== null ? ($dbUserIdByEmail[$email] ?? null) : null;
+                        $realCid = $realUid !== null ? ($dbContractByUser[$realUid] ?? null) : null;
+                        if ($realUid === null || $realCid === null) {
+                            continue;
+                        }
+                        $filtered = array_intersect_key($vRow, $varCols);
+                        unset($filtered['id_variacion']);
+                        $filtered['id_user'] = $realUid;
+                        $filtered['id_contrato'] = (int) $realCid;
+                        $varsToInsert[] = $filtered;
+                    }
+                    if (!empty($varsToInsert)) {
+                        foreach (array_chunk($varsToInsert, 100) as $chunk) {
+                            DB::table('contrato_variaciones')->insert($chunk);
+                        }
+                    }
+                }
+            }
+
             // Sincronizar productos nuevos agregados a seed_data.json por SKU
             if (!empty($data['productos']) && Schema::hasTable('productos')) {
                 $prodColumns = array_flip(Schema::getColumnListing('productos'));
