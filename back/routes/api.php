@@ -11,6 +11,7 @@ use App\Http\Controllers\VacacionController;
 use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ContractController;
+use App\Http\Controllers\PayrollController;
 
 // Endpoints públicos (login, solicitud de restablecimiento, asistente IA de soporte y documentación)
 Route::post('/usuarios/login', [UserController::class, 'login']);
@@ -45,6 +46,8 @@ Route::middleware('auth.token:strict')->group(function () {
     Route::get('/contratos', [ContractController::class, 'index']);
     Route::get('/contratos/{id}/documento', [ContractController::class, 'documento']);
     Route::get('/contratos/variaciones/{id}/documento', [ContractController::class, 'variacionDocumento']);
+    Route::get('/nominas', [PayrollController::class, 'index']);
+    Route::get('/nominas/{id}/documento', [PayrollController::class, 'documento']);
 
     // Perfil y sesión del usuario autenticado
     Route::post('/usuarios/update-profile', [UserController::class, 'updateProfile']);
@@ -128,6 +131,11 @@ Route::middleware('auth.token:strict')->group(function () {
         Route::delete('/contratos/{id}', [ContractController::class, 'destroy']);
         Route::post('/contratos/variaciones', [ContractController::class, 'storeVariacion']);
         Route::delete('/contratos/variaciones/{id}', [ContractController::class, 'destroyVariacion']);
+
+        // Nóminas (administración)
+        Route::post('/nominas', [PayrollController::class, 'store']);
+        Route::post('/nominas/masiva', [PayrollController::class, 'storeMasiva']);
+        Route::delete('/nominas/{id}', [PayrollController::class, 'destroy']);
     });
 
     // Notificaciones por rol

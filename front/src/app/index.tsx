@@ -29,6 +29,7 @@ import TimeTrackingView from '@/components/dashboard/TimeTrackingView';
 import VacationsAdminView from '@/components/dashboard/VacationsAdminView';
 import DownloadsView from '@/components/dashboard/DownloadsView';
 import ContractsView from '@/components/dashboard/ContractsView';
+import PayrollsView from '@/components/dashboard/PayrollsView';
 import { setAuthSession, clearAuthSession, getSessionUser, getAuthToken, authFetch } from '@/utils/api';
 import NotificationsModal, { AppNotification } from '@/components/common/NotificationsModal';
 import { styles } from '../css/index.styles';
@@ -681,19 +682,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
         case 'contratos':
           return <ContractsView baseUrl={BASE_URL} userRole={user.rol} userId={user.id_user} />;
         case 'nominas':
-          return (
-            <View style={{ backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E2E8F0', padding: 28 }}>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#64748B', textTransform: 'uppercase', marginBottom: 4 }}>
-                {user.rol === 'usuario' ? 'Mi Documentación' : 'Zona empleados / Documentación'}
-              </Text>
-              <Text style={{ fontSize: 22, fontWeight: '800', color: '#0F172A', marginBottom: 10 }}>
-                {user.rol === 'usuario' ? 'MIS NÓMINAS' : 'GESTIÓN DE NÓMINAS'}
-              </Text>
-              <Text style={{ fontSize: 14, color: '#475569', lineHeight: 21 }}>
-                Sección preparada para la subida, consulta y descarga segura de nóminas mensuales y pagas extra en PDF.
-              </Text>
-            </View>
-          );
+          return <PayrollsView baseUrl={BASE_URL} userRole={user.rol} userId={user.id_user} />;
         default:
           return <CentersView baseUrl={BASE_URL} />;
       }
