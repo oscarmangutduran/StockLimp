@@ -44,7 +44,7 @@ const PROD_URL = ENV_API_URL || 'https://stocklimp-backend.onrender.com/api';
 const DEV_URL = Platform.OS === 'web' ? 'http://localhost:8000/api' : 'http://10.0.2.2:8000/api';
 const BASE_URL = __DEV__ ? DEV_URL : PROD_URL;
 
-type TabType = 'productos' | 'pedidos' | 'centros' | 'alta' | 'control' | 'analitica' | 'perfil' | 'fichaje' | 'vacaciones' | 'descargas';
+type TabType = 'productos' | 'pedidos' | 'centros' | 'alta' | 'control' | 'analitica' | 'perfil' | 'fichaje' | 'vacaciones' | 'descargas' | 'contratos' | 'nominas';
 
 export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   const [mounted, setMounted] = useState(false);
@@ -195,6 +195,12 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
   
   // Mobile sidebar menu drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Collapsible sidebar groups (matching designs/)
+  const [openZonaEmpleados, setOpenZonaEmpleados] = useState(true);
+  const [openDocumentacion, setOpenDocumentacion] = useState(true);
+  const [openZonaEmpresa, setOpenZonaEmpresa] = useState(true);
+  const [openZonaAsesores, setOpenZonaAsesores] = useState(false);
 
   // Notifications states (para todos los roles)
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -671,6 +677,27 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           );
         case 'descargas':
           return <DownloadsView baseUrl={BASE_URL} userRole={user.rol} />;
+        case 'contratos':
+        case 'nominas': {
+          const isContratos = activeTab === 'contratos';
+          return (
+            <View style={{ backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E2E8F0', padding: 28 }}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#64748B', textTransform: 'uppercase', marginBottom: 4 }}>
+                {user.rol === 'usuario' ? 'Mi Documentación' : 'Zona empleados / Documentación'}
+              </Text>
+              <Text style={{ fontSize: 22, fontWeight: '800', color: '#0F172A', marginBottom: 10 }}>
+                {isContratos
+                  ? (user.rol === 'usuario' ? 'MI CONTRATO Y VARIACIONES' : 'GESTIÓN DE CONTRATOS')
+                  : (user.rol === 'usuario' ? 'MIS NÓMINAS' : 'GESTIÓN DE NÓMINAS')}
+              </Text>
+              <Text style={{ fontSize: 14, color: '#475569', lineHeight: 21 }}>
+                {isContratos
+                  ? 'Sección preparada para la gestión de contratos en PDF y variaciones de jornada (ampliación y reducción de horas).'
+                  : 'Sección preparada para la subida, consulta y descarga segura de nóminas mensuales y pagas extra en PDF.'}
+              </Text>
+            </View>
+          );
+        }
         default:
           return <CentersView baseUrl={BASE_URL} />;
       }
@@ -682,16 +709,38 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
       : undefined;
     const compactTextStyle = isCompactMenu ? { fontSize: 13 } : undefined;
 
+    const roleLabel =
+      user.rol === 'super_admin' || user.rol === 'admin'
+        ? 'Portal Empresa'
+        : user.rol === 'encargados'
+          ? 'Encargado'
+          : user.rol === 'repartidor'
+            ? 'Repartidor'
+            : 'Operario';
+
     const sidebarView = (
       <View
         style={[
           styles.sidebar,
           isCompactMenu && {
-            paddingVertical: isVeryShort ? 10 : 14,
-            width: isDesktop && width < 1200 ? 210 : 240,
+            paddingTop: isVeryShort ? 10 : 14,
+            width: isDesktop && width < 1200 ? 226 : 252,
           },
         ]}
       >
+        {/* Top Brand Row (matching designs/) */}
+        <View style={styles.sidebarBrandRow}>
+          <View style={styles.sidebarBrandLeft}>
+            <View style={styles.sidebarLogoBox}>
+              <Text style={styles.sidebarLogoIcon}>▲</Text>
+            </View>
+            <Text style={styles.sidebarBrandText}>STOCKLIMP</Text>
+          </View>
+          <View style={styles.sidebarRolePill}>
+            <Text style={styles.sidebarRolePillText}>{roleLabel}</Text>
+          </View>
+        </View>
+
         {/* Profile Header */}
         <TouchableOpacity
           style={[
@@ -787,7 +836,7 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
           )}
         </TouchableOpacity>
 
-        {/* Navigation Items */}
+        {/* Navigation Items (grouped collapsible menu matching designs/) */}
         <ScrollView
           style={[
             { flex: 1, minHeight: 0 },
@@ -797,152 +846,314 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
               scrollbarColor: 'rgba(255, 255, 255, 0.45) rgba(0, 0, 0, 0.12)',
             } as any),
           ]}
-          contentContainerStyle={[styles.menuList, { flex: 0, paddingBottom: 12 }, isCompactMenu && { gap: 2 }]}
+          contentContainerStyle={[styles.menuList, { flex: 0, paddingBottom: 12 }, isCompactMenu && { gap: 1 }]}
           showsVerticalScrollIndicator={true}
           persistentScrollbar={true}
           indicatorStyle="white"
         >
-          {(user.rol === 'super_admin' || user.rol === 'admin') && (
-            <TouchableOpacity
-              style={[styles.menuItem, compactItemStyle, activeTab === 'productos' && styles.menuItemActive]}
-              onPress={() => {
-                changeTab('productos');
-                setMobileMenuOpen(false);
-              }}
-            >
-              {activeTab === 'productos' && <View style={styles.activeBar} />}
-              <Feather name="box" size={menuIconSize} color={activeTab === 'productos' ? '#F97316' : '#94A3B8'} />
-              <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'productos' && styles.menuItemTextActive]}>
-                Productos
-              </Text>
-            </TouchableOpacity>
-          )}
+          {(user.rol === 'super_admin' || user.rol === 'admin') ? (
+            <>
+              {/* ZONA EMPLEADOS */}
+              <TouchableOpacity
+                style={[styles.menuItem, compactItemStyle, openZonaEmpleados && styles.menuItemParentOpen]}
+                onPress={() => setOpenZonaEmpleados((v) => !v)}
+              >
+                <Feather name="users" size={menuIconSize} color={openZonaEmpleados ? '#FFFFFF' : '#E2ECEB'} />
+                <Text style={[styles.menuItemText, compactTextStyle, openZonaEmpleados && styles.menuItemTextActive]}>
+                  Zona empleados
+                </Text>
+                <Feather
+                  name={openZonaEmpleados ? 'chevron-up' : 'chevron-down'}
+                  size={15}
+                  color="#E2ECEB"
+                />
+              </TouchableOpacity>
 
-          {user.rol !== 'encargados' && (
-            <TouchableOpacity
-              style={[styles.menuItem, compactItemStyle, activeTab === 'pedidos' && styles.menuItemActive]}
-              onPress={() => {
-                changeTab('pedidos');
-                setMobileMenuOpen(false);
-              }}
-            >
-              {activeTab === 'pedidos' && <View style={styles.activeBar} />}
-              <Feather name="file-text" size={menuIconSize} color={activeTab === 'pedidos' ? '#F97316' : '#94A3B8'} />
-              <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'pedidos' && styles.menuItemTextActive]}>
-                Pedidos
-              </Text>
-            </TouchableOpacity>
-          )}
+              {openZonaEmpleados && (
+                <View style={styles.submenuContainer}>
+                  <TouchableOpacity
+                    style={[styles.submenuItem, activeTab === 'alta' && styles.menuItemActive]}
+                    onPress={() => { changeTab('alta'); setMobileMenuOpen(false); }}
+                  >
+                    {activeTab === 'alta' && <View style={styles.activeBar} />}
+                    <Feather name="user-plus" size={15} color={activeTab === 'alta' ? '#F97316' : '#D5E4E3'} />
+                    <Text style={[styles.submenuText, activeTab === 'alta' && styles.menuItemTextActive]}>
+                      Dar de alta
+                    </Text>
+                  </TouchableOpacity>
 
-          {(user.rol === 'super_admin' || user.rol === 'admin') && (
-            <TouchableOpacity
-              style={[styles.menuItem, compactItemStyle, activeTab === 'centros' && styles.menuItemActive]}
-              onPress={() => {
-                changeTab('centros');
-                setMobileMenuOpen(false);
-              }}
-            >
-              {activeTab === 'centros' && <View style={styles.activeBar} />}
-              <Feather name="book-open" size={menuIconSize} color={activeTab === 'centros' ? '#F97316' : '#94A3B8'} />
-              <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'centros' && styles.menuItemTextActive]}>
-                Centros
-              </Text>
-            </TouchableOpacity>
-          )}
+                  <TouchableOpacity
+                    style={[styles.submenuItem, activeTab === 'control' && styles.menuItemActive]}
+                    onPress={() => { changeTab('control'); setMobileMenuOpen(false); }}
+                  >
+                    {activeTab === 'control' && <View style={styles.activeBar} />}
+                    <Feather name="grid" size={15} color={activeTab === 'control' ? '#F97316' : '#D5E4E3'} />
+                    <Text style={[styles.submenuText, activeTab === 'control' && styles.menuItemTextActive]}>
+                      Control
+                    </Text>
+                  </TouchableOpacity>
 
-          {user.rol !== 'encargados' && (
-            <TouchableOpacity
-              style={[styles.menuItem, compactItemStyle, activeTab === 'fichaje' && styles.menuItemActive]}
-              onPress={() => {
-                changeTab('fichaje');
-                setMobileMenuOpen(false);
-              }}
-            >
-              {activeTab === 'fichaje' && <View style={styles.activeBar} />}
-              <Feather name="clock" size={menuIconSize} color={activeTab === 'fichaje' ? '#F97316' : '#94A3B8'} />
-              <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'fichaje' && styles.menuItemTextActive]}>
-                Control Horario
-              </Text>
-            </TouchableOpacity>
-          )}
+                  <TouchableOpacity
+                    style={[styles.submenuItem, activeTab === 'fichaje' && styles.menuItemActive]}
+                    onPress={() => { changeTab('fichaje'); setMobileMenuOpen(false); }}
+                  >
+                    {activeTab === 'fichaje' && <View style={styles.activeBar} />}
+                    <Feather name="clock" size={15} color={activeTab === 'fichaje' ? '#F97316' : '#D5E4E3'} />
+                    <Text style={[styles.submenuText, activeTab === 'fichaje' && styles.menuItemTextActive]}>
+                      Control Horario
+                    </Text>
+                  </TouchableOpacity>
 
-          {(user.rol === 'super_admin' || user.rol === 'admin') && (
-            <TouchableOpacity
-              style={[styles.menuItem, compactItemStyle, activeTab === 'alta' && styles.menuItemActive]}
-              onPress={() => {
-                changeTab('alta');
-                setMobileMenuOpen(false);
-              }}
-            >
-              {activeTab === 'alta' && <View style={styles.activeBar} />}
-              <Feather name="user-plus" size={menuIconSize} color={activeTab === 'alta' ? '#F97316' : '#94A3B8'} />
-              <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'alta' && styles.menuItemTextActive]}>
-                Dar de alta
-              </Text>
-            </TouchableOpacity>
-          )}
+                  {/* Documentación anidada (Contratos y Nóminas) */}
+                  <TouchableOpacity
+                    style={[styles.submenuItem, openDocumentacion && styles.menuItemParentOpen]}
+                    onPress={() => setOpenDocumentacion((v) => !v)}
+                  >
+                    <Feather name="folder" size={15} color="#FFFFFF" />
+                    <Text style={[styles.submenuText, { color: '#FFFFFF', fontWeight: '600' }]}>
+                      Documentación
+                    </Text>
+                    <Feather
+                      name={openDocumentacion ? 'chevron-up' : 'chevron-down'}
+                      size={14}
+                      color="#E2ECEB"
+                    />
+                  </TouchableOpacity>
 
-          {(user.rol === 'super_admin' || user.rol === 'admin') && (
-            <TouchableOpacity
-              style={[styles.menuItem, compactItemStyle, activeTab === 'control' && styles.menuItemActive]}
-              onPress={() => {
-                changeTab('control');
-                setMobileMenuOpen(false);
-              }}
-            >
-              {activeTab === 'control' && <View style={styles.activeBar} />}
-              <Feather name="grid" size={menuIconSize} color={activeTab === 'control' ? '#F97316' : '#94A3B8'} />
-              <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'control' && styles.menuItemTextActive]}>
-                Control
-              </Text>
-            </TouchableOpacity>
-          )}
+                  {openDocumentacion && (
+                    <>
+                      <TouchableOpacity
+                        style={[styles.submenuSubItem, activeTab === 'contratos' && styles.menuItemActive]}
+                        onPress={() => { changeTab('contratos'); setMobileMenuOpen(false); }}
+                      >
+                        {activeTab === 'contratos' && <View style={styles.activeBar} />}
+                        <View style={[styles.submenuDot, activeTab === 'contratos' && styles.submenuDotActive]} />
+                        <Text style={[styles.submenuText, activeTab === 'contratos' && styles.menuItemTextActive]}>
+                          Contratos
+                        </Text>
+                      </TouchableOpacity>
 
-          {user.rol === 'encargados' && (
-            <TouchableOpacity
-              style={[styles.menuItem, compactItemStyle, activeTab === 'vacaciones' && styles.menuItemActive]}
-              onPress={() => {
-                changeTab('vacaciones');
-                setMobileMenuOpen(false);
-              }}
-            >
-              {activeTab === 'vacaciones' && <View style={styles.activeBar} />}
-              <Feather name="sun" size={menuIconSize} color={activeTab === 'vacaciones' ? '#F97316' : '#94A3B8'} />
-              <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'vacaciones' && styles.menuItemTextActive]}>
-                Permisos Retribuidos
-              </Text>
-            </TouchableOpacity>
-          )}
+                      <TouchableOpacity
+                        style={[styles.submenuSubItem, activeTab === 'nominas' && styles.menuItemActive]}
+                        onPress={() => { changeTab('nominas'); setMobileMenuOpen(false); }}
+                      >
+                        {activeTab === 'nominas' && <View style={styles.activeBar} />}
+                        <View style={[styles.submenuDot, activeTab === 'nominas' && styles.submenuDotActive]} />
+                        <Text style={[styles.submenuText, activeTab === 'nominas' && styles.menuItemTextActive]}>
+                          Nóminas
+                        </Text>
+                      </TouchableOpacity>
+                    </>
+                  )}
+                </View>
+              )}
 
-          {(user.rol === 'super_admin' || user.rol === 'admin') && (
-            <TouchableOpacity
-              style={[styles.menuItem, compactItemStyle, activeTab === 'analitica' && styles.menuItemActive]}
-              onPress={() => {
-                changeTab('analitica');
-                setMobileMenuOpen(false);
-              }}
-            >
-              {activeTab === 'analitica' && <View style={styles.activeBar} />}
-              <Feather name="bar-chart-2" size={menuIconSize} color={activeTab === 'analitica' ? '#F97316' : '#94A3B8'} />
-              <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'analitica' && styles.menuItemTextActive]}>
-                Analítica
-              </Text>
-            </TouchableOpacity>
-          )}
+              {/* ZONA EMPRESA */}
+              <TouchableOpacity
+                style={[styles.menuItem, compactItemStyle, openZonaEmpresa && styles.menuItemParentOpen]}
+                onPress={() => setOpenZonaEmpresa((v) => !v)}
+              >
+                <Feather name="briefcase" size={menuIconSize} color={openZonaEmpresa ? '#FFFFFF' : '#E2ECEB'} />
+                <Text style={[styles.menuItemText, compactTextStyle, openZonaEmpresa && styles.menuItemTextActive]}>
+                  Zona empresa
+                </Text>
+                <Feather
+                  name={openZonaEmpresa ? 'chevron-up' : 'chevron-down'}
+                  size={15}
+                  color="#E2ECEB"
+                />
+              </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.menuItem, compactItemStyle, activeTab === 'descargas' && styles.menuItemActive]}
-            onPress={() => {
-              changeTab('descargas');
-              setMobileMenuOpen(false);
-            }}
-          >
-            {activeTab === 'descargas' && <View style={styles.activeBar} />}
-            <Feather name="arrow-down" size={menuIconSize} color={activeTab === 'descargas' ? '#F97316' : '#94A3B8'} />
-            <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'descargas' && styles.menuItemTextActive]}>
-              Descargas
-            </Text>
-          </TouchableOpacity>
+              {openZonaEmpresa && (
+                <View style={styles.submenuContainer}>
+                  <TouchableOpacity
+                    style={[styles.submenuItem, activeTab === 'centros' && styles.menuItemActive]}
+                    onPress={() => { changeTab('centros'); setMobileMenuOpen(false); }}
+                  >
+                    {activeTab === 'centros' && <View style={styles.activeBar} />}
+                    <Feather name="book-open" size={15} color={activeTab === 'centros' ? '#F97316' : '#D5E4E3'} />
+                    <Text style={[styles.submenuText, activeTab === 'centros' && styles.menuItemTextActive]}>
+                      Centros y Rutas
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.submenuItem, activeTab === 'productos' && styles.menuItemActive]}
+                    onPress={() => { changeTab('productos'); setMobileMenuOpen(false); }}
+                  >
+                    {activeTab === 'productos' && <View style={styles.activeBar} />}
+                    <Feather name="box" size={15} color={activeTab === 'productos' ? '#F97316' : '#D5E4E3'} />
+                    <Text style={[styles.submenuText, activeTab === 'productos' && styles.menuItemTextActive]}>
+                      Productos
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.submenuItem, activeTab === 'pedidos' && styles.menuItemActive]}
+                    onPress={() => { changeTab('pedidos'); setMobileMenuOpen(false); }}
+                  >
+                    {activeTab === 'pedidos' && <View style={styles.activeBar} />}
+                    <Feather name="file-text" size={15} color={activeTab === 'pedidos' ? '#F97316' : '#D5E4E3'} />
+                    <Text style={[styles.submenuText, activeTab === 'pedidos' && styles.menuItemTextActive]}>
+                      Pedidos
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.submenuItem, activeTab === 'analitica' && styles.menuItemActive]}
+                    onPress={() => { changeTab('analitica'); setMobileMenuOpen(false); }}
+                  >
+                    {activeTab === 'analitica' && <View style={styles.activeBar} />}
+                    <Feather name="bar-chart-2" size={15} color={activeTab === 'analitica' ? '#F97316' : '#D5E4E3'} />
+                    <Text style={[styles.submenuText, activeTab === 'analitica' && styles.menuItemTextActive]}>
+                      Analítica
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* ZONA ASESORES */}
+              <TouchableOpacity
+                style={[styles.menuItem, compactItemStyle, openZonaAsesores && styles.menuItemParentOpen]}
+                onPress={() => setOpenZonaAsesores((v) => !v)}
+              >
+                <Feather name="folder-plus" size={menuIconSize} color={openZonaAsesores ? '#FFFFFF' : '#E2ECEB'} />
+                <Text style={[styles.menuItemText, compactTextStyle, openZonaAsesores && styles.menuItemTextActive]}>
+                  Zona asesores
+                </Text>
+                <Feather
+                  name={openZonaAsesores ? 'chevron-up' : 'chevron-down'}
+                  size={15}
+                  color="#E2ECEB"
+                />
+              </TouchableOpacity>
+
+              {openZonaAsesores && (
+                <View style={styles.submenuContainer}>
+                  <TouchableOpacity
+                    style={[styles.submenuItem, activeTab === 'descargas' && styles.menuItemActive]}
+                    onPress={() => { changeTab('descargas'); setMobileMenuOpen(false); }}
+                  >
+                    {activeTab === 'descargas' && <View style={styles.activeBar} />}
+                    <Feather name="arrow-down" size={15} color={activeTab === 'descargas' ? '#F97316' : '#D5E4E3'} />
+                    <Text style={[styles.submenuText, activeTab === 'descargas' && styles.menuItemTextActive]}>
+                      Descargas y Manuales
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              <View style={styles.menuDivider} />
+
+              <TouchableOpacity
+                style={[styles.menuItem, compactItemStyle, activeTab === 'descargas' && styles.menuItemActive]}
+                onPress={() => { changeTab('descargas'); setMobileMenuOpen(false); }}
+              >
+                {activeTab === 'descargas' && <View style={styles.activeBar} />}
+                <Feather name="arrow-down" size={menuIconSize} color={activeTab === 'descargas' ? '#F97316' : '#E2ECEB'} />
+                <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'descargas' && styles.menuItemTextActive]}>
+                  Descargas y Manuales
+                </Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              {user.rol !== 'encargados' && (
+                <TouchableOpacity
+                  style={[styles.menuItem, compactItemStyle, activeTab === 'pedidos' && styles.menuItemActive]}
+                  onPress={() => { changeTab('pedidos'); setMobileMenuOpen(false); }}
+                >
+                  {activeTab === 'pedidos' && <View style={styles.activeBar} />}
+                  <Feather name="file-text" size={menuIconSize} color={activeTab === 'pedidos' ? '#F97316' : '#E2ECEB'} />
+                  <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'pedidos' && styles.menuItemTextActive]}>
+                    Pedidos
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {user.rol !== 'encargados' && (
+                <TouchableOpacity
+                  style={[styles.menuItem, compactItemStyle, activeTab === 'fichaje' && styles.menuItemActive]}
+                  onPress={() => { changeTab('fichaje'); setMobileMenuOpen(false); }}
+                >
+                  {activeTab === 'fichaje' && <View style={styles.activeBar} />}
+                  <Feather name="clock" size={menuIconSize} color={activeTab === 'fichaje' ? '#F97316' : '#E2ECEB'} />
+                  <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'fichaje' && styles.menuItemTextActive]}>
+                    Control Horario
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {user.rol === 'usuario' && (
+                <>
+                  <TouchableOpacity
+                    style={[styles.menuItem, compactItemStyle, openDocumentacion && styles.menuItemParentOpen]}
+                    onPress={() => setOpenDocumentacion((v) => !v)}
+                  >
+                    <Feather name="folder" size={menuIconSize} color={openDocumentacion ? '#FFFFFF' : '#E2ECEB'} />
+                    <Text style={[styles.menuItemText, compactTextStyle, openDocumentacion && styles.menuItemTextActive]}>
+                      Mi Documentación
+                    </Text>
+                    <Feather
+                      name={openDocumentacion ? 'chevron-up' : 'chevron-down'}
+                      size={15}
+                      color="#E2ECEB"
+                    />
+                  </TouchableOpacity>
+
+                  {openDocumentacion && (
+                    <View style={styles.submenuContainer}>
+                      <TouchableOpacity
+                        style={[styles.submenuItem, activeTab === 'contratos' && styles.menuItemActive]}
+                        onPress={() => { changeTab('contratos'); setMobileMenuOpen(false); }}
+                      >
+                        {activeTab === 'contratos' && <View style={styles.activeBar} />}
+                        <View style={[styles.submenuDot, activeTab === 'contratos' && styles.submenuDotActive]} />
+                        <Text style={[styles.submenuText, activeTab === 'contratos' && styles.menuItemTextActive]}>
+                          Mi Contrato
+                        </Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[styles.submenuItem, activeTab === 'nominas' && styles.menuItemActive]}
+                        onPress={() => { changeTab('nominas'); setMobileMenuOpen(false); }}
+                      >
+                        {activeTab === 'nominas' && <View style={styles.activeBar} />}
+                        <View style={[styles.submenuDot, activeTab === 'nominas' && styles.submenuDotActive]} />
+                        <Text style={[styles.submenuText, activeTab === 'nominas' && styles.menuItemTextActive]}>
+                          Mis Nóminas
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </>
+              )}
+
+              {user.rol === 'encargados' && (
+                <TouchableOpacity
+                  style={[styles.menuItem, compactItemStyle, activeTab === 'vacaciones' && styles.menuItemActive]}
+                  onPress={() => { changeTab('vacaciones'); setMobileMenuOpen(false); }}
+                >
+                  {activeTab === 'vacaciones' && <View style={styles.activeBar} />}
+                  <Feather name="sun" size={menuIconSize} color={activeTab === 'vacaciones' ? '#F97316' : '#E2ECEB'} />
+                  <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'vacaciones' && styles.menuItemTextActive]}>
+                    Permisos Retribuidos
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              <TouchableOpacity
+                style={[styles.menuItem, compactItemStyle, activeTab === 'descargas' && styles.menuItemActive]}
+                onPress={() => { changeTab('descargas'); setMobileMenuOpen(false); }}
+              >
+                {activeTab === 'descargas' && <View style={styles.activeBar} />}
+                <Feather name="arrow-down" size={menuIconSize} color={activeTab === 'descargas' ? '#F97316' : '#E2ECEB'} />
+                <Text style={[styles.menuItemText, compactTextStyle, activeTab === 'descargas' && styles.menuItemTextActive]}>
+                  Descargas
+                </Text>
+              </TouchableOpacity>
+            </>
+          )}
         </ScrollView>
 
         {/* Logout Button */}
