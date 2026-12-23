@@ -70,6 +70,33 @@ interface ContractsViewProps {
   userId?: number;
 }
 
+const WEB_SELECT_STYLE = {
+  width: '100%',
+  height: 42,
+  borderRadius: 10,
+  border: '1px solid #CBD5E1',
+  backgroundColor: '#FFFFFF',
+  padding: '0 12px',
+  fontSize: 13,
+  color: '#1E293B',
+  outline: 'none',
+  cursor: 'pointer',
+};
+
+const WEB_DATE_STYLE = {
+  width: '100%',
+  height: 42,
+  borderRadius: 10,
+  border: '1px solid #CBD5E1',
+  backgroundColor: '#FFFFFF',
+  padding: '0 12px',
+  fontSize: 13,
+  color: '#1E293B',
+  outline: 'none',
+  boxSizing: 'border-box',
+  fontFamily: 'inherit',
+};
+
 const CONTRACT_TYPES = [
   'Indefinido',
   'Temporal',
@@ -808,23 +835,35 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
         <View style={s.modalOverlay}>
           <View style={s.modalBox}>
             <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>Subir Contrato de Trabajador</Text>
-              <TouchableOpacity onPress={() => setUploadModalOpen(false)}>
-                <Feather name="x" size={20} color="#64748B" />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={s.modalHeaderIcon}>
+                  <Feather name="file-text" size={18} color="#5C8E8D" />
+                </View>
+                <View>
+                  <Text style={s.modalTitle}>Subir Contrato de Trabajador</Text>
+                  <Text style={s.modalSubtitle}>Asigna el contrato laboral y adjunta el documento PDF</Text>
+                </View>
+              </View>
+              <TouchableOpacity style={s.modalCloseBtn} onPress={() => setUploadModalOpen(false)}>
+                <Feather name="x" size={18} color="#64748B" />
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={{ maxHeight: 520 }} showsVerticalScrollIndicator={true}>
+            <ScrollView style={s.modalBody} showsVerticalScrollIndicator={true}>
               <Text style={s.label}>Trabajador *</Text>
-              <TextInput
-                style={[s.input, { marginBottom: 6 }]}
-                placeholder="Filtrar trabajador por nombre o email..."
-                placeholderTextColor="#94A3B8"
-                value={cWorkerSearch}
-                onChangeText={setCWorkerSearch}
-              />
-              <View style={{ marginBottom: 12 }}>
+              <View style={s.searchInputWrap}>
+                <Feather name="search" size={14} color="#94A3B8" style={{ marginRight: 8 }} />
+                <TextInput
+                  style={{ flex: 1, fontSize: 13, color: '#1E293B', outlineStyle: 'none' } as any}
+                  placeholder="Filtrar trabajador por nombre o email..."
+                  placeholderTextColor="#94A3B8"
+                  value={cWorkerSearch}
+                  onChangeText={setCWorkerSearch}
+                />
+              </View>
+              <View style={{ marginBottom: 14 }}>
                 <NativeSelect
+                  webStyle={WEB_SELECT_STYLE}
                   value={cWorkerId}
                   onValueChange={setCWorkerId}
                   options={items
@@ -838,10 +877,11 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                 />
               </View>
 
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <View style={{ flex: 1.3 }}>
+              <View style={{ flexDirection: 'row', gap: 12, marginBottom: 14 }}>
+                <View style={{ flex: 1.35 }}>
                   <Text style={s.label}>Tipo de Contrato</Text>
                   <NativeSelect
+                    webStyle={WEB_SELECT_STYLE}
                     value={cTipo}
                     onValueChange={setCTipo}
                     options={CONTRACT_TYPES.map((t) => ({ label: t, value: t }))}
@@ -853,26 +893,45 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                     style={s.input}
                     keyboardType="numeric"
                     placeholder="30"
+                    placeholderTextColor="#94A3B8"
                     value={cJornada}
                     onChangeText={setCJornada}
                   />
                 </View>
               </View>
 
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 12, marginBottom: 14 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.label}>Fecha de inicio (AAAA-MM-DD)</Text>
-                  <TextInput style={s.input} value={cFechaInicio} onChangeText={setCFechaInicio} placeholder="2026-12-23" />
+                  <Text style={s.label}>Fecha de inicio</Text>
+                  {Platform.OS === 'web' ? (
+                    <input
+                      type="date"
+                      style={WEB_DATE_STYLE as any}
+                      value={cFechaInicio}
+                      onChange={(e: any) => setCFechaInicio(e.target.value)}
+                    />
+                  ) : (
+                    <TextInput style={s.input} value={cFechaInicio} onChangeText={setCFechaInicio} placeholder="AAAA-MM-DD" />
+                  )}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.label}>Fecha de fin (opcional)</Text>
-                  <TextInput style={s.input} value={cFechaFin} onChangeText={setCFechaFin} placeholder="AAAA-MM-DD" />
+                  {Platform.OS === 'web' ? (
+                    <input
+                      type="date"
+                      style={WEB_DATE_STYLE as any}
+                      value={cFechaFin}
+                      onChange={(e: any) => setCFechaFin(e.target.value)}
+                    />
+                  ) : (
+                    <TextInput style={s.input} value={cFechaFin} onChangeText={setCFechaFin} placeholder="AAAA-MM-DD" />
+                  )}
                 </View>
               </View>
 
-              <Text style={[s.label, { marginTop: 12 }]}>Archivo del Contrato (PDF)</Text>
+              <Text style={s.label}>Archivo del Contrato (PDF)</Text>
               {Platform.OS === 'web' ? (
-                <View>
+                <View style={{ marginBottom: 14 }}>
                   <input
                     ref={contractFileRef as any}
                     type="file"
@@ -884,37 +943,43 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                     }}
                   />
                   <TouchableOpacity
-                    style={s.dropzone}
+                    style={[s.dropzone, cFile && { borderColor: '#10B981', backgroundColor: '#ECFDF5' }]}
                     onPress={() => contractFileRef.current?.click()}
                   >
-                    <Feather name="upload-cloud" size={22} color="#5C8E8D" />
-                    <Text style={s.dropzoneTitle}>
-                      {cFile ? `PDF seleccionado: ${cFile.name}` : 'Haz clic para seleccionar el PDF del contrato'}
+                    <View style={[s.dropzoneIconBg, cFile && { backgroundColor: '#D1FAE5' }]}>
+                      <Feather name={cFile ? 'check-circle' : 'upload-cloud'} size={20} color={cFile ? '#059669' : '#5C8E8D'} />
+                    </View>
+                    <Text style={[s.dropzoneTitle, cFile && { color: '#065F46' }]}>
+                      {cFile ? cFile.name : 'Haz clic para seleccionar el PDF del contrato'}
                     </Text>
-                    <Text style={s.dropzoneSub}>Formato permitido: PDF · Máximo 10 MB</Text>
+                    <Text style={s.dropzoneSub}>
+                      {cFile ? 'PDF listo para subir · Haz clic para cambiarlo' : 'Formato permitido: PDF · Máximo 10 MB'}
+                    </Text>
                   </TouchableOpacity>
                 </View>
               ) : (
-                <Text style={{ fontSize: 12, color: '#64748B', marginBottom: 10 }}>
+                <Text style={{ fontSize: 12, color: '#64748B', marginBottom: 12 }}>
                   La subida de archivos PDF está disponible desde el panel Web.
                 </Text>
               )}
 
-              <Text style={[s.label, { marginTop: 12 }]}>Observaciones (opcional)</Text>
+              <Text style={s.label}>Observaciones (opcional)</Text>
               <TextInput
-                style={[s.input, { height: 64, textAlignVertical: 'top' }]}
+                style={[s.input, { height: 70, textAlignVertical: 'top', paddingTop: 10, marginBottom: 6 }]}
                 multiline
                 value={cObs}
                 onChangeText={setCObs}
                 placeholder="Ej: Contrato indefinido, renovación..."
+                placeholderTextColor="#94A3B8"
               />
             </ScrollView>
 
             <View style={s.modalFooter}>
-              <TouchableOpacity style={[s.btn, s.btnGhost]} onPress={() => setUploadModalOpen(false)}>
-                <Text style={[s.btnText, { color: '#334155' }]}>Cancelar</Text>
+              <TouchableOpacity style={[s.modalActionBtn, s.modalCancelBtn]} onPress={() => setUploadModalOpen(false)}>
+                <Text style={{ color: '#334155', fontSize: 13.5, fontWeight: '600' }}>Cancelar</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[s.btn, s.btnPrimary]} onPress={handleSaveContract} disabled={saving}>
+              <TouchableOpacity style={[s.modalActionBtn, s.btnPrimary]} onPress={handleSaveContract} disabled={saving}>
+                <Feather name="save" size={14} color="#FFF" />
                 <Text style={s.btnText}>{saving ? 'Guardando...' : 'Guardar Contrato'}</Text>
               </TouchableOpacity>
             </View>
@@ -927,23 +992,35 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
         <View style={s.modalOverlay}>
           <View style={s.modalBox}>
             <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>Nueva Variación de Contrato</Text>
-              <TouchableOpacity onPress={() => setVarModalOpen(false)}>
-                <Feather name="x" size={20} color="#64748B" />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={[s.modalHeaderIcon, { backgroundColor: '#FEF3C7' }]}>
+                  <Text style={{ color: '#D97706', fontWeight: '800', fontSize: 18 }}>±</Text>
+                </View>
+                <View>
+                  <Text style={s.modalTitle}>Nueva Variación de Contrato</Text>
+                  <Text style={s.modalSubtitle}>Registra ampliación o reducción de jornada semanal</Text>
+                </View>
+              </View>
+              <TouchableOpacity style={s.modalCloseBtn} onPress={() => setVarModalOpen(false)}>
+                <Feather name="x" size={18} color="#64748B" />
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={{ maxHeight: 540 }} showsVerticalScrollIndicator={true}>
+            <ScrollView style={s.modalBody} showsVerticalScrollIndicator={true}>
               <Text style={s.label}>Trabajador *</Text>
-              <TextInput
-                style={[s.input, { marginBottom: 6 }]}
-                placeholder="Filtrar trabajador por nombre o email..."
-                placeholderTextColor="#94A3B8"
-                value={vWorkerSearch}
-                onChangeText={setVWorkerSearch}
-              />
-              <View style={{ marginBottom: 12 }}>
+              <View style={s.searchInputWrap}>
+                <Feather name="search" size={14} color="#94A3B8" style={{ marginRight: 8 }} />
+                <TextInput
+                  style={{ flex: 1, fontSize: 13, color: '#1E293B', outlineStyle: 'none' } as any}
+                  placeholder="Filtrar trabajador por nombre o email..."
+                  placeholderTextColor="#94A3B8"
+                  value={vWorkerSearch}
+                  onChangeText={setVWorkerSearch}
+                />
+              </View>
+              <View style={{ marginBottom: 14 }}>
                 <NativeSelect
+                  webStyle={WEB_SELECT_STYLE}
                   value={vWorkerId}
                   onValueChange={(nextId) => {
                     setVWorkerId(nextId);
@@ -964,7 +1041,7 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
               </View>
 
               <Text style={s.label}>Tipo de Variación</Text>
-              <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
+              <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
                 <TouchableOpacity
                   style={[s.varCard, vTipo === 'ampliacion' && s.varCardUp]}
                   onPress={() => handleSelectVarType('ampliacion')}
@@ -985,7 +1062,7 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                 </TouchableOpacity>
               </View>
 
-              <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.label}>Jornada actual (h/sem)</Text>
                   <TextInput
@@ -1007,7 +1084,7 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
               </View>
 
               <View style={s.hoursSummary}>
-                <Text style={{ fontSize: 12, color: '#475569' }}>Diferencia de jornada resultante:</Text>
+                <Text style={{ fontSize: 12, color: '#475569', fontWeight: '600' }}>Diferencia de jornada resultante:</Text>
                 <View style={[s.badge, diffH >= 0 ? s.badgeUp : s.badgeDown]}>
                   <Text style={[s.badgeText, diffH >= 0 ? s.badgeUpText : s.badgeDownText]}>
                     {diffH >= 0 ? `↑ Ampliación +${diffH} h/sem` : `↓ Reducción ${diffH} h/sem`}
@@ -1015,20 +1092,38 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                 </View>
               </View>
 
-              <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 12, marginBottom: 14 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.label}>Fecha de efecto (AAAA-MM-DD)</Text>
-                  <TextInput style={s.input} value={vFechaEfecto} onChangeText={setVFechaEfecto} />
+                  <Text style={s.label}>Fecha de efecto</Text>
+                  {Platform.OS === 'web' ? (
+                    <input
+                      type="date"
+                      style={WEB_DATE_STYLE as any}
+                      value={vFechaEfecto}
+                      onChange={(e: any) => setVFechaEfecto(e.target.value)}
+                    />
+                  ) : (
+                    <TextInput style={s.input} value={vFechaEfecto} onChangeText={setVFechaEfecto} />
+                  )}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.label}>Fecha fin variación (opcional)</Text>
-                  <TextInput style={s.input} value={vFechaFin} onChangeText={setVFechaFin} placeholder="AAAA-MM-DD" />
+                  {Platform.OS === 'web' ? (
+                    <input
+                      type="date"
+                      style={WEB_DATE_STYLE as any}
+                      value={vFechaFin}
+                      onChange={(e: any) => setVFechaFin(e.target.value)}
+                    />
+                  ) : (
+                    <TextInput style={s.input} value={vFechaFin} onChangeText={setVFechaFin} placeholder="AAAA-MM-DD" />
+                  )}
                 </View>
               </View>
 
-              <Text style={[s.label, { marginTop: 12 }]}>Anexo / Documento de Variación (PDF)</Text>
+              <Text style={s.label}>Anexo / Documento de Variación (PDF)</Text>
               {Platform.OS === 'web' && (
-                <View>
+                <View style={{ marginBottom: 14 }}>
                   <input
                     ref={varFileRef as any}
                     type="file"
@@ -1039,31 +1134,38 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                       setVFile(f);
                     }}
                   />
-                  <TouchableOpacity style={s.dropzone} onPress={() => varFileRef.current?.click()}>
-                    <Feather name="upload-cloud" size={20} color="#5C8E8D" />
-                    <Text style={s.dropzoneTitle}>
-                      {vFile ? `Anexo seleccionado: ${vFile.name}` : 'Haz clic para adjuntar el PDF del anexo'}
+                  <TouchableOpacity
+                    style={[s.dropzone, vFile && { borderColor: '#10B981', backgroundColor: '#ECFDF5' }]}
+                    onPress={() => varFileRef.current?.click()}
+                  >
+                    <View style={[s.dropzoneIconBg, vFile && { backgroundColor: '#D1FAE5' }]}>
+                      <Feather name={vFile ? 'check-circle' : 'upload-cloud'} size={20} color={vFile ? '#059669' : '#5C8E8D'} />
+                    </View>
+                    <Text style={[s.dropzoneTitle, vFile && { color: '#065F46' }]}>
+                      {vFile ? vFile.name : 'Haz clic para adjuntar el PDF del anexo'}
                     </Text>
                     <Text style={s.dropzoneSub}>Se guardará en el historial de variaciones del contrato</Text>
                   </TouchableOpacity>
                 </View>
               )}
 
-              <Text style={[s.label, { marginTop: 12 }]}>Motivo / Observaciones</Text>
+              <Text style={s.label}>Motivo / Observaciones</Text>
               <TextInput
-                style={[s.input, { height: 60, textAlignVertical: 'top' }]}
+                style={[s.input, { height: 64, textAlignVertical: 'top', paddingTop: 10, marginBottom: 6 }]}
                 multiline
                 value={vObs}
                 onChangeText={setVObs}
                 placeholder="Ej: Ampliación por incorporación de nuevo centro en Ruta 1..."
+                placeholderTextColor="#94A3B8"
               />
             </ScrollView>
 
             <View style={s.modalFooter}>
-              <TouchableOpacity style={[s.btn, s.btnGhost]} onPress={() => setVarModalOpen(false)}>
-                <Text style={[s.btnText, { color: '#334155' }]}>Cancelar</Text>
+              <TouchableOpacity style={[s.modalActionBtn, s.modalCancelBtn]} onPress={() => setVarModalOpen(false)}>
+                <Text style={{ color: '#334155', fontSize: 13.5, fontWeight: '600' }}>Cancelar</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[s.btn, s.btnAmber]} onPress={handleSaveVariation} disabled={saving}>
+              <TouchableOpacity style={[s.modalActionBtn, s.btnAmber]} onPress={handleSaveVariation} disabled={saving}>
+                <Feather name="check" size={14} color="#FFF" />
                 <Text style={s.btnText}>{saving ? 'Guardando...' : 'Guardar Variación'}</Text>
               </TouchableOpacity>
             </View>
@@ -1289,7 +1391,7 @@ const s = StyleSheet.create({
   metaValue: { fontSize: 14.5, fontWeight: '700', color: '#0F172A', marginTop: 2 },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A', marginBottom: 12 },
 
-  // Modals
+  // Modals — matching StockLimp exact modal style (CentersView / OrdersView)
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.52)',
@@ -1300,43 +1402,92 @@ const s = StyleSheet.create({
   modalBox: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
-    padding: 24,
     width: '100%',
-    maxWidth: 540,
+    maxWidth: 560,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
   },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    paddingHorizontal: 22,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
+    backgroundColor: '#FFFFFF',
   },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#0F172A' },
-  label: { fontSize: 12, fontWeight: '700', color: '#475569', marginBottom: 5 },
-  input: {
+  modalHeaderIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#E6F4F1',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalTitle: { fontSize: 17, fontWeight: '800', color: '#0F172A' },
+  modalSubtitle: { fontSize: 12, color: '#64748B', marginTop: 1 },
+  modalCloseBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalBody: {
+    paddingHorizontal: 22,
+    paddingVertical: 18,
+    maxHeight: 540,
+  },
+  label: { fontSize: 12.5, fontWeight: '700', color: '#334155', marginBottom: 6 },
+  searchInputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 40,
     borderWidth: 1,
     borderColor: '#CBD5E1',
     borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    backgroundColor: '#F8FAFC',
+    marginBottom: 8,
+  },
+  input: {
+    height: 42,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    borderRadius: 10,
+    paddingHorizontal: 12,
     fontSize: 13,
     color: '#1E293B',
     backgroundColor: '#FFFFFF',
   },
   dropzone: {
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: '#5C8E8D',
     borderRadius: 12,
-    backgroundColor: '#F0F7F7',
-    padding: 16,
+    backgroundColor: '#F4F9F9',
+    paddingVertical: 16,
+    paddingHorizontal: 14,
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
-  dropzoneTitle: { fontSize: 13, fontWeight: '700', color: '#365C5B', textAlign: 'center' },
-  dropzoneSub: { fontSize: 11, color: '#64748B', textAlign: 'center' },
+  dropzoneIconBg: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#E0F0EF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 2,
+  },
+  dropzoneTitle: { fontSize: 13, fontWeight: '700', color: '#2F5756', textAlign: 'center' },
+  dropzoneSub: { fontSize: 11.5, color: '#64748B', textAlign: 'center' },
   varCard: {
     flex: 1,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: '#E2E8F0',
     borderRadius: 12,
     padding: 12,
@@ -1356,13 +1507,29 @@ const s = StyleSheet.create({
     borderColor: '#E2E8F0',
     borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 10,
     marginVertical: 12,
   },
   modalFooter: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
     gap: 10,
-    marginTop: 18,
+    paddingHorizontal: 22,
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
+  },
+  modalActionBtn: {
+    height: 40,
+    borderRadius: 10,
+    paddingHorizontal: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+  modalCancelBtn: {
+    backgroundColor: '#E2E8F0',
   },
 });
