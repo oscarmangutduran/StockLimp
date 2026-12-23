@@ -28,6 +28,7 @@ import ProfileView from '@/components/dashboard/ProfileView';
 import TimeTrackingView from '@/components/dashboard/TimeTrackingView';
 import VacationsAdminView from '@/components/dashboard/VacationsAdminView';
 import DownloadsView from '@/components/dashboard/DownloadsView';
+import ContractsView from '@/components/dashboard/ContractsView';
 import { setAuthSession, clearAuthSession, getSessionUser, getAuthToken, authFetch } from '@/utils/api';
 import NotificationsModal, { AppNotification } from '@/components/common/NotificationsModal';
 import { styles } from '../css/index.styles';
@@ -678,26 +679,21 @@ export function HomeScreen({ initialTab }: { initialTab?: TabType } = {}) {
         case 'descargas':
           return <DownloadsView baseUrl={BASE_URL} userRole={user.rol} />;
         case 'contratos':
-        case 'nominas': {
-          const isContratos = activeTab === 'contratos';
+          return <ContractsView baseUrl={BASE_URL} userRole={user.rol} userId={user.id_user} />;
+        case 'nominas':
           return (
             <View style={{ backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E2E8F0', padding: 28 }}>
               <Text style={{ fontSize: 12, fontWeight: '700', color: '#64748B', textTransform: 'uppercase', marginBottom: 4 }}>
                 {user.rol === 'usuario' ? 'Mi Documentación' : 'Zona empleados / Documentación'}
               </Text>
               <Text style={{ fontSize: 22, fontWeight: '800', color: '#0F172A', marginBottom: 10 }}>
-                {isContratos
-                  ? (user.rol === 'usuario' ? 'MI CONTRATO Y VARIACIONES' : 'GESTIÓN DE CONTRATOS')
-                  : (user.rol === 'usuario' ? 'MIS NÓMINAS' : 'GESTIÓN DE NÓMINAS')}
+                {user.rol === 'usuario' ? 'MIS NÓMINAS' : 'GESTIÓN DE NÓMINAS'}
               </Text>
               <Text style={{ fontSize: 14, color: '#475569', lineHeight: 21 }}>
-                {isContratos
-                  ? 'Sección preparada para la gestión de contratos en PDF y variaciones de jornada (ampliación y reducción de horas).'
-                  : 'Sección preparada para la subida, consulta y descarga segura de nóminas mensuales y pagas extra en PDF.'}
+                Sección preparada para la subida, consulta y descarga segura de nóminas mensuales y pagas extra en PDF.
               </Text>
             </View>
           );
-        }
         default:
           return <CentersView baseUrl={BASE_URL} />;
       }

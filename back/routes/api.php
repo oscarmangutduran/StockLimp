@@ -10,6 +10,7 @@ use App\Http\Controllers\BajaController;
 use App\Http\Controllers\VacacionController;
 use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ContractController;
 
 // Endpoints públicos (login, solicitud de restablecimiento, asistente IA de soporte y documentación)
 Route::post('/usuarios/login', [UserController::class, 'login']);
@@ -41,6 +42,9 @@ Route::middleware('auth.token:strict')->group(function () {
     Route::get('/productos', [ProductController::class, 'index']);
     Route::get('/centros_trabajo', [CenterController::class, 'index']);
     Route::get('/usuarios', [UserController::class, 'index']);
+    Route::get('/contratos', [ContractController::class, 'index']);
+    Route::get('/contratos/{id}/documento', [ContractController::class, 'documento']);
+    Route::get('/contratos/variaciones/{id}/documento', [ContractController::class, 'variacionDocumento']);
 
     // Perfil y sesión del usuario autenticado
     Route::post('/usuarios/update-profile', [UserController::class, 'updateProfile']);
@@ -118,6 +122,12 @@ Route::middleware('auth.token:strict')->group(function () {
         // Bajas Médicas (administración)
         Route::post('/bajas', [BajaController::class, 'store']);
         Route::delete('/bajas/{id}', [BajaController::class, 'destroy']);
+
+        // Contratos y Variaciones de Jornada (administración)
+        Route::post('/contratos', [ContractController::class, 'store']);
+        Route::delete('/contratos/{id}', [ContractController::class, 'destroy']);
+        Route::post('/contratos/variaciones', [ContractController::class, 'storeVariacion']);
+        Route::delete('/contratos/variaciones/{id}', [ContractController::class, 'destroyVariacion']);
     });
 
     // Notificaciones por rol
