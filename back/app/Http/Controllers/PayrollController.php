@@ -132,9 +132,8 @@ class PayrollController extends Controller
             ], 200);
         }
 
-        // Vista Admin / Super Admin
-        $users = User::whereIn('rol', ['usuario', 'repartidor', 'encargados'])
-            ->where('estado', '!=', 'rechazado')
+        // Vista Admin / Super Admin: todos los usuarios dados de alta (activos) en BD
+        $users = User::where('estado', 'activo')
             ->orderBy('nombre')
             ->orderBy('apellido')
             ->get();
@@ -349,9 +348,7 @@ class PayrollController extends Controller
             'documentos.*' => 'file|mimes:pdf|max:10240',
         ]);
 
-        $users = User::whereIn('rol', ['usuario', 'repartidor', 'encargados'])
-            ->where('estado', '!=', 'rechazado')
-            ->get();
+        $users = User::where('estado', 'activo')->get();
 
         $uploaded = 0;
         $unmatched = [];
