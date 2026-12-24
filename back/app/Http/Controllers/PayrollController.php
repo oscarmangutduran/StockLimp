@@ -146,8 +146,10 @@ class PayrollController extends Controller
                 ->orderByDesc('id_nomina')
                 ->get();
 
-            $items = $nominas->map(function (Nomina $n) {
+            $usersWithNomina = [];
+            $items = $nominas->map(function (Nomina $n) use (&$usersWithNomina) {
                 $u = $n->user;
+                $usersWithNomina[(int) $n->id_user] = true;
                 return [
                     'row_key' => 'n_' . $n->id_nomina,
                     'id_user' => $n->id_user,
@@ -168,6 +170,25 @@ class PayrollController extends Controller
                 ];
             })->values()->all();
 
+            // Incluir también trabajadores sin nómina subida en ese año para que siempre aparezcan al buscar
+            $pendientesAll = 0;
+            foreach ($users as $u) {
+                if (!isset($usersWithNomina[(int) $u->id_user])) {
+                    $pendientesAll++;
+                    $items[] = [
+                        'row_key' => 'u_all_' . $u->id_user . '_' . $anio,
+                        'id_user' => $u->id_user,
+                        'nombre' => trim(($u->nombre ?? '') . ' ' . ($u->apellido ?? '')),
+                        'email' => $u->email,
+                        'periodo' => 'Año ' . $anio,
+                        'mes' => 'Diciembre',
+                        'anio' => $anio,
+                        'estado' => 'pendiente',
+                        'nomina' => null,
+                    ];
+                }
+            }
+
             $descargadas = $nominas->whereNotNull('descargada_at')->count();
 
             return response()->json([
@@ -175,8 +196,8 @@ class PayrollController extends Controller
                 'summary' => [
                     'periodo_label' => 'Año ' . $anio,
                     'total_operarios' => $users->count(),
-                    'subidas' => count($items),
-                    'pendientes' => 0,
+                    'subidas' => $nominas->count(),
+                    'pendientes' => $pendientesAll,
                     'descargadas' => $descargadas,
                 ],
                 'workers' => $users->map(fn(User $u) => [

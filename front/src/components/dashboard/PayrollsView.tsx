@@ -96,6 +96,21 @@ const WEB_SELECT_STYLE = {
   boxSizing: 'border-box',
 };
 
+const normalizeSearch = (val?: string | null): string =>
+  String(val ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const matchesWorkerSearch = (query: string, fields: (string | null | undefined)[]): boolean => {
+  const normQuery = normalizeSearch(query);
+  if (!normQuery) return true;
+  const haystack = normalizeSearch(fields.filter(Boolean).join(' '));
+  return normQuery.split(' ').every((token) => haystack.includes(token));
+};
+
 const formatDateES = (val?: string | null): string => {
   if (!val) return '—';
   const m = String(val).match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -461,15 +476,9 @@ export default function PayrollsView({ baseUrl, userRole }: PayrollsViewProps) {
   }
 
   // ==================== VISTA ADMIN / SUPER ADMIN ====================
-  const filteredRows = adminItems.filter((r) => {
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return (
-      r.nombre.toLowerCase().includes(q) ||
-      (r.email || '').toLowerCase().includes(q) ||
-      (r.periodo || '').toLowerCase().includes(q)
-    );
-  });
+  const filteredRows = adminItems.filter((r) =>
+    matchesWorkerSearch(search, [r.nombre, r.email, r.periodo, r.nomina?.documento_nombre])
+  );
 
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / itemsPerPage));
   const paginatedRows = filteredRows.slice(
@@ -525,13 +534,29 @@ export default function PayrollsView({ baseUrl, userRole }: PayrollsViewProps) {
             </>
           )}
 
-          <TextInput
-            style={s.searchInput}
-            placeholder="Buscar trabajador..."
-            placeholderTextColor="#94A3B8"
-            value={search}
-            onChangeText={setSearch}
-          />
+          <View style={{ position: 'relative', justifyContent: 'center' }}>
+            <TextInput
+              style={[s.searchInput, { paddingRight: 30 }]}
+              placeholder="Buscar trabajador..."
+              placeholderTextColor="#94A3B8"
+              value={search}
+              onChangeText={(txt) => {
+                setSearch(txt);
+                setCurrentPage(1);
+              }}
+            />
+            {search.length > 0 && (
+              <TouchableOpacity
+                onPress={() => {
+                  setSearch('');
+                  setCurrentPage(1);
+                }}
+                style={{ position: 'absolute', right: 10, padding: 2 }}
+              >
+                <Feather name="x" size={14} color="#64748B" />
+              </TouchableOpacity>
+            )}
+          </View>
 
           <TouchableOpacity style={[s.btn, s.btnGreen]} onPress={openBulkModal}>
             <Feather name="upload" size={15} color="#FFF" />
@@ -745,7 +770,11 @@ export default function PayrollsView({ baseUrl, userRole }: PayrollsViewProps) {
                   placeholder="Filtrar trabajador por nombre o email..."
                   placeholderTextColor="#94A3B8"
                   value={uWorkerSearch}
-                  onChangeText={setUWorkerSearch}
+                  onChangeText={(txt) => {
+                    setUWorkerSearch(txt);
+                    const firstMatch = workers.find((w) => matchesWorkerSearch(txt, [w.nombre, w.email]));
+                    if (firstMatch) setUWorkerId(String(firstMatch.id_user));
+                  }}
                 />
               </View>
               <View style={{ marginBottom: 14 }}>
@@ -754,11 +783,7 @@ export default function PayrollsView({ baseUrl, userRole }: PayrollsViewProps) {
                   value={uWorkerId}
                   onValueChange={setUWorkerId}
                   options={workers
-                    .filter((w) => {
-                      if (!uWorkerSearch.trim()) return true;
-                      const q = uWorkerSearch.toLowerCase();
-                      return w.nombre.toLowerCase().includes(q) || (w.email || '').toLowerCase().includes(q);
-                    })
+                    .filter((w) => matchesWorkerSearch(uWorkerSearch, [w.nombre, w.email]))
                     .slice(0, 100)
                     .map((w) => ({ label: `${w.nombre} (${w.email})`, value: String(w.id_user) }))}
                 />

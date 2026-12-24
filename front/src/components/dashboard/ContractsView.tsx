@@ -105,6 +105,21 @@ const CONTRACT_TYPES = [
   'Formación / Prácticas',
 ];
 
+const normalizeSearch = (val?: string | null): string =>
+  String(val ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const matchesWorkerSearch = (query: string, fields: (string | null | undefined)[]): boolean => {
+  const normQuery = normalizeSearch(query);
+  if (!normQuery) return true;
+  const haystack = normalizeSearch(fields.filter(Boolean).join(' '));
+  return normQuery.split(' ').every((token) => haystack.includes(token));
+};
+
 const formatDateES = (val?: string | null): string => {
   if (!val) return '—';
   const m = String(val).match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -507,14 +522,13 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
     if (statusFilter === 'ampliacion' && !row.variaciones.some((v) => v.tipo_variacion === 'ampliacion')) return false;
     if (statusFilter === 'reduccion' && !row.variaciones.some((v) => v.tipo_variacion === 'reduccion')) return false;
 
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return (
-      row.nombre.toLowerCase().includes(q) ||
-      (row.email || '').toLowerCase().includes(q) ||
-      (row.centro_principal || '').toLowerCase().includes(q) ||
-      (row.contrato?.tipo_contrato || '').toLowerCase().includes(q)
-    );
+    return matchesWorkerSearch(search, [
+      row.nombre,
+      row.email,
+      row.centro_principal,
+      row.contrato?.tipo_contrato,
+      row.numero_ruta ? `ruta ${row.numero_ruta}` : '',
+    ]);
   });
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / itemsPerPage));
@@ -574,13 +588,29 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
             </View>
           )}
 
-          <TextInput
-            style={s.searchInput}
-            placeholder="Buscar trabajador..."
-            placeholderTextColor="#94A3B8"
-            value={search}
-            onChangeText={setSearch}
-          />
+          <View style={{ position: 'relative', justifyContent: 'center' }}>
+            <TextInput
+              style={[s.searchInput, { paddingRight: 30 }]}
+              placeholder="Buscar trabajador..."
+              placeholderTextColor="#94A3B8"
+              value={search}
+              onChangeText={(txt) => {
+                setSearch(txt);
+                setCurrentPage(1);
+              }}
+            />
+            {search.length > 0 && (
+              <TouchableOpacity
+                onPress={() => {
+                  setSearch('');
+                  setCurrentPage(1);
+                }}
+                style={{ position: 'absolute', right: 10, padding: 2 }}
+              >
+                <Feather name="x" size={14} color="#64748B" />
+              </TouchableOpacity>
+            )}
+          </View>
 
           <TouchableOpacity style={[s.btn, s.btnAmber]} onPress={() => openVariationModal()}>
             <Text style={s.btnText}>± Nueva Variación</Text>
@@ -866,7 +896,11 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                   placeholder="Filtrar trabajador por nombre o email..."
                   placeholderTextColor="#94A3B8"
                   value={cWorkerSearch}
-                  onChangeText={setCWorkerSearch}
+                  onChangeText={(txt) => {
+                    setCWorkerSearch(txt);
+                    const firstMatch = items.find((it) => matchesWorkerSearch(txt, [it.nombre, it.email]));
+                    if (firstMatch) setCWorkerId(String(firstMatch.id_user));
+                  }}
                 />
               </View>
               <View style={{ marginBottom: 14 }}>
@@ -875,11 +909,7 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                   value={cWorkerId}
                   onValueChange={setCWorkerId}
                   options={items
-                    .filter((it) => {
-                      if (!cWorkerSearch.trim()) return true;
-                      const q = cWorkerSearch.toLowerCase();
-                      return it.nombre.toLowerCase().includes(q) || (it.email || '').toLowerCase().includes(q);
-                    })
+                    .filter((it) => matchesWorkerSearch(cWorkerSearch, [it.nombre, it.email]))
                     .slice(0, 100)
                     .map((it) => ({ label: `${it.nombre} (${it.email})`, value: String(it.id_user) }))}
                 />
@@ -1023,7 +1053,16 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                   placeholder="Filtrar trabajador por nombre o email..."
                   placeholderTextColor="#94A3B8"
                   value={vWorkerSearch}
-                  onChangeText={setVWorkerSearch}
+                  onChangeText={(txt) => {
+                    setVWorkerSearch(txt);
+                    const firstMatch = items.find((it) => matchesWorkerSearch(txt, [it.nombre, it.email]));
+                    if (firstMatch) {
+                      setVWorkerId(String(firstMatch.id_user));
+                      const cur = firstMatch.contrato?.jornada_semanal ?? 25;
+                      setVJornadaActual(String(cur));
+                      setVJornadaNueva(String(vTipo === 'ampliacion' ? cur + 5 : Math.max(1, cur - 5)));
+                    }
+                  }}
                 />
               </View>
               <View style={{ marginBottom: 14 }}>
@@ -1038,11 +1077,7 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
                     setVJornadaNueva(String(vTipo === 'ampliacion' ? cur + 5 : Math.max(1, cur - 5)));
                   }}
                   options={items
-                    .filter((it) => {
-                      if (!vWorkerSearch.trim()) return true;
-                      const q = vWorkerSearch.toLowerCase();
-                      return it.nombre.toLowerCase().includes(q) || (it.email || '').toLowerCase().includes(q);
-                    })
+                    .filter((it) => matchesWorkerSearch(vWorkerSearch, [it.nombre, it.email]))
                     .slice(0, 100)
                     .map((it) => ({ label: `${it.nombre} (${it.email})`, value: String(it.id_user) }))}
                 />
