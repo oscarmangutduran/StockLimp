@@ -332,6 +332,25 @@ export default function PayrollsView({ baseUrl, userRole }: PayrollsViewProps) {
     }
   };
 
+  const filteredRows = React.useMemo(() => {
+    const qNorm = normalizeSearch(search);
+    const tokens = qNorm ? qNorm.split(' ') : [];
+    if (tokens.length === 0) return adminItems;
+    return adminItems.filter((r) => {
+      const haystack = normalizeSearch(
+        [r.nombre, r.email, r.periodo, r.nomina?.documento_nombre].filter(Boolean).join(' ')
+      );
+      return tokens.every((t) => haystack.includes(t));
+    });
+  }, [adminItems, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedRows = React.useMemo(
+    () => filteredRows.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage),
+    [filteredRows, safePage, itemsPerPage]
+  );
+
   // ==================== VISTA OPERARIO ====================
   if (!isAdmin) {
     return (
@@ -476,16 +495,6 @@ export default function PayrollsView({ baseUrl, userRole }: PayrollsViewProps) {
   }
 
   // ==================== VISTA ADMIN / SUPER ADMIN ====================
-  const filteredRows = adminItems.filter((r) =>
-    matchesWorkerSearch(search, [r.nombre, r.email, r.periodo, r.nomina?.documento_nombre])
-  );
-
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / itemsPerPage));
-  const paginatedRows = filteredRows.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
   const pct = adminSummary.total_operarios > 0
     ? ((adminSummary.subidas / adminSummary.total_operarios) * 100).toFixed(1)
     : '0.0';
@@ -535,16 +544,40 @@ export default function PayrollsView({ baseUrl, userRole }: PayrollsViewProps) {
           )}
 
           <View style={{ position: 'relative', justifyContent: 'center' }}>
-            <TextInput
-              style={[s.searchInput, { paddingRight: 30 }]}
-              placeholder="Buscar trabajador..."
-              placeholderTextColor="#94A3B8"
-              value={search}
-              onChangeText={(txt) => {
-                setSearch(txt);
-                setCurrentPage(1);
-              }}
-            />
+            {Platform.OS === 'web' ? (
+              <input
+                type="text"
+                placeholder="Buscar trabajador..."
+                value={search}
+                onChange={(e: any) => {
+                  setSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
+                style={{
+                  height: 40,
+                  width: 215,
+                  borderRadius: 20,
+                  backgroundColor: search ? '#FFFFFF' : '#F1F5F9',
+                  border: search ? '1.5px solid #5C8E8D' : '1px solid #E2E8F0',
+                  padding: '0 32px 0 14px',
+                  fontSize: 13,
+                  color: '#1E293B',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+            ) : (
+              <TextInput
+                style={[s.searchInput, { paddingRight: 30 }]}
+                placeholder="Buscar trabajador..."
+                placeholderTextColor="#94A3B8"
+                value={search}
+                onChangeText={(txt) => {
+                  setSearch(txt);
+                  setCurrentPage(1);
+                }}
+              />
+            )}
             {search.length > 0 && (
               <TouchableOpacity
                 onPress={() => {

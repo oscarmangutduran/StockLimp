@@ -359,6 +359,40 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
     }
   };
 
+  const filteredItems = React.useMemo(() => {
+    const qNorm = normalizeSearch(search);
+    const tokens = qNorm ? qNorm.split(' ') : [];
+
+    return items.filter((row) => {
+      if (statusFilter === 'vigente' && row.estado_contrato !== 'vigente') return false;
+      if (statusFilter === 'vence_pronto' && row.estado_contrato !== 'vence_pronto') return false;
+      if (statusFilter === 'pendiente' && row.estado_contrato !== 'pendiente') return false;
+      if (statusFilter === 'ampliacion' && !row.variaciones.some((v) => v.tipo_variacion === 'ampliacion')) return false;
+      if (statusFilter === 'reduccion' && !row.variaciones.some((v) => v.tipo_variacion === 'reduccion')) return false;
+
+      if (tokens.length === 0) return true;
+      const haystack = normalizeSearch(
+        [
+          row.nombre,
+          row.email,
+          row.centro_principal,
+          row.contrato?.tipo_contrato,
+          row.numero_ruta ? `ruta ${row.numero_ruta}` : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+      );
+      return tokens.every((t) => haystack.includes(t));
+    });
+  }, [items, statusFilter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedItems = React.useMemo(
+    () => filteredItems.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage),
+    [filteredItems, safePage, itemsPerPage]
+  );
+
   // ==================== VISTA OPERARIO ====================
   if (!isAdmin) {
     const c = myItem?.contrato || null;
@@ -515,28 +549,6 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
   }
 
   // ==================== VISTA ADMIN / SUPER ADMIN ====================
-  const filteredItems = items.filter((row) => {
-    if (statusFilter === 'vigente' && row.estado_contrato !== 'vigente') return false;
-    if (statusFilter === 'vence_pronto' && row.estado_contrato !== 'vence_pronto') return false;
-    if (statusFilter === 'pendiente' && row.estado_contrato !== 'pendiente') return false;
-    if (statusFilter === 'ampliacion' && !row.variaciones.some((v) => v.tipo_variacion === 'ampliacion')) return false;
-    if (statusFilter === 'reduccion' && !row.variaciones.some((v) => v.tipo_variacion === 'reduccion')) return false;
-
-    return matchesWorkerSearch(search, [
-      row.nombre,
-      row.email,
-      row.centro_principal,
-      row.contrato?.tipo_contrato,
-      row.numero_ruta ? `ruta ${row.numero_ruta}` : '',
-    ]);
-  });
-
-  const totalPages = Math.max(1, Math.ceil(filteredItems.length / itemsPerPage));
-  const paginatedItems = filteredItems.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
   const completionPct = summary.total_operarios > 0
     ? ((summary.contratos_subidos / summary.total_operarios) * 100).toFixed(1)
     : '0.0';
@@ -589,16 +601,40 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
           )}
 
           <View style={{ position: 'relative', justifyContent: 'center' }}>
-            <TextInput
-              style={[s.searchInput, { paddingRight: 30 }]}
-              placeholder="Buscar trabajador..."
-              placeholderTextColor="#94A3B8"
-              value={search}
-              onChangeText={(txt) => {
-                setSearch(txt);
-                setCurrentPage(1);
-              }}
-            />
+            {Platform.OS === 'web' ? (
+              <input
+                type="text"
+                placeholder="Buscar trabajador..."
+                value={search}
+                onChange={(e: any) => {
+                  setSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
+                style={{
+                  height: 40,
+                  width: 220,
+                  borderRadius: 20,
+                  backgroundColor: search ? '#FFFFFF' : '#F1F5F9',
+                  border: search ? '1.5px solid #5C8E8D' : '1px solid #E2E8F0',
+                  padding: '0 32px 0 14px',
+                  fontSize: 13,
+                  color: '#1E293B',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+            ) : (
+              <TextInput
+                style={[s.searchInput, { paddingRight: 30 }]}
+                placeholder="Buscar trabajador..."
+                placeholderTextColor="#94A3B8"
+                value={search}
+                onChangeText={(txt) => {
+                  setSearch(txt);
+                  setCurrentPage(1);
+                }}
+              />
+            )}
             {search.length > 0 && (
               <TouchableOpacity
                 onPress={() => {
