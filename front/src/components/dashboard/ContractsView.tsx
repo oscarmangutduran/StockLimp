@@ -363,7 +363,7 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
     const qNorm = normalizeSearch(search);
     const tokens = qNorm ? qNorm.split(' ') : [];
 
-    return items.filter((row) => {
+    const matched = items.filter((row) => {
       if (statusFilter === 'vigente' && row.estado_contrato !== 'vigente') return false;
       if (statusFilter === 'vence_pronto' && row.estado_contrato !== 'vence_pronto') return false;
       if (statusFilter === 'pendiente' && row.estado_contrato !== 'pendiente') return false;
@@ -371,18 +371,19 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
       if (statusFilter === 'reduccion' && !row.variaciones.some((v) => v.tipo_variacion === 'reduccion')) return false;
 
       if (tokens.length === 0) return true;
-      const haystack = normalizeSearch(
-        [
-          row.nombre,
-          row.email,
-          row.centro_principal,
-          row.contrato?.tipo_contrato,
-          row.numero_ruta ? `ruta ${row.numero_ruta}` : '',
-        ]
-          .filter(Boolean)
-          .join(' ')
-      );
-      return tokens.every((t) => haystack.includes(t));
+      const workerHaystack = normalizeSearch(`${row.nombre || ''} ${row.email || ''}`);
+      return tokens.every((t) => workerHaystack.includes(t));
+    });
+
+    if (!qNorm) return matched;
+
+    return [...matched].sort((a, b) => {
+      const na = normalizeSearch(a.nombre);
+      const nb = normalizeSearch(b.nombre);
+      const aStarts = na.startsWith(qNorm) ? 0 : na.includes(qNorm) ? 1 : 2;
+      const bStarts = nb.startsWith(qNorm) ? 0 : nb.includes(qNorm) ? 1 : 2;
+      if (aStarts !== bStarts) return aStarts - bStarts;
+      return na.localeCompare(nb, 'es');
     });
   }, [items, statusFilter, search]);
 
@@ -896,7 +897,7 @@ export default function ContractsView({ baseUrl, userRole }: ContractsViewProps)
               <Text style={{ fontSize: 13, color: '#64748B' }}>({filteredItems.length} registros)</Text>
             </View>
             <PaginationControls
-              currentPage={currentPage}
+              currentPage={safePage}
               totalPages={totalPages}
               onPageChange={setCurrentPage}
             />

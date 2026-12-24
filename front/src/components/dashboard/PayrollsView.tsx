@@ -336,11 +336,17 @@ export default function PayrollsView({ baseUrl, userRole }: PayrollsViewProps) {
     const qNorm = normalizeSearch(search);
     const tokens = qNorm ? qNorm.split(' ') : [];
     if (tokens.length === 0) return adminItems;
-    return adminItems.filter((r) => {
-      const haystack = normalizeSearch(
-        [r.nombre, r.email, r.periodo, r.nomina?.documento_nombre].filter(Boolean).join(' ')
-      );
-      return tokens.every((t) => haystack.includes(t));
+    const matched = adminItems.filter((r) => {
+      const workerHaystack = normalizeSearch(`${r.nombre || ''} ${r.email || ''}`);
+      return tokens.every((t) => workerHaystack.includes(t));
+    });
+    return [...matched].sort((a, b) => {
+      const na = normalizeSearch(a.nombre);
+      const nb = normalizeSearch(b.nombre);
+      const aStarts = na.startsWith(qNorm) ? 0 : na.includes(qNorm) ? 1 : 2;
+      const bStarts = nb.startsWith(qNorm) ? 0 : nb.includes(qNorm) ? 1 : 2;
+      if (aStarts !== bStarts) return aStarts - bStarts;
+      return na.localeCompare(nb, 'es');
     });
   }, [adminItems, search]);
 
@@ -767,7 +773,7 @@ export default function PayrollsView({ baseUrl, userRole }: PayrollsViewProps) {
               <Text style={{ fontSize: 13, color: '#64748B' }}>({filteredRows.length} registros)</Text>
             </View>
             <PaginationControls
-              currentPage={currentPage}
+              currentPage={safePage}
               totalPages={totalPages}
               onPageChange={setCurrentPage}
             />
